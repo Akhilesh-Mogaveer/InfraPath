@@ -1,0 +1,32 @@
+{
+  "_about": "F6 settings. Rain sensitivity sets how strongly a heavy-rain forecast raises D for each asset type. Risk growth is a configurable assumption for the cost-of-delay simulator, not a validated flood model.",
+  "rain_threshold_mm_default": 25,
+  "forecast_days": 3,
+  "forecast_cache_minutes": 30,
+  "simulated_forecast_mm": [18, 41, 33],
+  "rain_sensitivity": {
+    "drain": 1.0,
+    "road_flood": 0.7,
+    "road": 0.3,
+    "building": 0.2,
+    "water": 0.2,
+    "streetlight": 0.05
+  },
+  "below_threshold_scale": 0.1,
+  "escalation_min_sensitivity": 0.5,
+  "risk_growth_per_day": {
+    "drain": 0.025,
+    "road": 0.012,
+    "water": 0.010,
+    "building": 0.005,
+    "streetlight": 0.004
+  },
+  "condition_loss_per_day": {
+    "drain": 0.30,
+    "road": 0.22,
+    "water": 0.15,
+    "building": 0.06,
+    "streetlight": 0.08
+  },
+  "rain_growth_types": ["drain", "road_flood"]
+}

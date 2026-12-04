@@ -33,7 +33,7 @@ export function TrackPage() {
             <div className="py-3"><dt className="text-sm text-muted">Queue rank</dt>
               <dd className="num text-2xl font-medium">{t.data.rank ?? "—"}<span className="text-sm text-muted font-normal">{t.data.rank ? ` of ${int(t.data.queue_size)}` : ""}</span></dd></div>
             <div className="py-3 border-l border-rule pl-4"><dt className="text-sm text-muted">Reports</dt><dd className="num text-2xl font-medium">{t.data.report_count}</dd></div>
-            <div className="py-3 border-l border-rule pl-4"><dt className="text-sm text-muted">Priority</dt><dd className="mt-1"><RiskBadge priority={t.data.priority} rc={t.data.risk_class} /></dd></div>
+            <div className="py-3 border-l border-rule pl-4"><dt className="text-sm text-muted">Priority</dt><dd className="mt-1"><RiskBadge index={t.data.index} rc={t.data.risk_class} /></dd></div>
           </dl>
           <h2 className="font-semibold mt-5">Why it is ranked here</h2>
           <p className="mt-1">{t.data.reason}</p>

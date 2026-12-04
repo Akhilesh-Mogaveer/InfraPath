@@ -10,6 +10,7 @@ backends behave identically. Only mutable records live in the database.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from datetime import datetime, timezone
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from sqlalchemy import (
     JSON, Boolean, Column, DateTime, Float, Integer, MetaData, String, Table, Text, create_engine, delete,
-    func, insert, select, update,
+    func, insert, inspect, select, text, update,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,21 +55,73 @@ provisional = Table(
     Column("type", String(16)), Column("lon", Float), Column("lat", Float), Column("zone", String(16)),
     Column("props", JSON), Column("created_at", DateTime(timezone=True)),
 )
+# F7: never overwritten. Saving weights appends the next version.
 policy_versions = Table(
     "policy_versions", md,
     Column("version", Integer, primary_key=True),
-    Column("weights", JSON), Column("author", String(64)), Column("note", Text),
+    Column("weights_json", JSON), Column("previous_weights_json", JSON),
+    Column("rain_threshold_mm", Float),
+    Column("updated_by", String(64)), Column("note", Text),
     Column("created_at", DateTime(timezone=True)),
 )
-overrides = Table(
-    "overrides", md,
-    Column("id", Integer, primary_key=True, autoincrement=True),
-    Column("asset_id", String(16), index=True),
-    Column("from_rank", Integer), Column("to_rank", Integer),
-    Column("reason", Text), Column("approver", String(64)), Column("author", String(64)),
-    Column("weights_version", Integer),
-    Column("created_at", DateTime(timezone=True)),
+# F7: append-only audit ledger. Each entry carries the SHA-256 of its fields and the previous
+# entry's hash, so any edit to a stored row breaks the chain from that row on.
+overrides = override_ledger = Table(
+    "override_ledger", md,
+    Column("seq", Integer, primary_key=True, autoincrement=False),
+    Column("override_id", String(12), unique=True, nullable=False),
+    Column("kind", String(8), nullable=False),            # "override" or "revert"
+    Column("reverts", String(12)),                         # override_id a revert undoes
+    Column("asset_id", String(16), index=True, nullable=False),
+    Column("original_rank", Integer, nullable=False), Column("new_rank", Integer, nullable=False),
+    Column("original_priority", Float), Column("original_index_100", Integer),
+    Column("policy_version", Integer, nullable=False),
+    Column("reason", Text, nullable=False), Column("approver", String(64), nullable=False),
+    Column("actor_role", String(32), nullable=False),
+    Column("package_id", String(16)),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("prev_hash", String(64), nullable=False), Column("entry_hash", String(64), nullable=False),
 )
+APPEND_ONLY = ("override_ledger", "policy_versions")
+GENESIS_HASH = "0" * 64
+HASHED_FIELDS = ("seq", "override_id", "kind", "reverts", "asset_id", "original_rank", "new_rank",
+                 "original_priority", "original_index_100", "policy_version", "reason", "approver",
+                 "actor_role", "package_id", "created_at", "prev_hash")
+
+
+class AppendOnlyError(RuntimeError):
+    """Raised when code tries to change or remove an append-only record."""
+
+
+def entry_hash(row: dict) -> str:
+    def norm(v):
+        if isinstance(v, datetime):
+            return _aware(v).astimezone(timezone.utc).isoformat()
+        if isinstance(v, float):
+            return round(v, 6)
+        return v
+    payload = json.dumps({k: norm(row.get(k)) for k in HASHED_FIELDS}, sort_keys=True, ensure_ascii=False,
+                         separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _guard_ddl(dialect: str) -> list[str]:
+    if dialect == "postgresql":
+        out = ["""CREATE OR REPLACE FUNCTION infrapath_append_only() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION '% is append-only: % is not allowed', TG_TABLE_NAME, TG_OP;
+END; $$ LANGUAGE plpgsql"""]
+        for t in APPEND_ONLY:
+            out += [f"DROP TRIGGER IF EXISTS {t}_append_only ON {t}",
+                    f"CREATE TRIGGER {t}_append_only BEFORE UPDATE OR DELETE ON {t} "
+                    f"FOR EACH ROW EXECUTE FUNCTION infrapath_append_only()"]
+        return out
+    out = []
+    for t in APPEND_ONLY:
+        for op in ("UPDATE", "DELETE"):
+            out.append(f"CREATE TRIGGER IF NOT EXISTS {t}_no_{op.lower()} BEFORE {op} ON {t} "
+                       f"BEGIN SELECT RAISE(ABORT, '{t} is append-only: {op} is not allowed'); END")
+    return out
 packages = Table(
     "packages", md,
     Column("id", String(16), primary_key=True),
@@ -96,7 +149,27 @@ class Repository:
             self.engine = create_engine(self.url, connect_args={"check_same_thread": False})
         else:
             self.engine = create_engine(self.url, pool_pre_ping=True)
+        self._migrate()
         md.create_all(self.engine)
+        self._install_guards()
+
+    def _migrate(self) -> None:
+        """Demo databases from before F7 had a mutable overrides table and no previous-weights column.
+        They hold only seeded demo data, so they are rebuilt rather than migrated."""
+        insp = inspect(self.engine)
+        names = set(insp.get_table_names())
+        stale = "overrides" in names or (
+            "policy_versions" in names and "weights_json" not in {c["name"] for c in insp.get_columns("policy_versions")})
+        if stale:
+            with self.engine.begin() as c:
+                for t in ("overrides", "override_ledger", "policy_versions"):
+                    c.execute(text(f"DROP TABLE IF EXISTS {t}"))
+
+    def _install_guards(self) -> None:
+        dialect = self.engine.dialect.name
+        with self.engine.begin() as c:
+            for stmt in _guard_ddl(dialect):
+                c.execute(text(stmt))
 
     @property
     def backend(self) -> str:
@@ -104,9 +177,19 @@ class Repository:
 
     # ---------------------------------------------------------------- reset
     def wipe(self) -> None:
+        """Demo reset. The append-only tables are never edited row by row: Postgres truncates them
+        (row triggers do not fire on TRUNCATE) and SQLite drops and recreates them with their guards.
+        A production deployment would not expose demo reset."""
         with self.engine.begin() as c:
-            for t in (reports, cases, provisional, policy_versions, overrides, packages, kv):
+            for t in (reports, cases, provisional, packages, kv):
                 c.execute(delete(t))
+            if self.engine.dialect.name == "postgresql":
+                c.execute(text("TRUNCATE override_ledger, policy_versions"))
+            else:
+                for t in (override_ledger, policy_versions):
+                    t.drop(c, checkfirst=True)
+                    t.create(c)
+        self._install_guards()
 
     def bulk(self, table: Table, rows: list[dict]) -> None:
         if rows:
@@ -136,10 +219,22 @@ class Repository:
         return self.all(provisional, provisional.c.id)
 
     def policy_versions(self) -> list[dict]:
-        return self.all(policy_versions, policy_versions.c.version)
+        rows = self.all(policy_versions, policy_versions.c.version)
+        for r in rows:  # short names used across the engine
+            r["weights"] = r["weights_json"]
+            r["author"] = r["updated_by"]
+        return rows
 
-    def overrides(self) -> list[dict]:
-        return self.all(overrides, overrides.c.id)
+    def ledger(self) -> list[dict]:
+        return self.all(override_ledger, override_ledger.c.seq)
+
+    overrides = ledger
+
+    def packages(self) -> list[dict]:
+        with self.engine.connect() as c:
+            rows = c.execute(select(packages.c.id, packages.c.params, packages.c.created_at)
+                             .order_by(packages.c.created_at.desc())).all()
+        return [{"id": r[0], "params": r[1], "created_at": _aware(r[2])} for r in rows]
 
     def package(self, pid: str) -> dict | None:
         with self.engine.connect() as c:
@@ -170,11 +265,63 @@ class Repository:
         return f"{prefix}{n + 1:0{width}d}"
 
     def add(self, table: Table, row: dict) -> dict:
+        if table is override_ledger:
+            raise AppendOnlyError("Use append_ledger() so the entry joins the hash chain.")
+        if table is policy_versions:
+            # Older callers pass {version, weights, author, created_at}: route them through the versioned path
+            # so previous weights are recorded and the version number cannot be chosen by the caller.
+            return self.add_policy_version(weights=row.get("weights") or row["weights_json"],
+                                           updated_by=row.get("author") or row.get("updated_by") or "Commissioner",
+                                           note=row.get("note", ""), created_at=row.get("created_at") or now())
         with self.engine.begin() as c:
-            res = c.execute(insert(table).values(**row))
-            if table is overrides:
-                row = {**row, "id": res.inserted_primary_key[0]}
+            c.execute(insert(table).values(**row))
         return row
+
+    def add_policy_version(self, *, weights: dict, updated_by: str, note: str, created_at: datetime) -> dict:
+        with self.engine.begin() as c:
+            last = c.execute(select(policy_versions).order_by(policy_versions.c.version.desc())).first()
+            row = {"version": (last.version + 1) if last else 1, "weights_json": weights,
+                   "previous_weights_json": last.weights_json if last else None,
+                   "rain_threshold_mm": weights.get("rain_threshold_mm"), "updated_by": updated_by,
+                   "note": note, "created_at": created_at}
+            c.execute(insert(policy_versions).values(**row))
+        return row
+
+    def append_ledger(self, entry: dict) -> dict:
+        """Append one entry: assign the next OVR id, link it to the previous hash and hash it.
+        Runs in one transaction so two writers cannot fork the chain."""
+        with self.engine.begin() as c:
+            last = c.execute(select(override_ledger.c.seq, override_ledger.c.entry_hash)
+                             .order_by(override_ledger.c.seq.desc())).first()
+            seq = (last.seq + 1) if last else 1
+            row = {"reverts": None, "package_id": None, **entry, "seq": seq, "override_id": f"OVR-{seq:04d}",
+                   "prev_hash": last.entry_hash if last else GENESIS_HASH}
+            row["entry_hash"] = entry_hash(row)
+            c.execute(insert(override_ledger).values(**row))
+        return row
+
+    def verify_ledger(self) -> dict:
+        prev = GENESIS_HASH
+        rows = self.ledger()
+        for i, r in enumerate(rows):
+            if r["prev_hash"] != prev or entry_hash(r) != r["entry_hash"]:
+                return {"valid": False, "checked": len(rows), "first_bad": r["override_id"], "position": i + 1}
+            prev = r["entry_hash"]
+        return {"valid": True, "checked": len(rows), "head": prev}
+
+    def update_row(self, table: Table, where, values: dict) -> None:
+        """The only generic update path. Append-only tables refuse it in the application too,
+        so the rule holds even on a database without the trigger."""
+        if table.name in APPEND_ONLY:
+            raise AppendOnlyError(f"{table.name} is append-only: UPDATE is not allowed")
+        with self.engine.begin() as c:
+            c.execute(update(table).where(where).values(**values))
+
+    def delete_rows(self, table: Table, where) -> None:
+        if table.name in APPEND_ONLY:
+            raise AppendOnlyError(f"{table.name} is append-only: DELETE is not allowed")
+        with self.engine.begin() as c:
+            c.execute(delete(table).where(where))
 
     def set_case_status(self, case_id: str, status: str) -> None:
         with self.engine.begin() as c:

@@ -168,7 +168,7 @@ function Result({ r, onAgain }: { r: SubmitResult; onAgain: () => void }) {
           </div>
           <div className="px-4 py-3 border-l border-rule">
             <dt className="text-xs text-muted">Priority</dt>
-            <dd className="mt-1.5"><RiskBadge priority={r.priority} rc={r.risk_class} /></dd>
+            <dd className="mt-1.5"><RiskBadge index={r.index} rc={r.risk_class} /></dd>
           </div>
         </dl>
         <div className="px-4 py-3 border-t border-rule">

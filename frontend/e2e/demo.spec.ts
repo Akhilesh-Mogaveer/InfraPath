@@ -45,7 +45,7 @@ test("demo script", async ({ browser, request }) => {
   expect(loadMs).toBeLessThan(5000);
   await expect(page.getByText("Heavy rain forecast", { exact: true })).toBeVisible();
   const rows = queueList.locator("button[data-row]");
-  await expect(rows.first()).toContainText("D-14");
+  await expect(rows.nth(1)).toContainText("D-14"); // R-1890 holds rank 1 by the seeded OVR-0001
   await mapIdle(page);
   await shot(page, "01-briefing");
 
@@ -83,7 +83,7 @@ test("demo script", async ({ browser, request }) => {
   await page.reload();
   await rows.first().click();
   await expect(page.getByRole("dialog").getByText("Why this, why now")).toBeVisible();
-  await expect(rows.nth(5)).toBeInViewport();
+  await expect(rows.nth(3)).toBeInViewport();
   await page.waitForTimeout(1300);
   await shot(page, "02-asset-panel");
   await page.keyboard.press("Escape");
@@ -96,16 +96,16 @@ test("demo script", async ({ browser, request }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // 4. Rain: off, the Kottara road leads; on, D-14 climbs to #1
+  // 4. Rain: off, the Kottara road leads; on, D-14 tops the computed order (2nd in the final order, behind OVR-0001)
   await page.keyboard.press("d");
   await page.getByLabel("Simulate heavy rain").uncheck();
   await expect(page.getByText("Heavy rain forecast", { exact: true })).toHaveCount(0);
   await expect(rows.first()).not.toContainText("D-14");
   await page.getByLabel("Simulate heavy rain").check();
   await expect(page.getByText("Heavy rain forecast", { exact: true })).toBeVisible();
-  await expect(rows.first()).toContainText("D-14");
+  await expect(rows.nth(1)).toContainText("D-14");
   await page.keyboard.press("d");
-  await rows.first().click();
+  await rows.nth(1).click();
   const slider = page.locator("#delay");
   await expect(slider).toBeVisible();
   await slider.focus();
@@ -146,19 +146,20 @@ test("demo script", async ({ browser, request }) => {
   await page.getByRole("link", { name: "Briefing" }).click();
   await rows.nth(9).click();
   const dlg = page.getByRole("dialog");
-  await dlg.getByLabel(/Move from rank/).fill("2");
+  await dlg.getByLabel("New rank").fill("2");
   await dlg.getByLabel("Reason, recorded in the ledger").fill("short");
-  await expect(dlg.getByRole("button", { name: "Record override" })).toBeDisabled();
-  await dlg.getByLabel("Reason, recorded in the ledger").fill("Access road for the school reopening on Monday");
-  await dlg.getByLabel("Approver").selectOption("Executive Engineer (Roads)");
   await dlg.getByRole("button", { name: "Record override" }).click();
-  await expect(dlg.getByText(/Override recorded/)).toBeVisible();
+  await expect(dlg.getByText(/more characters needed/)).toBeVisible();
+  await dlg.getByLabel("Reason, recorded in the ledger").fill("Access road for the school reopening on Monday");
+  await dlg.getByLabel("Approver").selectOption("Executive Engineer");
+  await dlg.getByRole("button", { name: "Record override" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Audit record OVR-\d{4} created\./ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(rows.nth(1).getByText(/Overridden/)).toBeVisible();
   await page.getByRole("link", { name: "Policy & ledger" }).click();
   const ledger = page.locator("table").last();
   await expect(ledger.getByText("“Access road for the school reopening on Monday”")).toBeVisible();
-  await expect(ledger.getByText("“Moved up for Dasara procession route”")).toBeVisible();
+  await expect(ledger.getByText("“Moved up for the Dasara procession route on Saturday”")).toBeVisible();
   // live preview before saving
   await page.getByLabel("Equity", { exact: true }).focus();
   await page.keyboard.press("Home");
@@ -182,7 +183,7 @@ test("demo script", async ({ browser, request }) => {
   console.log(`Reset round-trip ${resetMs} ms`);
   expect(resetMs).toBeLessThan(3000);
   await expect(ledger.getByText("“Access road for the school reopening on Monday”")).toHaveCount(0);
-  await expect(ledger.getByText("“Moved up for Dasara procession route”")).toBeVisible();
+  await expect(ledger.getByText("“Moved up for the Dasara procession route on Saturday”")).toBeVisible();
 
   expect(errors, `console errors: ${errors.join("\n")}`).toEqual([]);
   expect(cerr, `citizen console errors: ${cerr.join("\n")}`).toEqual([]);
