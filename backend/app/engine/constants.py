@@ -37,18 +37,7 @@ DESIGN_LIFE = {"road": 15, "drain": 30, "streetlight": 20, "water": 40, "buildin
 # Consequence: how much a failure of this asset type matters on its own.
 TYPE_CRITICALITY = {"drain": 0.9, "water": 0.8, "building": 0.8, "road": 0.85, "streetlight": 0.3}
 
-# F6: rain sensitivity used to raise D when heavy rain is forecast.
-RAIN_SENSITIVITY = {
-    "drain": 1.0,
-    "road_flood": 0.7,
-    "road": 0.3,
-    "water": 0.2,
-    "building": 0.2,
-    "streetlight": 0.05,
-}
-
-# Condition points lost per day without intervention (condition is 0-100, 100 = as new).
-DETERIORATION_PER_DAY = {"drain": 0.30, "road": 0.22, "streetlight": 0.08, "water": 0.15, "building": 0.06}
+# F6 rain sensitivity, risk growth and condition loss live in app/config/monsoon.json.
 
 ROAD_CLASS_USAGE = {
     "trunk": 1.0, "trunk_link": 0.9, "primary": 0.9, "primary_link": 0.8,
@@ -67,7 +56,7 @@ SENSITIVE_RADIUS_M = 200
 # Queue membership: assets in poor condition (condition index below 30) or with an open citizen case.
 QUEUE_CONDITION_THRESHOLD = 30
 
-# Risk classes on the priority scale (used consistently on map, bars, badges).
+# Risk classes on the 0-100 Priority index (used consistently on map, bars, badges).
 RISK_BREAKS = (8.0, 16.0, 25.0, 85.0)
 RISK_LABELS = ("Low", "Moderate", "Elevated", "High", "Severe")
 

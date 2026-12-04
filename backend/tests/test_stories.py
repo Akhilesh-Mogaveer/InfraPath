@@ -18,7 +18,7 @@ def test_d14_top3_then_first_under_rain(fresh):
 def test_d14_turns_severe_within_15_days_of_rain_delay(fresh):
     fresh.repo.set("rain_simulated", True)
     fresh.recompute()
-    series = fresh.simulate("D-14")
+    series = fresh.simulate("D-14")["series"]
     assert series[0]["risk_class"] < 4 <= series[15]["risk_class"]
 
 

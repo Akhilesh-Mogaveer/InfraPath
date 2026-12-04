@@ -83,7 +83,7 @@ test("demo script", async ({ browser, request }) => {
   await page.reload();
   await rows.first().click();
   await expect(page.getByRole("dialog").getByText("Why this, why now")).toBeVisible();
-  await expect(rows.nth(5)).toBeInViewport();
+  await expect(rows.nth(3)).toBeInViewport();
   await page.waitForTimeout(1300);
   await shot(page, "02-asset-panel");
   await page.keyboard.press("Escape");

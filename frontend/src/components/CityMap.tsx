@@ -289,11 +289,12 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
     selLabel.current = null;
     const at = f && midpoint(f.geometry);
     if (f && at && mode === "briefing") {
-      const p = scores.data?.scores[selected ?? ""]?.[0];
+      // the label follows the delay simulator, so the number and the colour always agree
+      const p = simClass && simClass.id === selected ? simClass.index : scores.data?.scores[selected ?? ""]?.[0];
       const div = document.createElement("div");
       div.style.cssText = "font:600 12px/16px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;color:#FAF8F4;" +
         "background:#1A1A17;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;transform:translateY(-14px)";
-      div.textContent = p != null ? `${selected} · ${p.toFixed(1)}` : String(selected);
+      div.textContent = p != null ? `${selected} · ${Math.round(p)}` : String(selected);
       selLabel.current = new maplibregl.Marker({ element: div, anchor: "bottom" }).setLngLat(at).addTo(m);
     }
     if (f && pulse && !REDUCED) {

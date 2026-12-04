@@ -7,15 +7,18 @@ import { dateTime } from "../lib/format";
 import { roleLabel, useUI } from "../lib/store";
 
 const W_ = (s: string) => <>w<sub>{s}</sub></>;
-const SLIDERS: { key: keyof Weights; label: string; help: React.ReactNode; max: number; step: number }[] = [
+const SLIDERS: { key: keyof Weights; label: string; help: React.ReactNode; max: number; step: number; min?: number; unit?: string }[] = [
   { key: "safety", label: "Safety", help: "Weight of hospitals, schools and markets within 200 m in the consequence score.", max: 3, step: 0.1 },
   { key: "flood", label: "Flood risk", help: <>{W_("d")}: how much a heavy-rain forecast and delay risk lift an asset.</>, max: 3, step: 0.1 },
   { key: "evidence", label: "Citizen evidence", help: <>{W_("e")}: how much corroborated, trusted reports lift an asset.</>, max: 3, step: 0.1 },
   { key: "equity", label: "Equity", help: <>{W_("q")}: boost for zones whose risk outruns their complaints, capped at ×1.25.</>, max: 3, step: 0.1 },
   { key: "cost_efficiency", label: "Cost-efficiency", help: "Preference for cheaper jobs when the work package is optimised. 0 means risk removed only.", max: 1, step: 0.05 },
+  { key: "rain_threshold_mm", label: "Heavy-rain threshold", min: 10, max: 60, step: 1, unit: "mm/day",
+    help: "A zone's drains and low-lying roads are escalated when any day in its 3-day forecast reaches this much rain." },
 ];
 
-const WEIGHT_LABEL: Record<string, string> = { safety: "safety", flood: "flood risk", evidence: "evidence", equity: "equity", cost_efficiency: "cost-efficiency" };
+const WEIGHT_LABEL: Record<string, string> = { safety: "safety", flood: "flood risk", evidence: "evidence", equity: "equity", cost_efficiency: "cost-efficiency", rain_threshold_mm: "rain threshold (mm)" };
+const fmtW = (s: (typeof SLIDERS)[number], v: number) => (s.unit ? `${v.toFixed(0)} ${s.unit}` : v.toFixed(2));
 
 export function PolicyPage() {
   const qc = useQueryClient();
@@ -56,12 +59,12 @@ export function PolicyPage() {
                 <div className="flex items-baseline justify-between">
                   <label htmlFor={`w-${s.key}`} className="text-sm font-medium">{s.label}</label>
                   <span className="num text-sm">
-                    {w[s.key].toFixed(2)}
+                    {fmtW(s, w[s.key])}
                     {policy.data && Math.abs(w[s.key] - policy.data.weights[s.key]) > 1e-9 &&
-                      <span className="text-muted"> (was {policy.data.weights[s.key].toFixed(2)})</span>}
+                      <span className="text-muted"> (was {fmtW(s, policy.data.weights[s.key])})</span>}
                   </span>
                 </div>
-                <input id={`w-${s.key}`} type="range" min={0} max={s.max} step={s.step} value={w[s.key]}
+                <input id={`w-${s.key}`} type="range" min={s.min ?? 0} max={s.max} step={s.step} value={w[s.key]}
                   onChange={(e) => setW({ ...w, [s.key]: +e.target.value })} className="w-full mt-1" aria-describedby={`h-${s.key}`} />
                 <p id={`h-${s.key}`} className="text-xs text-muted">{s.help}</p>
               </div>

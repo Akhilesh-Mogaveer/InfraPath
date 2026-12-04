@@ -277,11 +277,11 @@ def build_pdf(pkg: dict, overrides: list[dict], engine, versions: list[dict]) ->
     legend.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 0)]))
     story += [legend, Spacer(1, 3 * mm)]
-    rows = [["Rank", "Asset", "PoF", "CoF", "E", "D", "Q", "Priority", "Risk", "Contribution"]]
+    rows = [["Rank", "Asset", "PoF", "CoF", "E", "D", "Q", "Index", "Risk", "Contribution"]]
     for j in sel:
         rows.append([_P(str(j["rank"]), "cellm"), _P(j["asset_id"], "cellm"), _P(f"{j['pof']:.2f}", "cellr"),
                      _P(f"{j['cof']:.2f}", "cellr"), _P(f"{j['E']:.2f}", "cellr"), _P(f"{j['D']:.2f}", "cellr"),
-                     _P(f"{j['Q']:.2f}", "cellr"), _P(f"{j['priority']:.1f}", "cellr"),
+                     _P(f"{j['Q']:.2f}", "cellr"), _P(str(j.get("index", round(j["priority"]))), "cellr"),
                      _P(RISK_LABELS[j["risk_class"]], "cell"), StackBar(j["contributions"], width=40 * mm)])
     story.append(_table(rows, [11 * mm, 17 * mm, 12 * mm, 12 * mm, 11 * mm, 11 * mm, 11 * mm, 15 * mm, 17 * mm, cw - 117 * mm],
                         align_right_cols=(2, 3, 4, 5, 6, 7)))
@@ -328,9 +328,10 @@ def build_pdf(pkg: dict, overrides: list[dict], engine, versions: list[dict]) ->
          "sum of GPS accuracy (0.20), photo present and not a duplicate by perceptual hash (0.25), severity-model confidence "
          "(0.20), reporter history (0.20) and time consistency (0.15). Volume saturates: thirty copies of one complaint "
          "cannot outweigh a single verified severe defect."),
-        ("D, delay and monsoon risk (0–1)", "When any day in the 3-day forecast exceeds 25 mm, D equals the asset's rain sensitivity: "
-         "drain 1.0, road in a flood zone 0.7, other road 0.3, water line and building 0.2, streetlight 0.05. "
-         "Otherwise D is a quarter of that, scaled by forecast rain."),
+        ("D, delay and monsoon risk (0–1)", "Each zone gets its own 3-day Open-Meteo forecast. When the zone's wettest day "
+         "reaches the threshold (policy setting, default 25 mm), D = sensitivity × min(1, rain ÷ (2 × threshold)); below it, "
+         "D = sensitivity × 0.1 × rain ÷ threshold. Sensitivity: drain 1.0, road in a flood zone 0.7, other road 0.3, "
+         "water line and building 0.2, streetlight 0.05."),
         ("Q, equity boost (0–1)", "For each zone, risk percentile (mean PoF × CoF of its assets) minus complaint percentile "
          "(reports per asset), floored at zero. Every asset in the zone is multiplied by 1 + w_q·Q, capped at 1.25. "
          "Zones with Q above 0.25 are labelled silent wards."),

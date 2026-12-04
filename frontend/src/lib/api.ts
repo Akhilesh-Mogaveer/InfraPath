@@ -21,12 +21,20 @@ export interface QueueItem {
   zone: string;
   zone_name: string;
   priority: number;
+  /** 0-100 Priority index: priority ÷ theoretical maximum × 100 */
+  index: number;
   risk_class: number;
   pof: number;
   cof: number;
   E: number;
   D: number;
   Q: number;
+  /** F6: drain or low-lying road in a zone whose forecast crosses the threshold */
+  escalated: boolean;
+  /** rank with no rain term (D = 0) */
+  dry_rank: number;
+  /** F3 cascade: the blocked drain that raised this road's PoF */
+  cascade_from: string | null;
   contributions: Contributions;
   reason: string;
   /** reason without the equity phrase (the Planner states it once above the table) */
@@ -45,14 +53,27 @@ export interface QueueItem {
   lonlat: [number, number];
 }
 
-export interface Rain {
-  source: "live" | "cached" | "simulated" | "unavailable";
-  threshold: number;
-  days: { date: string; day: string; mm: number }[];
+export type RainSource = "live" | "cached" | "simulated" | "unavailable" | "partial";
+export interface RainDay { date: string; day: string; mm: number; zone?: string }
+export interface ZoneRain {
+  name: string;
+  source: RainSource;
+  days: RainDay[];
   max_mm: number;
   max_day: string | null;
   active: boolean;
-  fetched_at?: string;
+  fetched_at?: string | null;
+}
+export interface Rain {
+  source: RainSource;
+  threshold: number;
+  days: RainDay[];
+  max_mm: number;
+  max_day: string | null;
+  active: boolean;
+  zones: Record<string, ZoneRain>;
+  /** shown when the forecast is cached, partial or unavailable */
+  note: string | null;
 }
 
 export interface Summary {
@@ -66,6 +87,7 @@ export interface Summary {
   rain: Rain;
   escalated: number;
   drains_escalated: number;
+  roads_escalated: number;
   weights_version: number;
   computed_ms: number;
   version: number;
@@ -124,12 +146,16 @@ export interface AssetDetail {
   queue_size: number;
   in_queue: boolean;
   priority: number;
+  index: number;
   risk_class: number;
   pof: number;
   cof: number;
   E: number;
   D: number;
   Q: number;
+  escalated: boolean;
+  cascade_from: string | null;
+  dry_rank: number | null;
   contributions: Contributions;
   reason: string;
   cases: CaseInfo[];
@@ -138,8 +164,29 @@ export interface AssetDetail {
   base_rank: number | null;
 }
 
+export interface SubFactor {
+  key: string;
+  label: string;
+  /** normalised 0-1 sub-score */
+  value: number;
+  weight: number | null;
+  /** points added to PoF or CoF (each starts at 1) */
+  points: number;
+  detail: string;
+}
+
 export interface Explain {
   priority: number;
+  index: number;
+  risk_class: number;
+  max_priority: number;
+  index_formula: string;
+  factors: { pof: SubFactor[]; cof: SubFactor[] };
+  D_explain: string | null;
+  rain: { zone: string; max_mm: number; max_day: string | null; active: boolean; source: RainSource; threshold: number };
+  escalated: boolean;
+  cascade_from: string | null;
+  severity: number | null;
   formula: string;
   terms: Record<string, number>;
   pof_parts: Record<string, number>;
@@ -152,13 +199,25 @@ export interface Explain {
 
 export interface SimPoint {
   day: number;
-  priority: number;
+  /** projected 0-100 Priority index */
+  index: number;
   risk_class: number;
   condition: number;
 }
 
+export interface Simulation {
+  asset_id: string;
+  monsoon: boolean;
+  series: SimPoint[];
+  at: SimPoint;
+  readouts: SimPoint[];
+  assumption: { rate_per_day: number; multiplier: number; effective_rate: number; rain_applies: boolean };
+  D: number;
+  label: string;
+}
+
 export interface PackageJob extends Pick<QueueItem,
-  "rank" | "asset_id" | "name" | "type" | "zone_name" | "priority" | "risk_class" | "reason" | "cost_inr" |
+  "rank" | "asset_id" | "name" | "type" | "zone_name" | "priority" | "index" | "risk_class" | "reason" | "cost_inr" |
   "crew_days" | "risk_reduction" | "contributions" | "pof" | "cof" | "E" | "D" | "Q" | "override" | "job" |
   "report_count" | "lonlat" | "reason_core" | "silent_ward" | "zone"> {
   risk_removed: number;
@@ -213,6 +272,8 @@ export interface Weights {
   evidence: number;
   equity: number;
   cost_efficiency: number;
+  /** F6: heavy-rain trigger, mm per day */
+  rain_threshold_mm: number;
 }
 
 export interface PolicyVersion {
@@ -251,6 +312,7 @@ export interface Meta {
   severity_model: string;
   stories: Record<string, any>;
   demo_mode: boolean;
+  monsoon: { rain_sensitivity: Record<string, number>; default_threshold_mm: number; simulated_forecast_mm: number[] };
 }
 
 export interface PolicyPreview {
@@ -279,6 +341,7 @@ export interface SubmitResult {
   evidence: number;
   severity: { value: number; confidence: number; model: string };
   priority: number;
+  index: number;
   risk_class: number;
   contributions: Contributions;
   zone_name: string;
@@ -296,6 +359,7 @@ export interface Track {
   rank: number | null;
   queue_size: number;
   priority: number;
+  index: number;
   risk_class: number;
   reason: string;
   contributions: Contributions;
@@ -307,6 +371,17 @@ export interface Track {
   last_at: string;
   reports: ReportView[];
   geometry: GeoJSON.Geometry;
+}
+
+export interface QueuePage {
+  items: QueueItem[];
+  total: number;
+  queue_size: number;
+  version: number;
+  weights_version: number;
+  rain_active: boolean;
+  type_counts: Record<AssetType, number>;
+  escalated_total: number;
 }
 
 export class ApiError extends Error {
@@ -347,9 +422,9 @@ const json = (method: string, body: unknown): RequestInit => ({
 export const api = {
   meta: () => req<Meta>("/meta"),
   summary: () => req<Summary>("/summary"),
-  queue: (limit = 20, zone?: string) =>
-    req<{ items: QueueItem[]; total: number; queue_size: number; version: number; weights_version: number }>(
-      `/queue?limit=${limit}${zone ? `&zone=${encodeURIComponent(zone)}` : ""}`,
+  queue: (limit = 20, zone?: string, opts: { type?: AssetType | null; escalated?: boolean } = {}) =>
+    req<QueuePage>(
+      `/queue?limit=${limit}${zone ? `&zone=${encodeURIComponent(zone)}` : ""}${opts.type ? `&type=${opts.type}` : ""}${opts.escalated ? "&escalated=true" : ""}`,
     ),
   mapAssets: () => req<GeoJSON.FeatureCollection>("/map/assets"),
   mapScores: () => req<{ version: number; scores: Record<string, [number, number]>; in_queue: string[] }>("/map/scores"),
@@ -359,7 +434,7 @@ export const api = {
     ),
   asset: (id: string) => req<AssetDetail>(`/assets/${id}`),
   explain: (id: string) => req<Explain>(`/assets/${id}/explain`),
-  simulate: (id: string) => req<{ series: SimPoint[]; monsoon: boolean }>(`/assets/${id}/simulate`),
+  simulate: (id: string) => req<Simulation>(`/assets/${id}/simulate`),
   optimize: (b: { budget_lakh: number; crews: number; days: number; zone_cap_pct: number }) => req<WorkPackage>("/optimize", json("POST", b)),
   equity: () => req<{ threshold: number; zones: ZoneEquity[]; method: string }>("/equity"),
   policy: () => req<Policy>("/policy"),

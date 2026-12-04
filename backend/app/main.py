@@ -15,7 +15,8 @@ from pydantic import BaseModel, Field
 from .core import DEMO_MODE, UPLOADS, Engine
 from .engine.constants import APPROVERS, CATEGORIES, RISK_BREAKS, RISK_LABELS, TYPE_LABEL
 from .engine.equity import SILENT_THRESHOLD
-from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, pof_parts
+from .engine import monsoon
+from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, max_priority
 from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
 from .repository import now, overrides as overrides_t, policy_versions as policy_t
 
@@ -56,6 +57,9 @@ def meta():
         "zones": [{"id": z["id"], "name": z["name"]} for z in e.zones.values()],
         "seed": e.meta, "backend": e.repo.backend, "severity_model": e.model.name,
         "stories": e.meta.get("stories", {}), "demo_mode": DEMO_MODE,
+        "monsoon": {"rain_sensitivity": monsoon.CONFIG["rain_sensitivity"],
+                    "default_threshold_mm": monsoon.DEFAULT_THRESHOLD_MM,
+                    "simulated_forecast_mm": monsoon.SIMULATED_MM},
     }
 
 
@@ -71,7 +75,7 @@ def map_assets():
 @api.get("/map/scores")
 def map_scores():
     s = E().snapshot
-    return {"version": s.version, "scores": {aid: [round(sc.priority, 2), sc.risk_class] for aid, sc in s.scores.items()},
+    return {"version": s.version, "scores": {aid: [sc.index, sc.risk_class] for aid, sc in s.scores.items()},
             "in_queue": [q["asset_id"] for q in s.queue]}
 
 
@@ -95,29 +99,44 @@ def summary():
     high = sum(1 for sc in s.scores.values() if sc.risk_class >= 3)  # High + Severe
     severe = sum(1 for sc in s.scores.values() if sc.risk_class >= 4)
     silent = [z for z in s.zones.values() if z["silent"]]
-    escalated = sum(1 for q in s.queue if q["type"] == "drain" or (q["type"] == "road" and e.assets[q["asset_id"]].get("flood_zone"))) if s.rain["active"] else 0
-    drains_escalated = sum(1 for q in s.queue if q["type"] == "drain") if s.rain["active"] else 0
+    drains_escalated = sum(1 for a in s.escalated if e.assets[a]["type"] == "drain")
+    escalated = len(s.escalated)
     return {
         "open_cases": open_cases, "reports_60d": sum(c["n"] for c in s.case_info.values() if c["open"]),
         "high_risk_assets": high, "severe_assets": severe, "assets_total": len(s.scores), "queue_size": len(s.queue),
         "silent_wards": [{"id": z["id"], "name": z["name"], "Q": z["Q"]} for z in silent],
         "rain": s.rain, "escalated": escalated, "drains_escalated": drains_escalated,
+        "roads_escalated": escalated - drains_escalated,
         "weights_version": s.weights_version, "computed_ms": s.computed_ms, "version": s.version,
     }
 
 
+# The checklist's long type names are accepted alongside the short keys used internally.
+TYPE_ALIAS = {"road_segment": "road", "drain_reach": "drain", "water_line": "water", "streetlight": "streetlight",
+              "building": "building", "road": "road", "drain": "drain", "water": "water"}
+
+
 @api.get("/queue")
 def queue(zone: str | None = None, limit: int = Query(20, ge=1, le=2000), offset: int = 0,
-          type: str | None = None):
+          type: str | None = None, escalated: bool = False):
     t0 = time.perf_counter()
     s = E().snapshot
     items = s.queue
     if zone:
         items = [q for q in items if q["zone"] == zone or q["zone_name"].lower() == zone.lower()]
+    if escalated:
+        items = [q for q in items if q["escalated"]]
+    counts = {t: 0 for t in ("road", "drain", "streetlight", "water", "building")}
+    for q in items:
+        counts[q["type"]] += 1
     if type:
-        items = [q for q in items if q["type"] == type]
+        t = TYPE_ALIAS.get(type)
+        if t is None:
+            raise HTTPException(422, f"Unknown asset type {type}")
+        items = [q for q in items if q["type"] == t]
     return {"version": s.version, "weights_version": s.weights_version, "total": len(items),
-            "queue_size": len(s.queue), "rain_active": s.rain["active"], "items": items[offset:offset + limit],
+            "queue_size": len(s.queue), "rain_active": s.rain["active"], "type_counts": counts,
+            "escalated_total": len(s.escalated), "items": items[offset:offset + limit],
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 2)}
 
 
@@ -159,7 +178,8 @@ def _asset_detail(aid: str) -> dict:
         "asset": props, "name": e.asset_name(a), "type_label": TYPE_LABEL[a["type"]],
         "zone_name": e.zones[a["zone"]]["name"], "geometry": a["_geojson"], "age_years": age,
         "rank": s.rank_of.get(aid), "queue_size": len(s.queue), "in_queue": q is not None,
-        "priority": sc.priority, "risk_class": sc.risk_class, "pof": sc.pof, "cof": sc.cof,
+        "priority": sc.priority, "index": sc.index, "risk_class": sc.risk_class, "pof": sc.pof, "cof": sc.cof,
+        "escalated": aid in s.escalated, "cascade_from": sc.cascade_from, "dry_rank": s.dry_rank.get(aid),
         "E": sc.E, "D": sc.D, "Q": sc.Q, "contributions": sc.contributions,
         "reason": s.reasons.get(aid) or _reason_for(aid),
         "cases": [{**c, "first_at": _iso(c["first_at"]), "last_at": _iso(c["last_at"])} for c in cases],
@@ -178,7 +198,7 @@ def _reason_for(aid: str) -> str:
     n = sum(s.case_info[c]["n"] for c in ids)
     ns = sum(s.case_info[c]["n_strong"] for c in ids)
     eff = sum(s.case_info[c]["sum_trust"] for c in ids)
-    return reason(a, s.scores[aid], s.rain, e.zones[a["zone"]]["name"], n, ns, eff)
+    return reason(a, s.scores[aid], e.zone_rain(aid), e.zones[a["zone"]]["name"], n, ns, eff)
 
 
 @api.get("/assets/{aid}")
@@ -194,16 +214,24 @@ def explain(aid: str):
     sc = s.scores[aid]
     w = s.weights
     cp = {k: v for k, v in sc.cof_parts.items() if not k.startswith("_")}
+    zr = e.zone_rain(aid)
     return {
-        "asset_id": aid, "priority": sc.priority, "risk_class": sc.risk_class,
+        "asset_id": aid, "priority": sc.priority, "index": sc.index, "risk_class": sc.risk_class,
+        "max_priority": round(max_priority(w), 2),
         "formula": "Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × min(1.25, 1 + w_q·Q)",
+        "index_formula": "Priority index = Priority ÷ theoretical maximum × 100",
+        "factors": sc.factors(a),
+        "D_explain": s.d_why.get(aid),
+        "rain": {"zone": zr["name"], "max_mm": zr["max_mm"], "max_day": zr["max_day"], "active": zr["active"],
+                 "source": zr["source"], "threshold": s.rain["threshold"]},
+        "escalated": aid in s.escalated, "cascade_from": sc.cascade_from, "severity": sc.severity,
         "terms": {
             "PoF": sc.pof, "CoF": sc.cof, "E": sc.E, "D": sc.D, "Q": sc.Q,
             "w_e": w["evidence"], "w_d": w["flood"], "w_q": w["equity"],
             "evidence_factor": round(1 + w["evidence"] * sc.E, 4), "monsoon_factor": round(1 + w["flood"] * sc.D, 4),
             "equity_factor": round(min(EQUITY_CAP, 1 + w["equity"] * sc.Q), 4),
         },
-        "pof_parts": {k: round(v, 3) for k, v in pof_parts(a).items()},
+        "pof_parts": {k: round(v, 3) for k, v in sc.pof_parts.items() if not k.startswith("_")},
         "cof_parts": {k: round(v, 3) for k, v in cp.items()},
         "sensitive": {"kind": sc.cof_parts.get("_kind"), "distance_m": sc.cof_parts.get("_dist"), "name": sc.cof_parts.get("_name")},
         "contributions": sc.contributions, "reason": s.reasons.get(aid) or _reason_for(aid),
@@ -211,12 +239,18 @@ def explain(aid: str):
     }
 
 
+SIM_LABEL = "Projection uses a configurable risk-growth assumption, not a validated flood model."
+
+
 @api.get("/assets/{aid}/simulate")
 def simulate(aid: str, days: int = Query(60, ge=0, le=60)):
     _asset_or_404(aid)
     e = E()
-    series = e.simulate(aid, 60)
-    return {"asset_id": aid, "monsoon": e.snapshot.rain["active"], "series": series, "at": series[days]}
+    sim = e.simulate(aid, 60)
+    series = sim["series"]
+    return {"asset_id": aid, "monsoon": sim["rain_active"], "series": series, "at": series[days],
+            "readouts": [series[d] for d in (0, 15, 30)], "assumption": sim["assumption"],
+            "D": e.snapshot.scores[aid].D, "label": SIM_LABEL}
 
 
 # ---------------------------------------------------------------- citizen
@@ -247,7 +281,8 @@ def _case(cid: str, public: bool):
         "case_id": cid, "category": c["category"], "category_label": CATEGORIES[c["category"]]["label"],
         "status": status, "asset_id": a["id"], "asset_name": e.asset_name(a), "zone_name": e.zones[a["zone"]]["name"],
         "provisional": a.get("provisional", False), "rank": s.rank_of.get(a["id"]), "queue_size": len(s.queue),
-        "priority": s.scores[a["id"]].priority, "risk_class": s.scores[a["id"]].risk_class,
+        "priority": s.scores[a["id"]].priority, "index": s.scores[a["id"]].index,
+        "risk_class": s.scores[a["id"]].risk_class,
         "reason": s.reasons.get(a["id"]) or _reason_for(a["id"]), "contributions": s.scores[a["id"]].contributions,
         "report_count": c["n"], "corroborating": c["n_strong"], "evidence": c["E"], "sum_trust": c["sum_trust"],
         "first_at": _iso(c["first_at"]), "last_at": _iso(c["last_at"]),
@@ -305,6 +340,7 @@ class PolicyIn(BaseModel):
     evidence: float = Field(ge=0, le=3)
     equity: float = Field(ge=0, le=3)
     cost_efficiency: float = Field(ge=0, le=1)
+    rain_threshold_mm: float = Field(monsoon.DEFAULT_THRESHOLD_MM, ge=5, le=200)
     author: str = Field("Commissioner", max_length=64)
     note: str = Field("", max_length=300)
 
@@ -334,6 +370,7 @@ class PreviewIn(BaseModel):
     evidence: float = Field(ge=0, le=3)
     equity: float = Field(ge=0, le=3)
     cost_efficiency: float = Field(ge=0, le=1)
+    rain_threshold_mm: float = Field(monsoon.DEFAULT_THRESHOLD_MM, ge=5, le=200)
 
 
 @api.post("/policy/preview")

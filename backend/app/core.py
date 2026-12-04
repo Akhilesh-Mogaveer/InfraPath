@@ -14,14 +14,19 @@ import httpx
 from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 
+from concurrent.futures import ThreadPoolExecutor
+
 from .engine import delay as delay_mod
+from .engine import monsoon
 from .engine.constants import (
     APPROVERS, CATEGORIES, DESIGN_LIFE, QUEUE_CONDITION_THRESHOLD, RISK_LABELS, TYPE_LABEL, risk_class,
 )
 from .engine.equity import equity as equity_calc
 from .engine.geo import geom_to_m, m_to_geojson, to_ll, to_m
 from .engine.optimizer import Job, fcfs, solve
-from .engine.scoring import DEFAULT_WEIGHTS, Score, delay_risk, reason, score
+from .engine.scoring import (
+    CASCADE_BONUS, CASCADE_POF, CASCADE_RADIUS_M, DEFAULT_WEIGHTS, Score, pof, reason, score,
+)
 from .engine.severity import dhash, load_model
 from .engine.snapping import AssetIndex, find_case
 from .engine.trust import case_evidence, is_duplicate, trust_score
@@ -34,11 +39,10 @@ SEED = ROOT / "data" / "seed"
 CACHE = ROOT / "data" / "cache"
 UPLOADS = ROOT / "data" / "uploads"
 OPEN_CASE_DAYS = 60
-RAIN_THRESHOLD_MM = 25.0
 DEMO_MODE = os.environ.get("INFRAPATH_DEMO", "1") not in ("0", "false", "no")
-WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude=12.87&longitude=74.88"
-               "&daily=precipitation_sum&timezone=Asia%2FKolkata&forecast_days=3")
-SIMULATED_RAIN = [18.0, 41.0, 27.0]
+WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+               "&daily=precipitation_sum&timezone=Asia%2FKolkata&forecast_days={days}")
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 @dataclass
@@ -57,6 +61,9 @@ class Snapshot:
     overrides_by_asset: dict[str, dict]
     computed_ms: float
     reasons: dict[str, str] = field(default_factory=dict)
+    d_why: dict[str, str] = field(default_factory=dict)
+    escalated: set = field(default_factory=set)
+    dry_rank: dict[str, int] = field(default_factory=dict)
 
 
 class Engine:
@@ -64,7 +71,8 @@ class Engine:
         self.repo = repo or Repository()
         self.lock = threading.RLock()
         self.model = load_model()
-        self._weather_cache: tuple[float, dict] | None = None
+        self._forecast: dict[str, dict] = {}
+        self._wlock = threading.Lock()
         self._refreshing = False
         self._version = 0
         self.snapshot: Snapshot | None = None
@@ -103,6 +111,20 @@ class Engine:
         self.flood_geoms = [(f["properties"]["name"], geom_to_m(shape(f["geometry"]))) for f in self.flood_fc["features"]]
         self.assets = dict(self.static_assets)
         self.index = AssetIndex(list(self.assets.values()))
+        self.zone_points = {}
+        for z, zz in self.zones.items():
+            c = zz["_geom"].centroid
+            lon, lat = to_ll(c.x, c.y)
+            self.zone_points[z] = (round(lat, 4), round(lon, 4))
+        # F3 cascade: drains within 30 m of each road segment (static geometry, computed once).
+        roads = [a for a in self.static_assets.values() if a["type"] == "road"]
+        road_tree = STRtree([a["_geom"] for a in roads])
+        self.road_drains: dict[str, list[str]] = defaultdict(list)
+        for d in self.static_assets.values():
+            if d["type"] != "drain":
+                continue
+            for i in road_tree.query(d["_geom"], predicate="dwithin", distance=CASCADE_RADIUS_M):
+                self.road_drains[roads[i]["id"]].append(d["id"])
 
     def zone_of(self, g) -> str | None:
         p = g if isinstance(g, Point) else g.representative_point()
@@ -220,61 +242,94 @@ class Engine:
                       for a, f, t in moved[:6]],
         }
 
-    # ------------------------------------------------------------ weather
-    def weather(self) -> dict:
-        simulated = bool(self.repo.get("rain_simulated", False))
-        today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
-        if simulated:
-            days = [{"date": (today + timedelta(days=i)).isoformat(),
-                     "day": (today + timedelta(days=i)).strftime("%A"), "mm": mm} for i, mm in enumerate(SIMULATED_RAIN)]
-            return self._rain(days, "simulated")
-        if self._weather_cache:
-            if time.time() - self._weather_cache[0] >= 1800 and not self._refreshing:
-                # Serve the stale forecast now and refresh in the background, so a slow venue
-                # network never holds up a request or a recompute.
-                self._refreshing = True
-                threading.Thread(target=self._refresh_weather, daemon=True).start()
-            return self._weather_cache[1]
-        return self._fetch_weather()
+    # ------------------------------------------------------------ weather (F6)
+    def forecast(self) -> dict[str, dict]:
+        """3-day daily rainfall per zone: {zone: {"days": [...], "source": ...}}.
 
-    def _refresh_weather(self) -> None:
+        One Open-Meteo call per zone centroid, cached for 30 minutes. A stale entry is served
+        while a background refresh runs, so a slow venue network never blocks a recompute.
+        A failed fetch keeps the last cached value; with no cache the zone reads 0 mm."""
+        if self.repo.get("rain_simulated", False):
+            today = datetime.now(IST).date()
+            days = [{"date": (today + timedelta(days=i)).isoformat(), "day": (today + timedelta(days=i)).strftime("%A"),
+                     "mm": mm} for i, mm in enumerate(monsoon.SIMULATED_MM)]
+            return {z: {"days": days, "source": "simulated"} for z in self.zones}
+        with self._wlock:
+            if not self._forecast:
+                self._forecast = self._read_forecast_cache()
+            missing = [z for z in self.zones if z not in self._forecast]
+        if missing:
+            self._fetch_zones(missing)
+        with self._wlock:
+            stale = [z for z in self.zones if time.time() - self._forecast[z]["_t"] >= monsoon.CACHE_SECONDS]
+            if stale and not self._refreshing:
+                self._refreshing = True
+                threading.Thread(target=self._refresh_forecast, args=(stale,), daemon=True).start()
+            return {z: {k: v for k, v in self._forecast[z].items() if not k.startswith("_")} for z in self.zones}
+
+    def _read_forecast_cache(self) -> dict[str, dict]:
+        f = CACHE / "weather_zones.json"
+        if not f.exists():
+            return {}
         try:
-            old = self._weather_cache[1] if self._weather_cache else None
-            new = self._fetch_weather()
-            if old is None or (new["max_mm"], new["active"]) != (old["max_mm"], old["active"]):
+            raw = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return {z: {"days": v["days"], "source": "live", "_t": v["fetched"],
+                    "fetched_at": datetime.fromtimestamp(v["fetched"], timezone.utc).isoformat()}
+                for z, v in raw.items() if z in self.zones}
+
+    def _fetch_one(self, z: str) -> list[dict] | None:
+        lat, lon = self.zone_points[z]
+        try:
+            r = httpx.get(WEATHER_URL.format(lat=lat, lon=lon, days=monsoon.FORECAST_DAYS), timeout=4)
+            r.raise_for_status()
+            d = r.json()["daily"]
+            return [{"date": t, "day": datetime.fromisoformat(t).strftime("%A"), "mm": float(mm or 0)}
+                    for t, mm in zip(d["time"], d["precipitation_sum"])]
+        except Exception:  # noqa: BLE001 - any failure falls back to the cache
+            return None
+
+    def _fetch_zones(self, zs: list[str]) -> None:
+        with ThreadPoolExecutor(max_workers=len(zs) or 1) as ex:
+            results = dict(zip(zs, ex.map(self._fetch_one, zs)))
+        t = time.time()
+        with self._wlock:
+            for z, days in results.items():
+                if days is not None:
+                    self._forecast[z] = {"days": days, "source": "live", "_t": t,
+                                         "fetched_at": datetime.fromtimestamp(t, timezone.utc).isoformat()}
+                elif z in self._forecast and self._forecast[z]["source"] != "unavailable":
+                    # keep the last good forecast; try again in two minutes
+                    self._forecast[z] = {**self._forecast[z], "source": "cached", "_t": t - monsoon.CACHE_SECONDS + 120}
+                else:
+                    self._forecast[z] = {"days": [], "source": "unavailable", "fetched_at": None,
+                                         "_t": t - monsoon.CACHE_SECONDS + 120}
+            good = {z: {"fetched": v["_t"], "days": v["days"]} for z, v in self._forecast.items() if v["source"] == "live"}
+            if good:
+                try:
+                    CACHE.mkdir(parents=True, exist_ok=True)
+                    f = CACHE / "weather_zones.json"
+                    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+                    f.write_text(json.dumps({**old, **good}), encoding="utf-8")
+                except (OSError, ValueError):
+                    pass
+
+    def _refresh_forecast(self, zs: list[str]) -> None:
+        try:
+            before = {z: (v["source"], tuple(d["mm"] for d in v["days"])) for z, v in self._forecast.items()}
+            self._fetch_zones(zs)
+            after = {z: (v["source"], tuple(d["mm"] for d in v["days"])) for z, v in self._forecast.items()}
+            if before != after:
                 with self.lock:
                     self.recompute()
         finally:
             self._refreshing = False
 
-    def _fetch_weather(self) -> dict:
-        CACHE.mkdir(parents=True, exist_ok=True)
-        cache_file = CACHE / "weather.json"
-        try:
-            r = httpx.get(WEATHER_URL, timeout=4)
-            r.raise_for_status()
-            d = r.json()["daily"]
-            days = [{"date": t, "day": datetime.fromisoformat(t).strftime("%A"), "mm": float(mm or 0)}
-                    for t, mm in zip(d["time"], d["precipitation_sum"])]
-            cache_file.write_text(json.dumps({"fetched": time.time(), "days": days}), encoding="utf-8")
-            res = self._rain(days, "live")
-        except Exception:  # noqa: BLE001
-            if cache_file.exists():
-                c = json.loads(cache_file.read_text(encoding="utf-8"))
-                res = self._rain(c["days"], "cached")
-                res["fetched_at"] = datetime.fromtimestamp(c["fetched"], timezone.utc).isoformat()
-            else:
-                res = self._rain([], "unavailable")
-        self._weather_cache = (time.time(), res)
-        return res
-
-    def _rain(self, days: list[dict], source: str) -> dict:
-        mx = max(days, key=lambda d: d["mm"]) if days else None
-        return {
-            "source": source, "threshold": RAIN_THRESHOLD_MM, "days": days,
-            "max_mm": mx["mm"] if mx else 0.0, "max_day": mx["day"] if mx else None,
-            "active": bool(mx and mx["mm"] >= RAIN_THRESHOLD_MM),
-        }
+    def weather(self) -> dict:
+        _, w = self.policy()
+        return monsoon.summarize(self.forecast(), {z: zz["name"] for z, zz in self.zones.items()},
+                                 float(w.get("rain_threshold_mm", monsoon.DEFAULT_THRESHOLD_MM)))
 
     # ------------------------------------------------------------ policy
     def policy(self) -> tuple[int, dict]:
@@ -292,7 +347,9 @@ class Engine:
             wv, weights = self.policy()
             if weights_preview is not None:
                 weights = {**weights, **weights_preview}
-            rain = self.weather()
+            threshold = float(weights.get("rain_threshold_mm", monsoon.DEFAULT_THRESHOLD_MM))
+            rain = monsoon.summarize(self.forecast(), {z: zz["name"] for z, zz in self.zones.items()}, threshold)
+            zrain = rain["zones"]
             reps = self.repo.reports()
             cs = {c["id"]: c for c in self.repo.cases()}
 
@@ -343,11 +400,35 @@ class Engine:
                 return case_evidence([st]), sum(case_info[c]["n"] for c in ids), \
                     sum(case_info[c]["n_strong"] for c in ids), st
 
+            # --- damage severity (F1/F2 output): mean photo severity of trusted reports on open cases
+            sev_sum, sev_n = defaultdict(float), defaultdict(int)
+            for r in reps:
+                ci = case_info.get(r["case_id"])
+                if ci and ci["open"] and trust[r["id"]]["trust"] >= 0.5 and r["severity"] is not None:
+                    sev_sum[r["asset_id"]] += r["severity"]
+                    sev_n[r["asset_id"]] += 1
+            sev = {aid: round(sev_sum[aid] / sev_n[aid], 2) for aid in sev_n}
+
+            # --- drain-to-road cascade: a drain at PoF >= 4 adds 0.5 to the PoF of roads within 30 m
+            drain_pof = {aid: pof(a, severity=sev.get(aid))[0] for aid, a in self.assets.items() if a["type"] == "drain"}
+            cascade: dict[str, tuple[float, str]] = {}
+            for rid, dids in self.road_drains.items():
+                # compared at the two decimals the panel shows, so "PoF 4.00" always cascades
+                hot = [(drain_pof[d], d) for d in dids if round(drain_pof.get(d, 0), 2) >= CASCADE_POF]
+                if hot and rid in self.assets:
+                    cascade[rid] = (CASCADE_BONUS, max(hot)[1])
+
+            # --- D per asset from its own zone's forecast
+            Dv: dict[str, float] = {}
+            d_why: dict[str, str] = {}
+            for aid, a in self.assets.items():
+                Dv[aid], d_why[aid] = monsoon.delay_risk(a, zrain[a["zone"]]["max_mm"], threshold)
+
             # --- base scores (Q = 0)
             Ecache = {aid: asset_E(aid) for aid in self.assets}
             base: dict[str, Score] = {}
             for aid, a in self.assets.items():
-                base[aid] = score(a, weights, Ecache[aid][0], delay_risk(a, rain), 0.0)
+                base[aid] = score(a, weights, Ecache[aid][0], Dv[aid], 0.0, severity=sev.get(aid), cascade=cascade.get(aid))
             zone_sum, zone_n, zone_reports = defaultdict(float), defaultdict(int), defaultdict(int)
             # Zone risk is structural (PoF x CoF): it must not move with the weather or with
             # complaint volume, or the complaint gap it is compared against would be circular.
@@ -372,7 +453,8 @@ class Engine:
                 # Q is continuous: every zone gets max(0, risk pct - complaint pct); "silent"
                 # (Q > 0.25) is only a label. The multiplier is capped in score().
                 Q = zones[a["zone"]]["Q"]
-                scores[aid] = score(a, weights, Ecache[aid][0], delay_risk(a, rain), Q) if Q else base[aid]
+                scores[aid] = (score(a, weights, Ecache[aid][0], Dv[aid], Q, severity=sev.get(aid), cascade=cascade.get(aid))
+                               if Q else base[aid])
 
             # --- queue membership + ordering + overrides
             members = [aid for aid, a in self.assets.items()
@@ -390,21 +472,31 @@ class Engine:
                     order.insert(max(0, min(len(order), o["to_rank"] - 1)), o["asset_id"])
             rank_of = {aid: i + 1 for i, aid in enumerate(order)}
 
+            # --- F6 escalation: queued drains and low-lying roads in a zone whose forecast crosses the
+            # threshold. dry_rank is where each job would stand with no rain term (D = 0).
+            wd = weights["flood"]
+            dry = {aid: scores[aid].priority / (1 + wd * scores[aid].D) for aid in members}
+            dry_rank = {aid: i + 1 for i, aid in enumerate(sorted(members, key=lambda x: (-dry[x], x)))}
+            escalated = {aid for aid in members
+                         if zrain[self.assets[aid]["zone"]]["active"] and monsoon.is_escalation_candidate(self.assets[aid])}
+
             queue = []
             reasons = {}
             for aid in order:
                 a = self.assets[aid]
                 s = scores[aid]
                 E, n, n_strong, eff = Ecache[aid]
-                rs = reason(a, s, rain, self.zones[a["zone"]]["name"], n, n_strong, eff)
-                rs_core = reason(a, s, rain, self.zones[a["zone"]]["name"], n, n_strong, eff, with_equity=False)
+                zr = zrain[a["zone"]]
+                rs = reason(a, s, zr, self.zones[a["zone"]]["name"], n, n_strong, eff)
+                rs_core = reason(a, s, zr, self.zones[a["zone"]]["name"], n, n_strong, eff, with_equity=False)
                 reasons[aid] = rs
                 open_ids = [c for c in asset_cases.get(aid, []) if case_info[c]["open"]]
                 first_ages = [(ts - case_info[c]["first_at"]).total_seconds() / 3600 for c in open_ids]
                 queue.append({
                     "rank": rank_of[aid], "base_rank": base_rank[aid], "asset_id": aid,
                     "name": self.asset_name(a), "type": a["type"], "zone": a["zone"],
-                    "zone_name": self.zones[a["zone"]]["name"], "priority": s.priority,
+                    "zone_name": self.zones[a["zone"]]["name"], "priority": s.priority, "index": s.index,
+                    "escalated": aid in escalated, "dry_rank": dry_rank[aid], "cascade_from": s.cascade_from,
                     "risk_class": s.risk_class, "pof": s.pof, "cof": s.cof, "E": s.E, "D": s.D, "Q": s.Q,
                     "contributions": s.contributions, "reason": rs, "reason_core": rs_core,
                     "silent_ward": bool(zones[a["zone"]]["silent"]), "cost_inr": a["cost_inr"],
@@ -420,6 +512,7 @@ class Engine:
                 version=self._version + 1, weights=weights, weights_version=wv, rain=rain, scores=scores, queue=queue,
                 rank_of=rank_of, zones=zones, trust=trust, case_info=case_info, asset_cases=dict(asset_cases),
                 overrides_by_asset=latest, computed_ms=round((time.perf_counter() - t0) * 1000, 1), reasons=reasons,
+                d_why=d_why, escalated=escalated, dry_rank=dry_rank,
             )
             if weights_preview is not None:
                 return snap
@@ -441,18 +534,20 @@ class Engine:
     def reports_for(self, aid: str) -> list[dict]:
         return [r for r in self._reports if r["asset_id"] == aid]
 
-    def simulate(self, aid: str, max_days: int = 60) -> list[dict]:
+    def zone_rain(self, aid: str) -> dict:
+        return self.snapshot.rain["zones"][self.assets[aid]["zone"]]
+
+    def simulate(self, aid: str, max_days: int = 60) -> dict:
+        """F6 cost of delay: projected Priority index for 0-60 days of waiting (engine/delay.py)."""
         snap = self.snapshot
         a = self.assets[aid]
         s0 = snap.scores[aid]
-        monsoon = bool(snap.rain["active"])
-        out = []
-        for d in range(0, max_days + 1):
-            cond = delay_mod.condition_after(a, d, monsoon)
-            s = score(a, snap.weights, s0.E, s0.D, s0.Q, condition=cond, extra_days=d)
-            p = round(s.priority * delay_mod.escalation(a, d, monsoon), 3)
-            out.append({"day": d, "priority": p, "risk_class": risk_class(p), "condition": round(cond, 1)})
-        return out
+        active = bool(self.zone_rain(aid)["active"])
+        series = delay_mod.project(a, s0.index, s0.D, active, max_days)
+        for p in series:
+            p["index"] = int(round(p["index"]))
+            p["risk_class"] = risk_class(p["index"])
+        return {"series": series, "assumption": delay_mod.assumption(a, s0.D, active), "rain_active": active}
 
     # ------------------------------------------------------------ citizen report
     def submit_report(self, *, lon: float, lat: float, category: str, accuracy_m: float | None,
@@ -533,7 +628,8 @@ class Engine:
                 "report_count": ci["n"], "rank": q["rank"] if q else None, "queue_size": len(s.queue),
                 "reason": q["reason"] if q else s.reasons.get(asset_id),
                 "trust": s.trust[rid], "evidence": ci["E"], "severity": {"value": sev, "confidence": conf, "model": self.model.name},
-                "priority": s.scores[asset_id].priority, "risk_class": s.scores[asset_id].risk_class,
+                "priority": s.scores[asset_id].priority, "index": s.scores[asset_id].index,
+                "risk_class": s.scores[asset_id].risk_class,
                 "contributions": s.scores[asset_id].contributions, "zone_name": self.zones[a["zone"]]["name"],
             }
 
@@ -571,7 +667,7 @@ class Engine:
             "zone_cap_pct": round(zone_cap * 100, 1), "by_zone": by_zone,
             "method": method, "solve_seconds": secs, "weights_version": snap.weights_version,
             "weights": snap.weights, "rain": {k: snap.rain[k] for k in ("active", "max_mm", "max_day", "source")},
-            "selected": [{k: qby[i][k] for k in ("rank", "asset_id", "name", "type", "zone_name", "priority",
+            "selected": [{k: qby[i][k] for k in ("rank", "asset_id", "name", "type", "zone_name", "priority", "index",
                                                   "risk_class", "reason", "cost_inr", "crew_days", "risk_reduction",
                                                   "contributions", "pof", "cof", "E", "D", "Q", "override", "job",
                                                   "report_count", "lonlat", "reason_core", "silent_ward", "zone")}

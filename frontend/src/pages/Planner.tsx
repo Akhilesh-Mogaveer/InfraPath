@@ -189,7 +189,7 @@ export function Planner() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5"><RiskBadge priority={j.priority} rc={j.risk_class} /></td>
+                    <td className="px-3 py-2.5"><RiskBadge index={j.index} rc={j.risk_class} /></td>
                     <td className="px-3 py-2.5 num text-right">{inr(j.cost_inr)}</td>
                     <td className="px-3 py-2.5 num text-right">{j.crew_days}</td>
                   </tr>

@@ -7,9 +7,9 @@ interface UI {
   setRole: (r: Role) => void;
   selected: string | null;
   select: (id: string | null) => void;
-  /** live recolouring from the delay simulator: asset id -> risk class */
-  simClass: { id: string; rc: number } | null;
-  setSimClass: (v: { id: string; rc: number } | null) => void;
+  /** live recolouring from the delay simulator: asset id -> projected index and risk class */
+  simClass: { id: string; rc: number; index: number } | null;
+  setSimClass: (v: { id: string; rc: number; index: number } | null) => void;
   /** assets highlighted by the planner */
   highlight: string[];
   setHighlight: (ids: string[]) => void;

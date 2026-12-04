@@ -21,6 +21,17 @@ export function OverrideTag({ o }: { o: NonNullable<QueueItem["override"]> }) {
   );
 }
 
+/** F6: this job was lifted by the heavy-rain forecast for its zone. */
+export function RainTag({ q }: { q: Pick<QueueItem, "dry_rank" | "rank"> }) {
+  const up = q.dry_rank - q.rank;
+  return (
+    <span className="text-2xs px-1.5 py-px rounded-sm bg-f-monsoon/15 border border-f-monsoon text-ink whitespace-nowrap"
+      title={up > 0 ? `Rank ${q.dry_rank} without the rain forecast` : "Rain-sensitive asset in a zone with heavy rain forecast"}>
+      rain{up > 0 && <span className="num text-ink-2"> ↑{up}</span>}
+    </span>
+  );
+}
+
 export function QueueRow({ q, active, onOpen, onFocusRow }:
   { q: QueueItem; active: boolean; onOpen: () => void; onFocusRow?: () => void }) {
   return (
@@ -37,15 +48,22 @@ export function QueueRow({ q, active, onOpen, onFocusRow }:
       <span className="min-w-0">
         <span className="flex items-baseline gap-2">
           <span className="truncate font-medium">{q.name}</span>
-          <span className="ml-auto shrink-0"><RiskBadge priority={q.priority} rc={q.risk_class} /></span>
+          <span className="ml-auto shrink-0"><RiskBadge index={q.index} rc={q.risk_class} /></span>
         </span>
         <span className="block text-sm text-ink-2 mt-0.5 line-clamp-2">{q.reason}</span>
         <span className="flex items-end gap-3 mt-1.5">
           <ContribBar c={q.contributions} className="flex-1" />
           <span className="text-xs text-muted num whitespace-nowrap pb-px">{inr(q.cost_inr)} · {crewDays(q.crew_days)}</span>
         </span>
-        {(q.override || q.provisional) && (
-          <span className="flex gap-2 mt-1.5">
+        {(q.override || q.provisional || q.escalated || q.cascade_from) && (
+          <span className="flex flex-wrap gap-2 mt-1.5">
+            {q.escalated && <RainTag q={q} />}
+            {q.cascade_from && (
+              <span className="text-2xs px-1.5 py-px rounded-sm border border-rule-2 text-ink-2 whitespace-nowrap"
+                title={`Likelihood of failure raised by 0.5 because blocked drain ${q.cascade_from} is within 30 m`}>
+                Raised by drain {q.cascade_from}
+              </span>
+            )}
             {q.override && <OverrideTag o={q.override} />}
             {q.provisional && <span className="text-2xs px-1.5 py-px rounded-sm border border-dashed border-ink-2 text-ink-2">Provisional asset</span>}
           </span>
