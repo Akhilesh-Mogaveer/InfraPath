@@ -65,21 +65,42 @@ const rcColor: any = ["match", ["coalesce", ["feature-state", "rc"], 0],
   0, RISK_COLORS[0], 1, RISK_COLORS[1], 2, RISK_COLORS[2], 3, RISK_COLORS[3], 4, RISK_COLORS[4], RISK_COLORS[0]];
 const QUEUED: any = ["boolean", ["feature-state", "inq"], false];
 const HL: any = ["boolean", ["feature-state", "hl"], false];
+const ELEVATED: any = [">=", ["coalesce", ["feature-state", "rc"], 0], 2];
+/** Below zoom 14 only Elevated and above are drawn, so the city view shows what matters. */
+const DETAIL_ZOOM = 14;
+
+export interface PackagePin { id: string; n: number; lonlat: [number, number]; rc: number }
+
+function midpoint(g: GeoJSON.Geometry): [number, number] | null {
+  if (g.type === "Point") return g.coordinates as [number, number];
+  if (g.type === "LineString") return g.coordinates[Math.floor(g.coordinates.length / 2)] as [number, number];
+  if (g.type === "Polygon") {
+    const r = g.coordinates[0];
+    return r.reduce((a, [x, y]) => [a[0] + x / r.length, a[1] + y / r.length], [0, 0]) as [number, number];
+  }
+  return null;
+}
 
 export interface CityMapProps {
   mode?: "briefing" | "planner" | "equity";
   onAssetClick?: (id: string) => void;
   className?: string;
   showSilentLabels?: boolean;
+  /** Planner: the selected jobs, numbered in package order. */
+  pins?: PackagePin[];
 }
 
-export function CityMap({ mode = "briefing", onAssetClick, className = "", showSilentLabels = true }: CityMapProps) {
+export function CityMap({ mode = "briefing", onAssetClick, className = "", showSilentLabels = true, pins }: CityMapProps) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
   const [basemap, setBasemap] = useState<"vector" | "raster" | "none" | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
+  const pinMarkers = useRef<maplibregl.Marker[]>([]);
+  const selLabel = useRef<maplibregl.Marker | null>(null);
   const { selected, simClass, highlight, flyTo } = useUI();
+  // A fly-to requested on another page must not replay when this map mounts.
+  const staleFly = useRef(flyTo);
   const clickRef = useRef(onAssetClick);
   clickRef.current = onAssetClick;
 
@@ -116,6 +137,8 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
     return () => {
       cancelled = true;
       markers.current.forEach((mk) => mk.remove());
+      pinMarkers.current.forEach((mk) => mk.remove());
+      selLabel.current?.remove();
       map.current?.remove();
       map.current = null;
     };
@@ -125,21 +148,24 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
   useEffect(() => {
     const m = map.current;
     if (!ready || !m || !assets.data || !layers.data || m.getSource("assets")) return;
+    hideDuplicatePlaceLabels(m, layers.data.zones.features.map((f) => String((f.properties as any).name)));
     m.addSource("zones", { type: "geojson", data: layers.data.zones });
+    m.addSource("borders", { type: "geojson", data: layers.data.borders });
     m.addSource("flood", { type: "geojson", data: layers.data.flood });
     m.addSource("assets", { type: "geojson", data: assets.data, promoteId: "id" });
     m.addSource("sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
 
-    m.addLayer({ id: "flood-fill", type: "fill", source: "flood", paint: { "fill-color": "#7FA6BE", "fill-opacity": 0.1 } });
-    m.addLayer({ id: "flood-line", type: "line", source: "flood", paint: { "line-color": "#5D8AA5", "line-width": 1, "line-dasharray": [1, 2], "line-opacity": 0.7 } });
+    m.addLayer({ id: "flood-fill", type: "fill", source: "flood", paint: { "fill-color": "#7FA6BE", "fill-opacity": 0.2 } });
     m.addLayer({ id: "zones-hatch", type: "fill", source: "zones", filter: ["==", ["get", "silent"], true],
       paint: { "fill-pattern": "hatch", "fill-opacity": mode === "equity" ? 0.9 : 0.55 } });
-    m.addLayer({ id: "zones-line", type: "line", source: "zones",
-      paint: { "line-color": "#8A867B", "line-width": 1, "line-dasharray": [3, 2], "line-opacity": 0.8 } });
+    m.addLayer({ id: "zones-line", type: "line", source: "borders",
+      paint: { "line-color": "#9B968A", "line-width": 1, "line-opacity": 0.7 } });
     m.addLayer({ id: "zones-silent-line", type: "line", source: "zones", filter: ["==", ["get", "silent"], true],
       paint: { "line-color": "#6B5F3F", "line-width": 2 } });
 
-    const fade = mode === "planner" ? ["case", HL, 1, QUEUED, 0.35, 0.15] : ["case", QUEUED, 1, 0.28];
+    const near = mode === "planner" ? ["case", HL, 1, QUEUED, 0.35, 0.15] : ["case", QUEUED, 1, 0.28];
+    const far = mode === "planner" ? ["case", HL, 1, ["all", QUEUED, ELEVATED], 0.35, 0] : ["case", ["all", QUEUED, ELEVATED], 1, 0];
+    const fade = ["step", ["zoom"], far, DETAIL_ZOOM, near];
     m.addLayer({ id: "a-building", type: "fill", source: "assets", filter: ["==", ["get", "type"], "building"],
       paint: { "fill-color": ["case", QUEUED, rcColor, "#CFCABE"], "fill-opacity": fade as any,
         "fill-outline-color": "#8A867B" } });
@@ -147,21 +173,23 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
       filter: ["all", ["==", ["geometry-type"], "LineString"]],
       layout: { "line-cap": "round" },
       paint: { "line-color": "#1A1A17", "line-opacity": ["case", HL, 0.9, 0],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 9] } });
+        "line-width": ["interpolate", ["linear"], ["zoom"], 12, 4, 14, 6.5, 16, 11, 18, 18] } });
     m.addLayer({ id: "a-line", type: "line", source: "assets", filter: ["==", ["geometry-type"], "LineString"],
       layout: { "line-cap": "round" },
       paint: {
         "line-color": ["case", QUEUED, rcColor, "#C2BDB0"],
         "line-opacity": fade as any,
-        "line-width": ["interpolate", ["linear"], ["zoom"],
-          12, ["case", QUEUED, ["match", ["get", "type"], "road", 1.6, "drain", 1.4, 1], 0.5],
-          16, ["case", QUEUED, ["match", ["get", "type"], "road", 5, "drain", 4, 3], 1.5]],
+        "line-width": ["interpolate", ["exponential", 1.5], ["zoom"],
+          12, ["case", QUEUED, ["match", ["get", "type"], "road", 2.4, "drain", 2.2, 1.6], 0.6],
+          14, ["case", QUEUED, ["match", ["get", "type"], "road", 3.6, "drain", 3.2, 2.4], 1],
+          16, ["case", QUEUED, ["match", ["get", "type"], "road", 7, "drain", 6, 4], 2],
+          18, ["case", QUEUED, ["match", ["get", "type"], "road", 13, "drain", 11, 7], 3.5]],
       } });
     m.addLayer({ id: "a-point", type: "circle", source: "assets", filter: ["==", ["geometry-type"], "Point"],
       paint: {
         "circle-color": ["case", QUEUED, rcColor, "#BDB8AB"],
         "circle-opacity": fade as any,
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["case", QUEUED, 1.8, 0.6], 16, ["case", QUEUED, 5, 2]],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["case", QUEUED, 2.4, 0.6], 14, ["case", QUEUED, 3.5, 1], 16, ["case", QUEUED, 6, 2], 18, ["case", QUEUED, 9, 3]],
         "circle-stroke-width": ["case", HL, 2, ["get", "provisional"], 1.2, 0],
         "circle-stroke-color": ["case", ["get", "provisional"], "#1F4E6B", "#1A1A17"],
       } });
@@ -169,8 +197,10 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
     m.addLayer({ id: "sel-halo", type: "line", source: "sel", paint: { "line-color": "#1F4E6B", "line-opacity": 0, "line-width": 4, "line-blur": 3 } });
     m.addLayer({ id: "sel-halo-pt", type: "circle", source: "sel", filter: ["==", ["geometry-type"], "Point"],
       paint: { "circle-color": "#1F4E6B", "circle-opacity": 0, "circle-radius": 6 } });
-    m.addLayer({ id: "sel-casing", type: "line", source: "sel", layout: { "line-cap": "round" }, paint: { "line-color": "#1A1A17", "line-width": 8 } });
-    m.addLayer({ id: "sel-inner", type: "line", source: "sel", layout: { "line-cap": "round" }, paint: { "line-color": ["get", "color"], "line-width": 4 } });
+    m.addLayer({ id: "sel-casing", type: "line", source: "sel", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#1A1A17", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 8, 16, 14, 18, 20] } });
+    m.addLayer({ id: "sel-inner", type: "line", source: "sel", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 12, 4, 16, 8, 18, 12] } });
     m.addLayer({ id: "sel-pt", type: "circle", source: "sel", filter: ["==", ["geometry-type"], "Point"],
       paint: { "circle-color": ["get", "color"], "circle-radius": 7, "circle-stroke-color": "#1A1A17", "circle-stroke-width": 2.5 } });
 
@@ -255,6 +285,17 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
     const f = selected ? assets.data.features.find((x) => (x.properties as any).id === selected) : undefined;
     const rc = simClass && simClass.id === selected ? simClass.rc : (scores.data?.scores[selected ?? ""]?.[1] ?? 0);
     src.setData({ type: "FeatureCollection", features: f ? [{ ...f, properties: { ...f.properties, color: RISK_COLORS[rc] } }] : [] });
+    selLabel.current?.remove();
+    selLabel.current = null;
+    const at = f && midpoint(f.geometry);
+    if (f && at && mode === "briefing") {
+      const p = scores.data?.scores[selected ?? ""]?.[0];
+      const div = document.createElement("div");
+      div.style.cssText = "font:600 12px/16px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;color:#FAF8F4;" +
+        "background:#1A1A17;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;transform:translateY(-14px)";
+      div.textContent = p != null ? `${selected} · ${p.toFixed(1)}` : String(selected);
+      selLabel.current = new maplibregl.Marker({ element: div, anchor: "bottom" }).setLngLat(at).addTo(m);
+    }
     if (f && pulse && !REDUCED) {
       const t0 = performance.now();
       const step = (t: number) => {
@@ -272,12 +313,38 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
   useEffect(() => updateSel(true), [selected, ready, assets.data, layers.data]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => updateSel(false), [scores.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ---- planner: numbered package pins
+  useEffect(() => {
+    const m = map.current;
+    pinMarkers.current.forEach((mk) => mk.remove());
+    pinMarkers.current = [];
+    if (!ready || !m || !pins) return;
+    for (const p of [...pins].sort((a, b) => b.n - a.n)) {
+      const div = document.createElement("div");
+      const dark = p.rc >= 3;
+      div.setAttribute("aria-hidden", "true");
+      div.style.cssText = `width:20px;height:20px;border-radius:50%;background:${RISK_COLORS[p.rc]};border:1.5px solid #1A1A17;` +
+        `display:grid;place-items:center;font:600 10.5px/1 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;` +
+        `color:${dark ? "#FAF8F4" : "#1A1A17"};cursor:pointer`;
+      div.textContent = String(p.n);
+      div.title = `${p.n}. ${p.id}`;
+      div.addEventListener("click", (e) => { e.stopPropagation(); clickRef.current?.(p.id); });
+      pinMarkers.current.push(new maplibregl.Marker({ element: div }).setLngLat(p.lonlat).addTo(m));
+    }
+    if (pins.length) {
+      const xs = pins.map((p) => p.lonlat[0]), ys = pins.map((p) => p.lonlat[1]);
+      m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]],
+        { padding: { top: 90, bottom: 50, left: 50, right: 50 }, maxZoom: 15.5, duration: REDUCED ? 0 : 600 });
+    }
+  }, [pins, ready, layers.data]); // after the zone framing, so the package framing wins
+
   // ---- fly-to
   useEffect(() => {
-    if (!flyTo || !map.current) return;
+    if (!flyTo || !map.current || !ready || flyTo === staleFly.current) return;
     map.current.flyTo({ center: flyTo.lonlat, zoom: flyTo.zoom ?? 16.2, duration: REDUCED ? 0 : 900, essential: true,
-      padding: { right: mode === "briefing" ? 40 : 0, left: 0, top: 0, bottom: 0 } });
-  }, [flyTo, mode]);
+      // keep the asset clear of the 520 px panel that overlays the map's right side
+      padding: { right: mode === "briefing" && useUI.getState().selected ? 520 : 0, left: 0, top: 0, bottom: 0 } });
+  }, [flyTo, mode, ready]);
 
   const loading = !ready || assets.isLoading || layers.isLoading;
   return (
@@ -300,4 +367,19 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
       )}
     </div>
   );
+}
+
+/** Hide basemap place labels whose name repeats one of our zone labels; other neighbourhood
+ *  names stay for orientation. Falls back to leaving the layer alone if its filter is legacy syntax. */
+function hideDuplicatePlaceLabels(m: MLMap, names: string[]) {
+  const lower = names.map((n) => n.toLowerCase());
+  for (const l of m.getStyle().layers ?? []) {
+    if (l.type !== "symbol" || !/place/.test(l.id) || /country|state|city|continent/.test(l.id)) continue;
+    const name: any = ["downcase", ["to-string", ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]]]];
+    const notDup: any = ["!", ["in", name, ["literal", lower]]];
+    const cur = m.getFilter(l.id) as any;
+    try {
+      m.setFilter(l.id, cur ? ["all", cur, notDup] : notDup);
+    } catch { /* legacy filter: leave as is */ }
+  }
 }

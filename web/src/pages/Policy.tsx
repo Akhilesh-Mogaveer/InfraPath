@@ -2,17 +2,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Queue } from "../components/Queue";
 import { ErrorNote, Skel } from "../components/States";
-import { api, type Weights } from "../lib/api";
+import { api, type PolicyPreview, type Weights } from "../lib/api";
 import { dateTime } from "../lib/format";
 import { roleLabel, useUI } from "../lib/store";
 
-const SLIDERS: { key: keyof Weights; label: string; help: string; max: number; step: number }[] = [
+const W_ = (s: string) => <>w<sub>{s}</sub></>;
+const SLIDERS: { key: keyof Weights; label: string; help: React.ReactNode; max: number; step: number }[] = [
   { key: "safety", label: "Safety", help: "Weight of hospitals, schools and markets within 200 m in the consequence score.", max: 3, step: 0.1 },
-  { key: "flood", label: "Flood risk", help: "w_d: how much a heavy-rain forecast and delay risk lift an asset.", max: 3, step: 0.1 },
-  { key: "evidence", label: "Citizen evidence", help: "w_e: how much corroborated, trusted reports lift an asset.", max: 3, step: 0.1 },
-  { key: "equity", label: "Equity", help: "w_q: boost for assets in silent wards, where risk is high and complaints are few.", max: 3, step: 0.1 },
+  { key: "flood", label: "Flood risk", help: <>{W_("d")}: how much a heavy-rain forecast and delay risk lift an asset.</>, max: 3, step: 0.1 },
+  { key: "evidence", label: "Citizen evidence", help: <>{W_("e")}: how much corroborated, trusted reports lift an asset.</>, max: 3, step: 0.1 },
+  { key: "equity", label: "Equity", help: <>{W_("q")}: boost for zones whose risk outruns their complaints, capped at ×1.25.</>, max: 3, step: 0.1 },
   { key: "cost_efficiency", label: "Cost-efficiency", help: "Preference for cheaper jobs when the work package is optimised. 0 means risk removed only.", max: 1, step: 0.05 },
 ];
+
+const WEIGHT_LABEL: Record<string, string> = { safety: "safety", flood: "flood risk", evidence: "evidence", equity: "equity", cost_efficiency: "cost-efficiency" };
 
 export function PolicyPage() {
   const qc = useQueryClient();
@@ -29,6 +32,15 @@ export function PolicyPage() {
     onSuccess: (p) => { setW(p.weights); setNote(""); qc.invalidateQueries(); },
   });
   const dirty = !!(w && policy.data && SLIDERS.some((s) => Math.abs(w[s.key] - policy.data!.weights[s.key]) > 1e-9));
+
+  // Live preview: how many jobs would change rank, before anything is saved.
+  const [preview, setPreview] = useState<PolicyPreview | null>(null);
+  useEffect(() => {
+    if (!dirty || !w) { setPreview(null); return; }
+    let live = true;
+    const t = setTimeout(() => { api.previewPolicy(w).then((r) => { if (live) setPreview(r); }).catch(() => {}); }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [w, dirty]);
 
   return (
     <div className="h-full grid grid-cols-[340px_minmax(380px,1fr)_minmax(0,1.25fr)] min-h-0">
@@ -59,6 +71,23 @@ export function PolicyPage() {
               <input id="pnote" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300}
                 placeholder="For example: pre-monsoon review" className="w-full px-2 py-1.5 border border-rule-2 rounded-sm bg-card text-sm" />
             </div>
+            {dirty && (
+              <div role="status" aria-live="polite" className="border border-rule-2 rounded-sm bg-card px-3 py-2 text-sm">
+                {preview ? (
+                  <>
+                    <p><span className="num font-semibold">{preview.changed}</span> job{preview.changed === 1 ? "" : "s"} change rank
+                      {preview.top20_changed > 0 && <>, <span className="num">{preview.top20_changed}</span> of them in the top 20</>}.</p>
+                    {preview.moves.length > 0 && (
+                      <ul className="mt-1 text-xs text-ink-2 num">
+                        {preview.moves.slice(0, 4).map((m) => (
+                          <li key={m.asset_id} className="truncate">{m.asset_id}: {m.from} → {m.to ?? "out"}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                ) : <span className="text-muted">Working out the rank changes…</span>}
+              </div>
+            )}
             {save.isError && <p role="alert" className="text-sm text-warn">{(save.error as Error).message}</p>}
             <div className="flex items-center gap-3">
               <button disabled={!dirty || save.isPending} className="px-3 py-2 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
@@ -97,7 +126,7 @@ export function PolicyPage() {
                   <td className="py-2">{v.author}</td>
                   <td className="py-2">
                     {Object.keys(v.diff).length ? (
-                      <span className="num">{Object.entries(v.diff).map(([k, [a, b]]) => `${k.replace("_", "-")} ${a} → ${b}`).join(", ")}</span>
+                      <span className="num">{Object.entries(v.diff).map(([k, [a, b]]) => `${WEIGHT_LABEL[k] ?? k} ${a} → ${b}`).join(", ")}</span>
                     ) : <span className="text-ink-2">{v.note || "Initial policy"}</span>}
                     {v.note && Object.keys(v.diff).length > 0 && <span className="block text-xs text-muted">{v.note}</span>}
                   </td>

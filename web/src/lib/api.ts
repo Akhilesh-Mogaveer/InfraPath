@@ -29,6 +29,9 @@ export interface QueueItem {
   Q: number;
   contributions: Contributions;
   reason: string;
+  /** reason without the equity phrase (the Planner states it once above the table) */
+  reason_core: string;
+  silent_ward: boolean;
   cost_inr: number;
   crew_days: number;
   risk_reduction: number;
@@ -56,6 +59,7 @@ export interface Summary {
   open_cases: number;
   reports_60d: number;
   high_risk_assets: number;
+  severe_assets: number;
   assets_total: number;
   queue_size: number;
   silent_wards: { id: string; name: string; Q: number }[];
@@ -156,7 +160,7 @@ export interface SimPoint {
 export interface PackageJob extends Pick<QueueItem,
   "rank" | "asset_id" | "name" | "type" | "zone_name" | "priority" | "risk_class" | "reason" | "cost_inr" |
   "crew_days" | "risk_reduction" | "contributions" | "pof" | "cof" | "E" | "D" | "Q" | "override" | "job" |
-  "report_count" | "lonlat"> {
+  "report_count" | "lonlat" | "reason_core" | "silent_ward" | "zone"> {
   risk_removed: number;
 }
 
@@ -182,6 +186,8 @@ export interface WorkPackage {
   totals: Totals;
   fcfs: Totals & { asset_ids: string[] };
   multiplier: number | null;
+  zone_cap_pct: number;
+  by_zone: { zone: string; cost_inr: number; share: number }[];
   queue_risk_total: number;
   queue_size: number;
   generated_at: string;
@@ -244,6 +250,16 @@ export interface Meta {
   backend: string;
   severity_model: string;
   stories: Record<string, any>;
+  demo_mode: boolean;
+}
+
+export interface PolicyPreview {
+  changed: number;
+  queue_size: number;
+  top20_changed: number;
+  entering_top20: string[];
+  leaving_top20: string[];
+  moves: { asset_id: string; name: string; from: number; to: number | null }[];
 }
 
 export interface SubmitResult {
@@ -262,6 +278,10 @@ export interface SubmitResult {
   trust: { components: TrustComponents; trust: number; duplicate: boolean };
   evidence: number;
   severity: { value: number; confidence: number; model: string };
+  priority: number;
+  risk_class: number;
+  contributions: Contributions;
+  zone_name: string;
 }
 
 export interface Track {
@@ -334,16 +354,17 @@ export const api = {
   mapAssets: () => req<GeoJSON.FeatureCollection>("/map/assets"),
   mapScores: () => req<{ version: number; scores: Record<string, [number, number]>; in_queue: string[] }>("/map/scores"),
   mapLayers: () =>
-    req<{ zones: GeoJSON.FeatureCollection; pois: GeoJSON.FeatureCollection; flood: GeoJSON.FeatureCollection }>(
+    req<{ zones: GeoJSON.FeatureCollection; borders: GeoJSON.FeatureCollection; pois: GeoJSON.FeatureCollection; flood: GeoJSON.FeatureCollection }>(
       "/map/layers",
     ),
   asset: (id: string) => req<AssetDetail>(`/assets/${id}`),
   explain: (id: string) => req<Explain>(`/assets/${id}/explain`),
   simulate: (id: string) => req<{ series: SimPoint[]; monsoon: boolean }>(`/assets/${id}/simulate`),
-  optimize: (b: { budget_lakh: number; crews: number; days: number }) => req<WorkPackage>("/optimize", json("POST", b)),
+  optimize: (b: { budget_lakh: number; crews: number; days: number; zone_cap_pct: number }) => req<WorkPackage>("/optimize", json("POST", b)),
   equity: () => req<{ threshold: number; zones: ZoneEquity[]; method: string }>("/equity"),
   policy: () => req<Policy>("/policy"),
   savePolicy: (w: Weights & { author: string; note: string }) => req<Policy>("/policy", json("PUT", w)),
+  previewPolicy: (w: Weights) => req<PolicyPreview>("/policy/preview", json("POST", w)),
   overrides: () => req<{ items: LedgerItem[] }>("/overrides"),
   addOverride: (b: { asset_id: string; to_rank: number; reason: string; approver: string; author: string }) =>
     req<{ ok: boolean; rank: number }>("/overrides", json("POST", b)),

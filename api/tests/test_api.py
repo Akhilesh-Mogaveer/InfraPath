@@ -49,9 +49,9 @@ def test_demo_script(client):
     bad = client.post("/api/overrides", json={"asset_id": target, "to_rank": 2, "reason": "short", "approver": "Commissioner"})
     assert bad.status_code == 422
     ok = client.post("/api/overrides", json={"asset_id": target, "to_rank": 2,
-                                             "reason": "For the Dasara procession route", "approver": "Commissioner"})
+                                             "reason": "Access road for the school reopening on Monday", "approver": "Executive Engineer (Roads)"})
     assert ok.status_code == 200 and ok.json()["rank"] == 2
-    assert client.get("/api/overrides").json()["items"][0]["reason"].startswith("For the Dasara")
+    assert client.get("/api/overrides").json()["items"][0]["reason"].startswith("Access road")
     # 8. PDF
     pdf = client.get(f"/api/export/justification.pdf?packageId={p['id']}")
     assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF" and len(pdf.content) > 20000
@@ -59,7 +59,8 @@ def test_demo_script(client):
     t = time.perf_counter()
     assert client.post("/api/demo/reset").json()["ok"]
     assert time.perf_counter() - t < 3
-    assert client.get("/api/overrides").json()["items"] == []
+    # back to the one seeded override
+    assert [o["reason"] for o in client.get("/api/overrides").json()["items"]] == ["Moved up for Dasara procession route"]
 
 
 def test_policy_versioning(client):

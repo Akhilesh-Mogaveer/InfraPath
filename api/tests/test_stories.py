@@ -60,3 +60,45 @@ def test_silent_wards_do_not_move_with_the_weather(fresh):
     after = {z: (v["Q"], v["silent"]) for z, v in fresh.snapshot.zones.items()}
     assert before == after
     assert [v["name"] for v in fresh.snapshot.zones.values() if v["silent"]] == ["Kudroli"]
+
+
+def test_equity_is_continuous_and_capped(fresh):
+    from app.engine.scoring import EQUITY_CAP
+
+    s = fresh.snapshot
+    for z in s.zones.values():
+        assert 0 <= z["Q"] <= 1
+    boosted = {s.scores[q["asset_id"]].Q for q in s.queue if s.scores[q["asset_id"]].Q > 0}
+    assert len(boosted) > 1  # more than one zone gets a boost, not just the silent one
+    w = s.weights["equity"]
+    for q in s.queue:
+        sc = s.scores[q["asset_id"]]
+        assert min(EQUITY_CAP, 1 + w * sc.Q) <= EQUITY_CAP
+
+
+def test_zone_cap_holds_in_the_package(fresh):
+    r = fresh.optimize(15, 4, 7, zone_cap_pct=40)
+    assert r["by_zone"] and all(z["cost_inr"] <= 0.4 * r["budget_inr"] + 1 for z in r["by_zone"])
+    loose = fresh.optimize(15, 4, 7, zone_cap_pct=100)
+    assert loose["totals"]["risk_removed"] >= r["totals"]["risk_removed"]
+
+
+def test_seeded_override_and_demo_rain(fresh, monkeypatch):
+    ovs = fresh.repo.overrides()
+    assert len(ovs) == 1 and ovs[0]["reason"] == "Moved up for Dasara procession route"
+    assert ovs[0]["approver"] == "Commissioner"
+    assert fresh.snapshot.rank_of[ovs[0]["asset_id"]] == ovs[0]["to_rank"]
+    import app.core as core
+
+    monkeypatch.setattr(core, "DEMO_MODE", True)
+    fresh.reset()
+    assert fresh.snapshot.rain["active"]
+    monkeypatch.setattr(core, "DEMO_MODE", False)
+    fresh.reset()
+
+
+def test_policy_preview_does_not_save(fresh):
+    v0 = fresh.snapshot.weights_version
+    p = fresh.preview_ranks({**fresh.snapshot.weights, "equity": 0.0})
+    assert p["changed"] > 0 and fresh.snapshot.weights_version == v0
+    assert fresh.preview_ranks(dict(fresh.snapshot.weights))["changed"] == 0

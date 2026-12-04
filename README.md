@@ -75,7 +75,7 @@ The engine (`api/app/engine/`) is pure Python with no web dependencies: `snappin
 ## The formula
 
 ```
-Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × (1 + w_q·Q)
+Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × min(1.25, 1 + w_q·Q)
 ```
 
 | Term | Range | Built from |
@@ -84,23 +84,23 @@ Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × (1 + w_q·Q)
 | **CoF**, consequence of failure | 1–5 | usage (road class or population served), hospital, school or market within 200 m, flood zone, asset-type criticality |
 | **E**, citizen evidence | 0–1 | `1 − exp(−Σtrust / 3)`. Volume saturates, so 50 spam reports cannot beat one verified severe defect |
 | **D**, delay and monsoon risk | 0–1 | rain sensitivity (drain 1.0, flood-zone road 0.7, road 0.3, building 0.2, streetlight 0.05) when the forecast is 25 mm/day or more |
-| **Q**, equity boost | 0–1 | `max(0, risk percentile − complaint percentile)` for the zone, where risk is the mean PoF × CoF (so neither complaints nor the weather move it). Above 0.25, the zone is a silent ward |
+| **Q**, equity boost | 0–1 | `max(0, risk percentile − complaint percentile)` for the zone, where risk is the mean PoF × CoF (so neither complaints nor the weather move it). Continuous: every zone with Q > 0 gets a boost, capped at ×1.25. Above 0.25 the zone is labelled a silent ward |
 
 Each report's trust is a weighted sum of GPS accuracy, a photo that is present and not a duplicate (perceptual hash), severity-model confidence, reporter history and time consistency. Every component is shown in the asset panel.
 
 Every ranked item shows a five-part contribution bar: each factor's share of log(Priority), which adds to exactly 100 %. It also shows a reason line generated from fixed templates, never an LLM.
 
-The **work package** is a 0/1 knapsack: maximise Σ priority × risk reduction, subject to cost ≤ budget and crew-days ≤ crews × days. CBC solves it exactly with a 3 s limit, with greedy as the fallback. The page compares the result with first-come-first-served on the same budget; the multiplier is computed, never hardcoded.
+The **work package** is a 0/1 knapsack: maximise Σ priority × risk reduction, subject to cost ≤ budget, crew-days ≤ crews × days, and no zone taking more than a set share of the budget (40 % by default, set in the Planner). CBC solves it exactly with a 3 s limit, with greedy as the fallback. The page compares the result with first-come-first-served on the same budget; the multiplier is computed, never hardcoded.
 
 ## Demo script (about 3 minutes)
 
-1. Open the **Briefing**: key figures, map and ranked queue.
+1. Open the **Briefing**. Demo mode starts on the simulated monsoon forecast, so the rain banner is up and D-14 leads the queue.
 2. Switch to **Citizen**. Submit a blocked-drain photo at Pumpwell. It snaps to **D-14**, joins its case (12 reports), and shows the rank and the reason.
 3. Back on the Briefing, open **D-14**: the "Why this, why now" panel, with factor bars and the arithmetic.
-4. Press `D` and turn on **Simulate heavy rain**. A banner appears, drains climb the queue with a 200 ms reorder, and D-14 becomes #1. Drag D-14's delay slider to 15 days and watch it turn Severe on the map.
+4. Press `D` and turn **Simulate heavy rain** off: the Kottara road segment R-1890 leads. Turn it back on: drains climb the queue with a 200 ms reorder and D-14 returns to #1. Drag D-14's delay slider to 15 days and watch it turn Severe on the map.
 5. **Equity**: Kudroli is hatched as a silent ward on the map and labelled on the scatter.
-6. **Work package**: ₹15 lakh, 4 crews, 7 days. The package is computed with the real FCFS multiplier.
-7. Open a job, override it to rank 2 "for the Dasara procession route". A reason and an approver are required, and the change appears in the ledger.
+6. **Work package**: ₹15 lakh, 4 crews, 7 days, at most 40 % in any one zone. Jobs are numbered on the map in package order, and the multiplier over FCFS is computed.
+7. The ledger already holds one override (a Hampankatta road "Moved up for Dasara procession route", approved by the Commissioner). Open another job and move it to rank 2: a reason of at least 15 characters and an approver are required. On **Policy & ledger**, drag a weight to see how many jobs would change rank before you save.
 8. **Export justification PDF**: a multi-page council document (cover, package table, factor breakdown, override ledger, methodology).
 9. **Demo → Reset** restores everything in about a second.
 

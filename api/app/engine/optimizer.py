@@ -1,7 +1,8 @@
 """F5 — Budget and crew work-package optimizer.
 
-0/1 knapsack with two constraints (rupees, crew-days):
-    max Σ value_j x_j   s.t.  Σ cost_j x_j ≤ budget,  Σ crew_j x_j ≤ crews × days
+0/1 knapsack with rupee, crew-day and per-zone constraints:
+    max Σ value_j x_j   s.t.  Σ cost_j x_j ≤ budget,  Σ crew_j x_j ≤ crews × days,
+                              Σ_{j in zone z} cost_j x_j ≤ zone_cap × budget  for every zone z
 value_j = priority_j × riskReduction_j × (medianCost / cost_j) ^ w_cost
 Exact solve via PuLP (CBC, or HiGHS when CBC is missing) with a 3 s limit; greedy
 value-per-rupee fallback otherwise. Reported "risk removed" is always the plain
@@ -23,6 +24,7 @@ class Job:
     crew_days: float
     first_report_age_h: float | None = None  # for FCFS ordering
     forced: bool = False
+    zone: str | None = None
 
     @property
     def risk_removed(self) -> float:
@@ -34,15 +36,20 @@ def _values(jobs: list[Job], w_cost: float) -> dict[str, float]:
     return {j.id: j.risk_removed * (med / max(1, j.cost)) ** w_cost for j in jobs}
 
 
-def greedy(jobs: list[Job], budget: int, crew_cap: float, w_cost: float = 0.0) -> list[str]:
+def greedy(jobs: list[Job], budget: int, crew_cap: float, w_cost: float = 0.0,
+           zone_cap: float = 1.0) -> list[str]:
     vals = _values(jobs, w_cost)
     chosen, spent, crew = [], 0, 0.0
+    zone_spent: dict[str | None, int] = {}
+    zone_max = zone_cap * budget
     order = sorted(jobs, key=lambda j: (not j.forced, -vals[j.id] / max(1, j.cost)))
     for j in order:
-        if spent + j.cost <= budget and crew + j.crew_days <= crew_cap:
+        zs = zone_spent.get(j.zone, 0)
+        if spent + j.cost <= budget and crew + j.crew_days <= crew_cap and (j.forced or zs + j.cost <= zone_max):
             chosen.append(j.id)
             spent += j.cost
             crew += j.crew_days
+            zone_spent[j.zone] = zs + j.cost
     return chosen
 
 
@@ -53,7 +60,8 @@ def _binary(pulp, prob, name):
     return pulp.LpVariable(name, cat="Binary")
 
 
-def solve(jobs: list[Job], budget: int, crew_cap: float, w_cost: float = 0.0, time_limit: float = 3.0):
+def solve(jobs: list[Job], budget: int, crew_cap: float, w_cost: float = 0.0, time_limit: float = 3.0,
+          zone_cap: float = 1.0):
     """Returns (selected ids, method, seconds)."""
     t0 = time.perf_counter()
     try:
@@ -65,6 +73,12 @@ def solve(jobs: list[Job], budget: int, crew_cap: float, w_cost: float = 0.0, ti
         prob += pulp.lpSum(vals[j.id] * x[j.id] for j in jobs)
         prob += pulp.lpSum(j.cost * x[j.id] for j in jobs) <= budget
         prob += pulp.lpSum(j.crew_days * x[j.id] for j in jobs) <= crew_cap
+        if zone_cap < 1.0:
+            for z in {j.zone for j in jobs}:
+                members = [j for j in jobs if j.zone == z]
+                # Jobs forced in by an override count against the cap but may exceed it.
+                forced_z = sum(j.cost for j in members if j.forced)
+                prob += pulp.lpSum(j.cost * x[j.id] for j in members) <= max(zone_cap * budget, forced_z)
         forced_cost = sum(j.cost for j in jobs if j.forced)
         forced_crew = sum(j.crew_days for j in jobs if j.forced)
         if forced_cost <= budget and forced_crew <= crew_cap:
@@ -87,7 +101,7 @@ def solve(jobs: list[Job], budget: int, crew_cap: float, w_cost: float = 0.0, ti
         chosen = [j.id for j in jobs if (x[j.id].value() or 0) > 0.5]
         return chosen, name, round(el, 3)
     except Exception:  # noqa: BLE001
-        chosen = greedy(jobs, budget, crew_cap, w_cost)
+        chosen = greedy(jobs, budget, crew_cap, w_cost, zone_cap)
         return chosen, "greedy priority-per-rupee (fallback)", round(time.perf_counter() - t0, 3)
 
 

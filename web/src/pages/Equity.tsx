@@ -54,20 +54,31 @@ function Scatter({ zones }: { zones: ZoneEquity[] }) {
   );
 }
 
-/** Put each label beside its point; if it would collide with one already placed, step it down. */
+/** Put each label beside its point. If it would overlap a label or a point already placed,
+ *  try the other side, then nudge up or down in small steps, keeping it next to its own point. */
 function placeLabels(zones: ZoneEquity[], x: (v: number) => number, y: (v: number) => number) {
-  const placed: { x0: number; x1: number; y: number }[] = [];
-  return [...zones].sort((a, b) => b.mean_priority - a.mean_priority).map((z) => {
+  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = zones.map((z) => {
     const cx = x(z.reports_per_100_assets), cy = y(z.mean_priority);
-    const right = cx < W - 140;
+    return { x0: cx - 7, x1: cx + 7, y0: cy - 7, y1: cy + 7 };
+  });
+  const hit = (b: { x0: number; x1: number; y0: number; y1: number }) =>
+    boxes.some((o) => o.x0 < b.x1 && b.x0 < o.x1 && o.y0 < b.y1 && b.y0 < o.y1) ||
+    b.x0 < PL || b.x1 > W - PR || b.y0 < PT || b.y1 > H - PB;
+  return [...zones].sort((a, b) => Number(b.silent) - Number(a.silent) || b.mean_priority - a.mean_priority).map((z) => {
+    const cx = x(z.reports_per_100_assets), cy = y(z.mean_priority);
     const text = z.name + (z.silent ? `, Q ${z.Q.toFixed(2)}` : "");
-    const w = text.length * 6.2;
-    const lx = cx + (right ? 14 : -14);
-    const x0 = right ? lx : lx - w, x1 = right ? lx + w : lx;
-    let ly = cy + 4;
-    while (placed.some((p) => p.x0 < x1 && x0 < p.x1 && Math.abs(p.y - ly) < 13)) ly += 13;
-    placed.push({ x0, x1, y: ly });
-    return { z, cx, cy, lx, ly, right };
+    const w = text.length * (z.silent ? 6.8 : 6.2), h = 12;
+    const prefer = cx < W - 140 ? [true, false] : [false, true];
+    let best = { lx: cx + 12, ly: cy + 4, right: true };
+    search:
+    for (const dy of [0, -11, 11, -20, 20, -29, 29]) {
+      for (const right of prefer) {
+        const lx = cx + (right ? 12 : -12);
+        const b = { x0: right ? lx : lx - w, x1: right ? lx + w : lx, y0: cy + dy - h / 2 - 1, y1: cy + dy + h / 2 - 1 };
+        if (!hit(b)) { best = { lx, ly: cy + dy + 4, right }; boxes.push(b); break search; }
+      }
+    }
+    return { z, cx, cy, ...best };
   });
 }
 
@@ -103,6 +114,11 @@ export function EquityPage() {
               {silent.length === 1 ? "Its" : "Their"} assets get an equity boost in the queue, so quiet streets are not left behind.
             </p>
           ) : <p className="text-md mt-1.5 text-ink-2">No zone currently reports much less than its risk suggests.</p>}
+          <p className="text-sm text-ink-2 mt-2">
+            Q is a zone’s risk percentile minus its complaint percentile: 1.00 means the riskiest zone files the fewest
+            complaints, 0 means complaints keep pace with risk. Every asset in a zone is lifted by 1 + w<sub>q</sub>·Q,
+            capped at ×1.25.
+          </p>
         </div>
         <div className="px-4 pt-3">
           {eq.isError ? <ErrorNote error={eq.error} onRetry={() => eq.refetch()} /> : eq.data ? <Scatter zones={eq.data.zones} /> : <Skel h={300} />}
@@ -121,8 +137,8 @@ export function EquityPage() {
                 </tr>
               </thead>
               <tbody>
-                {eq.data.zones.map((z) => (
-                  <tr key={z.id} className="border-b border-rule">
+                {[...eq.data.zones].sort((a, b) => b.Q - a.Q || b.risk_pct - a.risk_pct).map((z) => (
+                  <tr key={z.id} className={`border-b border-rule ${z.Q === 0 ? "text-muted" : ""}`}>
                     <td className="py-2">
                       <button className="flex items-center gap-2 hover:underline underline-offset-2" onClick={() => {
                         const c = ZONE_CENTRE[z.id]; if (c) fly(c, 14.8);

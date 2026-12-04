@@ -38,8 +38,8 @@ export function KeyFigures({ s, loading }: { s?: Summary; loading: boolean }) {
     <section aria-label="Key figures" className="shrink-0 grid grid-cols-4 border-b border-rule bg-paper">
       <Fig loading={loading} label="Open cases" value={s && int(s.open_cases)}
         sub={s && <><span className="num">{int(s.reports_60d)}</span> citizen reports, last 60 days</>} />
-      <Fig loading={loading} label="High-risk assets" value={s && int(s.high_risk_assets)}
-        sub={s && <>of <span className="num">{int(s.assets_total)}</span> assets; <span className="num">{s.queue_size}</span> in queue</>} />
+      <Fig loading={loading} label="High-risk assets (High + Severe)" value={s && int(s.high_risk_assets)}
+        sub={s && <>of <span className="num">{int(s.assets_total)}</span> assets; <span className="num">{int(s.severe_assets)}</span> Severe</>} />
       <Fig loading={loading} label="Silent wards" value={s && s.silent_wards.length}
         sub={s && (s.silent_wards.length ? s.silent_wards.map((z) => z.name).join(", ") : "None flagged")} />
       <Fig loading={loading} label="Rain forecast, next 3 days"

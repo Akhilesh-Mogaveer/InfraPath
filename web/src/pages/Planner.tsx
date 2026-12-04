@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { FileDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CityMap } from "../components/CityMap";
 import { ContribBar } from "../components/ContribBar";
 import { OverrideTag } from "../components/Queue";
@@ -22,6 +22,26 @@ function Field({ id, label, unit, value, onChange, min, max, step }:
         <span className="px-2.5 text-sm text-muted">{unit}</span>
       </div>
     </div>
+  );
+}
+
+function SilentTag() {
+  return (
+    <span className="inline-flex items-center gap-1 px-1.5 py-px rounded-sm border border-[#6B5F3F] text-2xs text-[#4E4630] align-middle">
+      <span className="inline-block w-2.5 h-2 hatch" aria-hidden />Silent ward
+    </span>
+  );
+}
+
+/** Two thin bars: risk removed by this package against first-come-first-served, same budget. */
+function FcfsBar({ p }: { p: WorkPackage }) {
+  const max = Math.max(p.totals.risk_removed, p.fcfs.risk_removed) || 1;
+  return (
+    <span className="flex flex-col gap-0.5 mt-1" role="img"
+      aria-label={`This package removes ${p.totals.risk_removed.toFixed(1)}, first-come-first-served ${p.fcfs.risk_removed.toFixed(1)}`}>
+      <span className="flex items-center gap-1.5"><span className="h-1.5 bg-ink" style={{ width: `${(p.totals.risk_removed / max) * 70}%` }} /><span className="text-2xs">package</span></span>
+      <span className="flex items-center gap-1.5"><span className="h-1.5 bg-rule-2" style={{ width: `${(p.fcfs.risk_removed / max) * 70}%` }} /><span className="text-2xs text-muted">FCFS</span></span>
+    </span>
   );
 }
 
@@ -55,17 +75,20 @@ export function Planner() {
   const [budget, setBudget] = useState(15);
   const [crews, setCrews] = useState(4);
   const [days, setDays] = useState(7);
+  const [zoneCap, setZoneCap] = useState(40);
   const { setHighlight, select, fly } = useUI();
-  const run = useMutation({ mutationFn: () => api.optimize({ budget_lakh: budget, crews, days }) });
+  const run = useMutation({ mutationFn: () => api.optimize({ budget_lakh: budget, crews, days, zone_cap_pct: zoneCap }) });
   const p = run.data;
+  const pins = useMemo(() => p?.selected.map((j, i) => ({ id: j.asset_id, n: i + 1, lonlat: j.lonlat, rc: j.risk_class })), [p]);
+  const silentZones = useMemo(() => [...new Set(p?.selected.filter((j) => j.silent_ward).map((j) => j.zone_name) ?? [])], [p]);
 
   useEffect(() => { run.mutate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setHighlight(p ? p.selected.map((j) => j.asset_id) : []); }, [p, setHighlight]);
   useEffect(() => () => { setHighlight([]); select(null); }, [setHighlight, select]);
 
-  const valid = budget > 0 && crews >= 1 && days >= 1;
+  const valid = budget > 0 && crews >= 1 && days >= 1 && zoneCap >= 5 && zoneCap <= 100;
   return (
-    <div className="h-full grid grid-cols-[300px_minmax(0,1fr)_38%] min-h-0">
+    <div className="h-full grid grid-cols-[300px_minmax(0,1fr)_32%] min-h-0">
       <aside className="border-r border-rule p-5 flex flex-col gap-5 overflow-y-auto">
         <div>
           <h1 className="text-lg font-semibold">Work package</h1>
@@ -78,6 +101,7 @@ export function Planner() {
             <Field id="days" label="Working days" unit="days" value={days} onChange={setDays} min={1} max={90} step={1} />
           </div>
           <p className="text-xs text-muted num">Crew capacity: {crews * days} crew-days</p>
+          <Field id="zonecap" label="Most any one zone can take" unit="% of budget" value={zoneCap} onChange={setZoneCap} min={5} max={100} step={5} />
           <button disabled={!valid || run.isPending} className="mt-1 px-3 py-2 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
             {run.isPending ? "Computing…" : "Compute package"}
           </button>
@@ -104,9 +128,9 @@ export function Planner() {
               ["Jobs selected", int(p.totals.jobs), `of ${int(p.queue_size)} in queue`],
               ["Committed", inr(p.totals.cost_inr), `of ${inr(p.budget_inr)} budget`],
               ["Crew-days", `${p.totals.crew_days}`, `of ${p.crew_capacity} available`],
-              ["Risk removed", p.totals.risk_removed.toFixed(1), `${((p.totals.risk_removed / p.queue_risk_total) * 100).toFixed(1)}% of queue risk`],
+              ["Risk removed", p.totals.risk_removed.toFixed(1), <FcfsBar key="b" p={p} />],
             ].map(([l, v, s]) => (
-              <div key={l} className="px-4 py-2.5 border-l border-rule first:border-l-0">
+              <div key={String(l)} className="px-4 py-2.5 border-l border-rule first:border-l-0">
                 <div className="text-xs text-muted">{l}</div>
                 <div className="num text-xl font-medium">{v}</div>
                 <div className="text-xs text-ink-2 num">{s}</div>
@@ -120,10 +144,27 @@ export function Planner() {
             <p className="p-6 text-sm text-ink-2">No job fits within {inr(p.budget_inr)} and {p.crew_capacity} crew-days. Raise the budget or add crews.</p>
           )}
           {p && p.selected.length > 0 && (
+            <div className="px-4 py-2.5 border-b border-rule text-xs text-ink-2 flex flex-wrap gap-x-6 gap-y-1">
+              {silentZones.length > 0 && (
+                <p>
+                  <SilentTag /> {silentZones.join(" and ")} {silentZones.length === 1 ? "reports" : "report"} far less than {silentZones.length === 1 ? "its" : "their"} risk
+                  suggests, so {silentZones.length === 1 ? "its" : "their"} jobs carry an equity boost of up to 25 %.
+                </p>
+              )}
+              {p.by_zone[0] && (
+                <p className="num">
+                  Largest zone share: {p.by_zone[0].zone} {(p.by_zone[0].share * 100).toFixed(0)} % of the budget
+                  (cap {p.zone_cap_pct.toFixed(0)} %).
+                </p>
+              )}
+            </div>
+          )}
+          {p && p.selected.length > 0 && (
             <table className="w-full text-sm border-collapse">
               <thead className="sticky top-0 bg-paper-2 z-10">
                 <tr className="text-left text-xs text-muted">
-                  <th className="font-medium px-3 py-2 w-12 text-right">Rank</th>
+                  <th className="font-medium px-3 py-2 w-10 text-right" title="Order in this package">#</th>
+                  <th className="font-medium px-2 py-2 w-16 text-right">Queue rank</th>
                   <th className="font-medium px-3 py-2">Asset and reason</th>
                   <th className="font-medium px-3 py-2 w-28">Risk</th>
                   <th className="font-medium px-3 py-2 w-24 text-right">Cost</th>
@@ -131,16 +172,22 @@ export function Planner() {
                 </tr>
               </thead>
               <tbody>
-                {p.selected.map((j) => (
+                {p.selected.map((j, i) => (
                   <tr key={j.asset_id} tabIndex={0} onClick={() => { select(j.asset_id); fly(j.lonlat); }}
                     onKeyDown={(e) => { if (e.key === "Enter") { select(j.asset_id); fly(j.lonlat); } }}
                     className="border-b border-rule align-top hover:bg-paper-2 cursor-pointer">
-                    <td className="px-3 py-2.5 num text-right font-medium">{j.rank}</td>
+                    <td className="px-3 py-2.5 num text-right font-medium">{i + 1}</td>
+                    <td className="px-2 py-2.5 num text-right text-ink-2">{j.rank}</td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium">{j.name}</div>
-                      <div className="text-ink-2 text-xs mt-0.5">{j.reason}</div>
+                      <div className="text-ink-2 text-xs mt-0.5">{j.reason_core}</div>
                       <ContribBar c={j.contributions} showPct={false} height={4} className="mt-1.5 max-w-80" />
-                      {j.override && <div className="mt-1.5"><OverrideTag o={j.override} /></div>}
+                      {(j.override || j.silent_ward) && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {j.silent_ward && <SilentTag />}
+                          {j.override && <OverrideTag o={j.override} />}
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2.5"><RiskBadge priority={j.priority} rc={j.risk_class} /></td>
                     <td className="px-3 py-2.5 num text-right">{inr(j.cost_inr)}</td>
@@ -150,7 +197,7 @@ export function Planner() {
               </tbody>
               <tfoot>
                 <tr className="font-medium border-t-2 border-ink">
-                  <td />
+                  <td /><td />
                   <td className="px-3 py-2.5">Total, {p.totals.jobs} jobs</td>
                   <td className="px-3 py-2.5 num text-xs text-ink-2">{p.totals.risk_removed.toFixed(1)} removed</td>
                   <td className="px-3 py-2.5 num text-right">{inr(p.totals.cost_inr)}</td>
@@ -163,10 +210,11 @@ export function Planner() {
       </section>
 
       <div className="relative border-l border-rule">
-        <CityMap mode="planner" className="absolute inset-0" onAssetClick={(id) => select(id)} />
+        <CityMap mode="planner" className="absolute inset-0" onAssetClick={(id) => select(id)} pins={pins} />
         {p && (
           <div className="absolute top-3 left-3 bg-card/95 border border-rule rounded-md px-3 py-2 text-xs">
-            <span className="inline-block w-4 h-1 bg-ink align-middle mr-1.5" />Selected jobs ({p.totals.jobs}), outlined in ink
+            <span className="inline-grid place-items-center w-4 h-4 rounded-full border-[1.5px] border-ink bg-risk-3 text-paper text-[9px] font-semibold align-middle mr-1.5">1</span>
+            Selected jobs ({p.totals.jobs}), numbered in package order
             <div className="text-muted mt-0.5 num">{inr(p.totals.cost_inr)}, {crewDays(p.totals.crew_days)} in total</div>
           </div>
         )}

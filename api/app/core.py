@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from collections import defaultdict
@@ -34,6 +35,7 @@ CACHE = ROOT / "data" / "cache"
 UPLOADS = ROOT / "data" / "uploads"
 OPEN_CASE_DAYS = 60
 RAIN_THRESHOLD_MM = 25.0
+DEMO_MODE = os.environ.get("INFRAPATH_DEMO", "1") not in ("0", "false", "no")
 WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude=12.87&longitude=74.88"
                "&daily=precipitation_sum&timezone=Asia%2FKolkata&forecast_days=3")
 SIMULATED_RAIN = [18.0, 41.0, 27.0]
@@ -84,6 +86,7 @@ class Engine:
             a["provisional"] = False
             self.static_assets[a["id"]] = a
         self.zones_fc = json.loads((SEED / "zones.geojson").read_text(encoding="utf-8"))
+        self.borders_fc = _internal_borders(self.zones_fc)
         self.zones = {f["properties"]["id"]: {**f["properties"], "_geom": geom_to_m(shape(f["geometry"]))}
                       for f in self.zones_fc["features"]}
         self.zone_tree = STRtree([z["_geom"] for z in self.zones.values()])
@@ -148,8 +151,10 @@ class Engine:
             self.repo.wipe()
             ts = now()
             self.repo.add(policy_t, {"version": 1, "weights": dict(DEFAULT_WEIGHTS), "author": "System default",
-                                     "note": "Initial policy", "created_at": ts - timedelta(days=61)})
-            self.repo.set("rain_simulated", False)
+                                     "note": "Initial policy", "created_at": ts})
+            # Demo mode opens on the monsoon scenario so the rain banner and escalated drains
+            # show on first load; turn it off from the demo panel to see the dry-weather queue.
+            self.repo.set("rain_simulated", DEMO_MODE)
             rows, case_rows = [], []
             open_cases: list[dict] = []
             for i, r in enumerate(sorted(self.seed_reports, key=lambda r: -r["age_hours"])):
@@ -180,7 +185,40 @@ class Engine:
             # fetch here would make the reset depend on the venue's network.
             self._load_provisional()
             self.recompute()
+            self._seed_override(ts)
         return round(time.perf_counter() - t0, 3)
+
+    def _seed_override(self, ts) -> None:
+        """One recorded override in the demo data, so the ledger and the queue tag are never empty:
+        a central road segment moved up for the Dasara procession route."""
+        snap = self.snapshot
+        central = {z for z, zz in self.zones.items() if zz["name"] in ("Hampankatta", "Kodialbail")}
+        pick = next((q for q in snap.queue if q["type"] == "road" and q["zone"] in central and 10 <= q["rank"] <= 40), None)
+        if pick is None:
+            return
+        self.repo.add(overrides_t, {"asset_id": pick["asset_id"], "from_rank": pick["rank"], "to_rank": 4,
+                                    "reason": "Moved up for Dasara procession route", "approver": "Commissioner",
+                                    "author": "Commissioner", "weights_version": snap.weights_version,
+                                    "created_at": ts - timedelta(hours=26)})
+        self.recompute()
+
+    def preview_ranks(self, weights: dict) -> dict:
+        """How the queue would move under these weights, without saving them."""
+        cur = self.snapshot
+        snap = self.recompute(weights_preview=weights)
+        moved = [(aid, cur.rank_of[aid], snap.rank_of.get(aid)) for aid in cur.rank_of
+                 if snap.rank_of.get(aid) != cur.rank_of[aid]]
+        top_now = {q["asset_id"] for q in cur.queue[:20]}
+        top_new = {q["asset_id"] for q in snap.queue[:20]}
+        moved.sort(key=lambda m: min(m[1], m[2] or 10**6))
+        qn = {q["asset_id"]: q for q in snap.queue}
+        return {
+            "changed": len(moved), "queue_size": len(snap.queue),
+            "top20_changed": sum(1 for m in moved if m[1] <= 20 or (m[2] or 10**6) <= 20),
+            "entering_top20": sorted(top_new - top_now), "leaving_top20": sorted(top_now - top_new),
+            "moves": [{"asset_id": a, "name": qn[a]["name"] if a in qn else a, "from": f, "to": t}
+                      for a, f, t in moved[:6]],
+        }
 
     # ------------------------------------------------------------ weather
     def weather(self) -> dict:
@@ -245,11 +283,15 @@ class Engine:
         return v["version"], {**DEFAULT_WEIGHTS, **v["weights"]}
 
     # ------------------------------------------------------------ recompute
-    def recompute(self) -> Snapshot:
+    def recompute(self, weights_preview: dict | None = None) -> Snapshot:
+        """Re-score the city. With weights_preview, score under those weights and return the
+        snapshot without making it current (used for the policy "jobs change rank" preview)."""
         with self.lock:
             t0 = time.perf_counter()
             ts = now()
             wv, weights = self.policy()
+            if weights_preview is not None:
+                weights = {**weights, **weights_preview}
             rain = self.weather()
             reps = self.repo.reports()
             cs = {c["id"]: c for c in self.repo.cases()}
@@ -327,7 +369,9 @@ class Engine:
             # --- final scores
             scores: dict[str, Score] = {}
             for aid, a in self.assets.items():
-                Q = zones[a["zone"]]["Q"] if zones[a["zone"]]["silent"] else 0.0
+                # Q is continuous: every zone gets max(0, risk pct - complaint pct); "silent"
+                # (Q > 0.25) is only a label. The multiplier is capped in score().
+                Q = zones[a["zone"]]["Q"]
                 scores[aid] = score(a, weights, Ecache[aid][0], delay_risk(a, rain), Q) if Q else base[aid]
 
             # --- queue membership + ordering + overrides
@@ -353,6 +397,7 @@ class Engine:
                 s = scores[aid]
                 E, n, n_strong, eff = Ecache[aid]
                 rs = reason(a, s, rain, self.zones[a["zone"]]["name"], n, n_strong, eff)
+                rs_core = reason(a, s, rain, self.zones[a["zone"]]["name"], n, n_strong, eff, with_equity=False)
                 reasons[aid] = rs
                 open_ids = [c for c in asset_cases.get(aid, []) if case_info[c]["open"]]
                 first_ages = [(ts - case_info[c]["first_at"]).total_seconds() / 3600 for c in open_ids]
@@ -361,7 +406,8 @@ class Engine:
                     "name": self.asset_name(a), "type": a["type"], "zone": a["zone"],
                     "zone_name": self.zones[a["zone"]]["name"], "priority": s.priority,
                     "risk_class": s.risk_class, "pof": s.pof, "cof": s.cof, "E": s.E, "D": s.D, "Q": s.Q,
-                    "contributions": s.contributions, "reason": rs, "cost_inr": a["cost_inr"],
+                    "contributions": s.contributions, "reason": rs, "reason_core": rs_core,
+                    "silent_ward": bool(zones[a["zone"]]["silent"]), "cost_inr": a["cost_inr"],
                     "crew_days": a["crew_days"], "risk_reduction": a["risk_reduction"], "job": a["job"],
                     "condition": a["condition"], "report_count": n,
                     "case_id": max(open_ids, key=lambda c: case_info[c]["n"]) if open_ids else None,
@@ -370,12 +416,16 @@ class Engine:
                     "override": _ov(latest.get(aid)),
                     "lonlat": list(to_ll(*_centroid(a["_geom"]))),
                 })
-            self._version += 1
-            self.snapshot = Snapshot(
-                version=self._version, weights=weights, weights_version=wv, rain=rain, scores=scores, queue=queue,
+            snap = Snapshot(
+                version=self._version + 1, weights=weights, weights_version=wv, rain=rain, scores=scores, queue=queue,
                 rank_of=rank_of, zones=zones, trust=trust, case_info=case_info, asset_cases=dict(asset_cases),
                 overrides_by_asset=latest, computed_ms=round((time.perf_counter() - t0) * 1000, 1), reasons=reasons,
             )
+            if weights_preview is not None:
+                return snap
+            self._version += 1
+            snap.version = self._version
+            self.snapshot = snap
             self._reports = reps
             return self.snapshot
 
@@ -483,17 +533,21 @@ class Engine:
                 "report_count": ci["n"], "rank": q["rank"] if q else None, "queue_size": len(s.queue),
                 "reason": q["reason"] if q else s.reasons.get(asset_id),
                 "trust": s.trust[rid], "evidence": ci["E"], "severity": {"value": sev, "confidence": conf, "model": self.model.name},
+                "priority": s.scores[asset_id].priority, "risk_class": s.scores[asset_id].risk_class,
+                "contributions": s.scores[asset_id].contributions, "zone_name": self.zones[a["zone"]]["name"],
             }
 
     # ------------------------------------------------------------ optimizer
-    def optimize(self, budget_lakh: float, crews: int, days: int) -> dict:
+    def optimize(self, budget_lakh: float, crews: int, days: int, zone_cap_pct: float = 40.0) -> dict:
         snap = self.snapshot
         budget = int(round(budget_lakh * 100000))
         crew_cap = float(crews * days)
         jobs = [Job(q["asset_id"], q["priority"], q["risk_reduction"], q["cost_inr"], q["crew_days"],
-                    q["first_report_age_h"], forced=bool(q["override"] and q["override"]["to_rank"] < q["override"]["from_rank"]))
+                    q["first_report_age_h"], forced=bool(q["override"] and q["override"]["to_rank"] < q["override"]["from_rank"]),
+                    zone=q["zone"])
                 for q in snap.queue]
-        chosen, method, secs = solve(jobs, budget, crew_cap, snap.weights.get("cost_efficiency", 0.0))
+        zone_cap = max(0.05, min(1.0, zone_cap_pct / 100))
+        chosen, method, secs = solve(jobs, budget, crew_cap, snap.weights.get("cost_efficiency", 0.0), zone_cap=zone_cap)
         fc = fcfs(jobs, budget, crew_cap)
         byid = {j.id: j for j in jobs}
         qby = {q["asset_id"]: q for q in snap.queue}
@@ -504,26 +558,47 @@ class Engine:
                     "risk_removed": round(sum(byid[i].risk_removed for i in ids), 2)}
 
         opt_t, fc_t = tot(chosen), tot(fc)
+        zone_spend: dict[str, int] = defaultdict(int)
+        for i in chosen:
+            zone_spend[qby[i]["zone_name"]] += byid[i].cost
+        by_zone = sorted(({"zone": z, "cost_inr": c, "share": round(c / budget, 4) if budget else 0}
+                          for z, c in zone_spend.items()), key=lambda r: -r["cost_inr"])
         sel = sorted(chosen, key=lambda i: qby[i]["rank"])
         pid = self.repo.next_id(packages_t, "PK-", 4)
         total_risk = sum(j.priority for j in jobs)
         result = {
             "id": pid, "budget_inr": budget, "crews": crews, "days": days, "crew_capacity": crew_cap,
+            "zone_cap_pct": round(zone_cap * 100, 1), "by_zone": by_zone,
             "method": method, "solve_seconds": secs, "weights_version": snap.weights_version,
             "weights": snap.weights, "rain": {k: snap.rain[k] for k in ("active", "max_mm", "max_day", "source")},
             "selected": [{k: qby[i][k] for k in ("rank", "asset_id", "name", "type", "zone_name", "priority",
                                                   "risk_class", "reason", "cost_inr", "crew_days", "risk_reduction",
                                                   "contributions", "pof", "cof", "E", "D", "Q", "override", "job",
-                                                  "report_count", "lonlat")}
+                                                  "report_count", "lonlat", "reason_core", "silent_ward", "zone")}
                          | {"risk_removed": round(byid[i].risk_removed, 2)} for i in sel],
             "totals": opt_t, "fcfs": {**fc_t, "asset_ids": fc},
             "multiplier": round(opt_t["risk_removed"] / fc_t["risk_removed"], 2) if fc_t["risk_removed"] else None,
             "queue_risk_total": round(total_risk, 1), "queue_size": len(jobs),
             "generated_at": now().isoformat(),
         }
-        self.repo.add(packages_t, {"id": pid, "params": {"budget_lakh": budget_lakh, "crews": crews, "days": days},
+        self.repo.add(packages_t, {"id": pid, "params": {"budget_lakh": budget_lakh, "crews": crews, "days": days,
+                                                         "zone_cap_pct": zone_cap * 100},
                                    "result": result, "created_at": now()})
         return result
+
+
+def _internal_borders(fc: dict) -> dict:
+    """Edges shared by two zones, without the outer arcs, so the map shows where zones meet
+    rather than a ring of circles."""
+    from shapely.geometry import mapping, shape
+    from shapely.ops import linemerge, unary_union
+
+    polys = [shape(f["geometry"]) for f in fc["features"]]
+    outer = unary_union(polys).boundary.buffer(2e-6)
+    inner = unary_union([p.boundary for p in polys]).difference(outer)
+    if inner.geom_type == "MultiLineString":
+        inner = linemerge(inner)
+    return {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": mapping(inner)}]}
 
 
 def _centroid(g):
