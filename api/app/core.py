@@ -1,0 +1,519 @@
+"""InfraPath engine state: static geography + mutable records -> ranked, explained queue."""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import httpx
+from shapely.geometry import Point, shape
+from shapely.strtree import STRtree
+
+from .engine import delay as delay_mod
+from .engine.constants import (
+    APPROVERS, CATEGORIES, DESIGN_LIFE, QUEUE_CONDITION_THRESHOLD, RISK_LABELS, TYPE_LABEL, risk_class,
+)
+from .engine.equity import equity as equity_calc
+from .engine.geo import geom_to_m, m_to_geojson, to_ll, to_m
+from .engine.optimizer import Job, fcfs, solve
+from .engine.scoring import DEFAULT_WEIGHTS, Score, delay_risk, reason, score
+from .engine.severity import dhash, load_model
+from .engine.snapping import AssetIndex, find_case
+from .engine.trust import case_evidence, is_duplicate, trust_score
+from .repository import (
+    ROOT, Repository, cases as cases_t, now, overrides as overrides_t, packages as packages_t,
+    policy_versions as policy_t, provisional as provisional_t, reports as reports_t,
+)
+
+SEED = ROOT / "data" / "seed"
+CACHE = ROOT / "data" / "cache"
+UPLOADS = ROOT / "data" / "uploads"
+OPEN_CASE_DAYS = 60
+RAIN_THRESHOLD_MM = 25.0
+WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude=12.87&longitude=74.88"
+               "&daily=precipitation_sum&timezone=Asia%2FKolkata&forecast_days=3")
+SIMULATED_RAIN = [18.0, 41.0, 27.0]
+
+
+@dataclass
+class Snapshot:
+    version: int
+    weights: dict
+    weights_version: int
+    rain: dict
+    scores: dict[str, Score]
+    queue: list[dict]
+    rank_of: dict[str, int]
+    zones: dict[str, dict]
+    trust: dict[str, dict]
+    case_info: dict[str, dict]
+    asset_cases: dict[str, list[str]]
+    overrides_by_asset: dict[str, dict]
+    computed_ms: float
+    reasons: dict[str, str] = field(default_factory=dict)
+
+
+class Engine:
+    def __init__(self, repo: Repository | None = None):
+        self.repo = repo or Repository()
+        self.lock = threading.RLock()
+        self.model = load_model()
+        self._weather_cache: tuple[float, dict] | None = None
+        self._version = 0
+        self.snapshot: Snapshot | None = None
+        self._load_static()
+        if not self.repo.policy_versions():
+            self.reset()
+        else:
+            self._load_provisional()
+            self.recompute()
+
+    # ------------------------------------------------------------ static data
+    def _load_static(self) -> None:
+        fc = json.loads((SEED / "assets.geojson").read_text(encoding="utf-8"))
+        self.static_assets: dict[str, dict] = {}
+        for f in fc["features"]:
+            a = dict(f["properties"])
+            a["_geom"] = geom_to_m(shape(f["geometry"]))
+            a["_geojson"] = f["geometry"]
+            a["provisional"] = False
+            self.static_assets[a["id"]] = a
+        self.zones_fc = json.loads((SEED / "zones.geojson").read_text(encoding="utf-8"))
+        self.zones = {f["properties"]["id"]: {**f["properties"], "_geom": geom_to_m(shape(f["geometry"]))}
+                      for f in self.zones_fc["features"]}
+        self.zone_tree = STRtree([z["_geom"] for z in self.zones.values()])
+        self.zone_ids = list(self.zones)
+        self.pois_fc = json.loads((SEED / "pois.geojson").read_text(encoding="utf-8"))
+        self.flood_fc = json.loads((SEED / "flood.geojson").read_text(encoding="utf-8"))
+        self.seed_reports = json.loads((SEED / "reports.json").read_text(encoding="utf-8"))
+        self.meta = json.loads((SEED / "meta.json").read_text(encoding="utf-8"))
+        poi_items = [(f["properties"], geom_to_m(shape(f["geometry"]))) for f in self.pois_fc["features"]]
+        self.poi_by_kind = {}
+        for kind in ("hospital", "school", "market"):
+            items = [(p, g) for p, g in poi_items if p["kind"] == kind]
+            self.poi_by_kind[kind] = (STRtree([g for _, g in items]) if items else None, items)
+        self.flood_geoms = [(f["properties"]["name"], geom_to_m(shape(f["geometry"]))) for f in self.flood_fc["features"]]
+        self.assets = dict(self.static_assets)
+        self.index = AssetIndex(list(self.assets.values()))
+
+    def zone_of(self, g) -> str | None:
+        p = g if isinstance(g, Point) else g.representative_point()
+        for i in self.zone_tree.query(p):
+            z = self.zone_ids[i]
+            if self.zones[z]["_geom"].contains(p):
+                return z
+        # nearest zone within 300 m
+        i = self.zone_tree.nearest(p)
+        z = self.zone_ids[i]
+        return z if self.zones[z]["_geom"].distance(p) < 300 else None
+
+    def _load_provisional(self) -> None:
+        self.assets = dict(self.static_assets)
+        for row in self.repo.provisional_assets():
+            a = self._provisional_asset(row)
+            self.assets[a["id"]] = a
+        self.index = AssetIndex(list(self.assets.values()))
+
+    def _provisional_asset(self, row: dict) -> dict:
+        x, y = to_m(row["lon"], row["lat"])
+        g = Point(x, y)
+        a = {**row["props"], "id": row["id"], "type": row["type"], "zone": row["zone"], "provisional": True,
+             "_geom": g, "_geojson": {"type": "Point", "coordinates": [row["lon"], row["lat"]]}}
+        return a
+
+    def _exposure(self, g) -> dict:
+        out = {}
+        for kind, (tree, items) in self.poi_by_kind.items():
+            if tree is None:
+                out[f"near_{kind}_m"] = None
+                out[f"near_{kind}_name"] = None
+                continue
+            i = tree.nearest(g)
+            out[f"near_{kind}_m"] = round(items[i][1].distance(g))
+            out[f"near_{kind}_name"] = items[i][0]["name"]
+        fl = next((n for n, fg in self.flood_geoms if fg.intersects(g)), None)
+        out["flood_zone"] = fl is not None
+        out["flood_name"] = fl
+        return out
+
+    # ------------------------------------------------------------ demo reset
+    def reset(self) -> float:
+        t0 = time.perf_counter()
+        with self.lock:
+            self.repo.wipe()
+            ts = now()
+            self.repo.add(policy_t, {"version": 1, "weights": dict(DEFAULT_WEIGHTS), "author": "System default",
+                                     "note": "Initial policy", "created_at": ts - timedelta(days=61)})
+            self.repo.set("rain_simulated", False)
+            rows, case_rows = [], []
+            open_cases: list[dict] = []
+            for i, r in enumerate(sorted(self.seed_reports, key=lambda r: -r["age_hours"])):
+                created = ts - timedelta(hours=r["age_hours"])
+                age_h = r["age_hours"]
+                for c in open_cases:
+                    c["last_age_h"] = (ts - c["_last"]).total_seconds() / 3600
+                c = find_case(open_cases, r["asset_id"], r["category"], 0)
+                if c is None:
+                    cid = f"C-{len(case_rows) + 1:04d}"
+                    c = {"id": cid, "asset_id": r["asset_id"], "category": r["category"], "status": "open",
+                         "created_at": created, "_last": created, "last_age_h": age_h}
+                    open_cases.append(c)
+                    case_rows.append(c)
+                c["_last"] = created
+                rows.append({
+                    "id": f"RP-{i + 1:05d}", "case_id": c["id"], "asset_id": r["asset_id"], "category": r["category"],
+                    "lon": r["lon"], "lat": r["lat"], "gps_accuracy_m": r["gps_accuracy_m"], "photo": r["photo"],
+                    "photo_path": None, "phash": r["phash"], "severity": r["severity"],
+                    "severity_conf": r["severity_conf"], "model": "seeded", "reporter": r["reporter"],
+                    "reporter_valid_reports": r["reporter_valid_reports"], "reporter_flagged": r["reporter_flagged"],
+                    "note": r["note"], "seeded": True, "snap_distance_m": None, "snap_rule": "seeded",
+                    "created_at": created,
+                })
+            self.repo.bulk(cases_t, [{k: v for k, v in c.items() if not k.startswith("_") and k != "last_age_h"} for c in case_rows])
+            self.repo.bulk(reports_t, rows)
+            self._weather_cache = None
+            self._load_provisional()
+            self.recompute()
+        return round(time.perf_counter() - t0, 3)
+
+    # ------------------------------------------------------------ weather
+    def weather(self) -> dict:
+        simulated = bool(self.repo.get("rain_simulated", False))
+        today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+        if simulated:
+            days = [{"date": (today + timedelta(days=i)).isoformat(),
+                     "day": (today + timedelta(days=i)).strftime("%A"), "mm": mm} for i, mm in enumerate(SIMULATED_RAIN)]
+            return self._rain(days, "simulated")
+        if self._weather_cache and time.time() - self._weather_cache[0] < 1800:
+            return self._weather_cache[1]
+        CACHE.mkdir(parents=True, exist_ok=True)
+        cache_file = CACHE / "weather.json"
+        try:
+            r = httpx.get(WEATHER_URL, timeout=4)
+            r.raise_for_status()
+            d = r.json()["daily"]
+            days = [{"date": t, "day": datetime.fromisoformat(t).strftime("%A"), "mm": float(mm or 0)}
+                    for t, mm in zip(d["time"], d["precipitation_sum"])]
+            cache_file.write_text(json.dumps({"fetched": time.time(), "days": days}), encoding="utf-8")
+            res = self._rain(days, "live")
+        except Exception:  # noqa: BLE001
+            if cache_file.exists():
+                c = json.loads(cache_file.read_text(encoding="utf-8"))
+                res = self._rain(c["days"], "cached")
+                res["fetched_at"] = datetime.fromtimestamp(c["fetched"], timezone.utc).isoformat()
+            else:
+                res = self._rain([], "unavailable")
+        self._weather_cache = (time.time(), res)
+        return res
+
+    def _rain(self, days: list[dict], source: str) -> dict:
+        mx = max(days, key=lambda d: d["mm"]) if days else None
+        return {
+            "source": source, "threshold": RAIN_THRESHOLD_MM, "days": days,
+            "max_mm": mx["mm"] if mx else 0.0, "max_day": mx["day"] if mx else None,
+            "active": bool(mx and mx["mm"] >= RAIN_THRESHOLD_MM),
+        }
+
+    # ------------------------------------------------------------ policy
+    def policy(self) -> tuple[int, dict]:
+        vs = self.repo.policy_versions()
+        v = vs[-1]
+        return v["version"], {**DEFAULT_WEIGHTS, **v["weights"]}
+
+    # ------------------------------------------------------------ recompute
+    def recompute(self) -> Snapshot:
+        with self.lock:
+            t0 = time.perf_counter()
+            ts = now()
+            wv, weights = self.policy()
+            rain = self.weather()
+            reps = self.repo.reports()
+            cs = {c["id"]: c for c in self.repo.cases()}
+
+            # --- trust per report (needs case context for bursts and photo duplicates)
+            trust: dict[str, dict] = {}
+            seen_hashes: list[int] = []
+            by_case: dict[str, list[dict]] = defaultdict(list)
+            for r in reps:
+                by_case[r["case_id"]].append(r)
+            for r in reps:  # chronological
+                dup = is_duplicate(r["phash"], seen_hashes)
+                if r["phash"]:
+                    seen_hashes.append(int(r["phash"], 16))
+                t = r["created_at"]
+                burst = sum(1 for o in by_case[r["case_id"]] if o["id"] != r["id"]
+                            and abs((o["created_at"] - t).total_seconds()) <= 600)
+                res = trust_score(accuracy_m=r["gps_accuracy_m"], has_photo=bool(r["photo"]), duplicate=dup,
+                                  severity=r["severity"], confidence=r["severity_conf"],
+                                  valid_reports=r["reporter_valid_reports"] or 0,
+                                  flagged=bool(r["reporter_flagged"]), others_in_burst=burst,
+                                  future=t > ts + timedelta(minutes=5))
+                trust[r["id"]] = {"components": res.components, "trust": res.trust, "duplicate": dup}
+
+            # --- case evidence
+            case_info: dict[str, dict] = {}
+            asset_cases: dict[str, list[str]] = defaultdict(list)
+            for cid, rs in by_case.items():
+                c = cs.get(cid)
+                if not c:
+                    continue
+                trusts = [trust[r["id"]]["trust"] for r in rs]
+                last = max(r["created_at"] for r in rs)
+                first = min(r["created_at"] for r in rs)
+                is_open = c["status"] == "open" and (ts - last).days <= OPEN_CASE_DAYS
+                case_info[cid] = {
+                    "id": cid, "asset_id": c["asset_id"], "category": c["category"], "status": c["status"],
+                    "open": is_open, "n": len(rs), "n_strong": sum(1 for t in trusts if t >= 0.5),
+                    "sum_trust": round(sum(trusts), 3), "E": case_evidence(trusts),
+                    "first_at": first, "last_at": last,
+                }
+                asset_cases[c["asset_id"]].append(cid)
+
+            def asset_E(aid: str) -> tuple[float, int, int, float]:
+                ids = [cid for cid in asset_cases.get(aid, []) if case_info[cid]["open"]]
+                if not ids:
+                    return 0.0, 0, 0, 0.0
+                st = sum(case_info[c]["sum_trust"] for c in ids)
+                return case_evidence([st]), sum(case_info[c]["n"] for c in ids), \
+                    sum(case_info[c]["n_strong"] for c in ids), st
+
+            # --- base scores (Q = 0) for equity
+            Ecache = {aid: asset_E(aid) for aid in self.assets}
+            base: dict[str, Score] = {}
+            for aid, a in self.assets.items():
+                base[aid] = score(a, weights, Ecache[aid][0], delay_risk(a, rain), 0.0)
+            zone_sum, zone_n, zone_reports = defaultdict(float), defaultdict(int), defaultdict(int)
+            for aid, a in self.assets.items():
+                zone_sum[a["zone"]] += base[aid].priority
+                zone_n[a["zone"]] += 1
+            for r in reps:
+                if (ts - r["created_at"]).days <= OPEN_CASE_DAYS and r["asset_id"] in self.assets:
+                    zone_reports[self.assets[r["asset_id"]]["zone"]] += 1
+            zrisk = {z: zone_sum[z] / max(1, zone_n[z]) for z in self.zones}
+            zcomp = {z: zone_reports[z] / max(1, zone_n[z]) for z in self.zones}
+            eq = equity_calc(zrisk, zcomp)
+            zones = {}
+            for z, zz in self.zones.items():
+                zones[z] = {"id": z, "name": zz["name"], "assets": zone_n[z], "reports": zone_reports[z],
+                            "area_km2": zz["area_km2"], "mean_priority": round(zrisk[z], 3),
+                            "reports_per_100_assets": round(100 * zcomp[z], 2), **eq[z]}
+
+            # --- final scores
+            scores: dict[str, Score] = {}
+            for aid, a in self.assets.items():
+                Q = zones[a["zone"]]["Q"] if zones[a["zone"]]["silent"] else 0.0
+                scores[aid] = score(a, weights, Ecache[aid][0], delay_risk(a, rain), Q) if Q else base[aid]
+
+            # --- queue membership + ordering + overrides
+            members = [aid for aid, a in self.assets.items()
+                       if a["condition"] < QUEUE_CONDITION_THRESHOLD or Ecache[aid][1] > 0]
+            members.sort(key=lambda aid: (-scores[aid].priority, aid))
+            base_rank = {aid: i + 1 for i, aid in enumerate(members)}
+            ovs = self.repo.overrides()
+            latest: dict[str, dict] = {}
+            for o in ovs:
+                latest[o["asset_id"]] = o
+            order = list(members)
+            for o in sorted(latest.values(), key=lambda o: o["id"]):
+                if o["asset_id"] in order:
+                    order.remove(o["asset_id"])
+                    order.insert(max(0, min(len(order), o["to_rank"] - 1)), o["asset_id"])
+            rank_of = {aid: i + 1 for i, aid in enumerate(order)}
+
+            queue = []
+            reasons = {}
+            for aid in order:
+                a = self.assets[aid]
+                s = scores[aid]
+                E, n, n_strong, eff = Ecache[aid]
+                rs = reason(a, s, rain, self.zones[a["zone"]]["name"], n, n_strong, eff)
+                reasons[aid] = rs
+                open_ids = [c for c in asset_cases.get(aid, []) if case_info[c]["open"]]
+                first_ages = [(ts - case_info[c]["first_at"]).total_seconds() / 3600 for c in open_ids]
+                queue.append({
+                    "rank": rank_of[aid], "base_rank": base_rank[aid], "asset_id": aid,
+                    "name": self.asset_name(a), "type": a["type"], "zone": a["zone"],
+                    "zone_name": self.zones[a["zone"]]["name"], "priority": s.priority,
+                    "risk_class": s.risk_class, "pof": s.pof, "cof": s.cof, "E": s.E, "D": s.D, "Q": s.Q,
+                    "contributions": s.contributions, "reason": rs, "cost_inr": a["cost_inr"],
+                    "crew_days": a["crew_days"], "risk_reduction": a["risk_reduction"], "job": a["job"],
+                    "condition": a["condition"], "report_count": n,
+                    "case_id": max(open_ids, key=lambda c: case_info[c]["n"]) if open_ids else None,
+                    "first_report_age_h": max(first_ages) if first_ages else None,
+                    "provisional": a.get("provisional", False),
+                    "override": _ov(latest.get(aid)),
+                    "lonlat": list(to_ll(*_centroid(a["_geom"]))),
+                })
+            self._version += 1
+            self.snapshot = Snapshot(
+                version=self._version, weights=weights, weights_version=wv, rain=rain, scores=scores, queue=queue,
+                rank_of=rank_of, zones=zones, trust=trust, case_info=case_info, asset_cases=dict(asset_cases),
+                overrides_by_asset=latest, computed_ms=round((time.perf_counter() - t0) * 1000, 1), reasons=reasons,
+            )
+            self._reports = reps
+            return self.snapshot
+
+    # ------------------------------------------------------------ helpers
+    def asset_name(self, a: dict) -> str:
+        label = TYPE_LABEL[a["type"]]
+        street = a.get("street") or ""
+        zone = self.zones[a["zone"]]["name"] if a.get("zone") in self.zones else ""
+        place = a.get("flood_name") if a.get("flood_name") and a["type"] in ("drain", "road") else None
+        where = place or (f"{street}, {zone}" if street else zone)
+        return f"{label} {a['id']}, {where}"
+
+    def reports_for(self, aid: str) -> list[dict]:
+        return [r for r in self._reports if r["asset_id"] == aid]
+
+    def simulate(self, aid: str, max_days: int = 60) -> list[dict]:
+        snap = self.snapshot
+        a = self.assets[aid]
+        s0 = snap.scores[aid]
+        monsoon = bool(snap.rain["active"])
+        out = []
+        for d in range(0, max_days + 1):
+            cond = delay_mod.condition_after(a, d, monsoon)
+            s = score(a, snap.weights, s0.E, s0.D, s0.Q, condition=cond, extra_days=d)
+            p = round(s.priority * delay_mod.escalation(a, d, monsoon), 3)
+            out.append({"day": d, "priority": p, "risk_class": risk_class(p), "condition": round(cond, 1)})
+        return out
+
+    # ------------------------------------------------------------ citizen report
+    def submit_report(self, *, lon: float, lat: float, category: str, accuracy_m: float | None,
+                      photo: bytes | None, note: str, reporter: str) -> dict:
+        if category not in CATEGORIES:
+            raise ValueError("unknown category")
+        with self.lock:
+            ts = now()
+            x, y = to_m(lon, lat)
+            snap = self.index.snap(x, y, category)
+            atype = CATEGORIES[category]["type"]
+            provisional = False
+            if snap.asset_id is None:
+                zone = self.zone_of(Point(x, y))
+                if zone is None:
+                    raise ValueError("This location is outside the demo zones.")
+                pid = self.repo.next_id(provisional_t, "P-", 3)
+                sev, _ = self.model.predict(photo, category)
+                props = {
+                    "condition": int(max(5, 100 - sev * 18)), "install_year": 2026 - DESIGN_LIFE[atype] // 2,
+                    "design_life_years": DESIGN_LIFE[atype], "last_inspection_days": 730, "past_failures": 0,
+                    "usage": 0.4, "population_served": 2000, "street": "", "job": "Site inspection and repair",
+                    "cost_inr": 60000 if atype == "streetlight" else 150000, "crew_days": 1.0,
+                    "risk_reduction": 0.8, **self._exposure(Point(x, y)),
+                }
+                self.repo.add(provisional_t, {"id": pid, "type": atype, "lon": lon, "lat": lat, "zone": zone,
+                                              "props": props, "created_at": ts})
+                self._load_provisional()
+                asset_id = pid
+                provisional = True
+            else:
+                asset_id = snap.asset_id
+
+            # cluster into a case
+            cs = self.repo.cases()
+            reps = self.repo.reports()
+            last_by_case: dict[str, datetime] = {}
+            for r in reps:
+                last_by_case[r["case_id"]] = max(last_by_case.get(r["case_id"], r["created_at"]), r["created_at"])
+            cands = [{**c, "last_age_h": (ts - last_by_case.get(c["id"], c["created_at"])).total_seconds() / 3600}
+                     for c in cs]
+            case = find_case(cands, asset_id, category, 0)
+            joined = case is not None
+            if case is None:
+                cid = f"C-{len(cs) + 1:04d}"
+                self.repo.add(cases_t, {"id": cid, "asset_id": asset_id, "category": category, "status": "open",
+                                        "created_at": ts})
+            else:
+                cid = case["id"]
+
+            sev, conf = self.model.predict(photo, category)
+            ph = dhash(photo) if photo else None
+            rid = f"RP-{len(reps) + 1:05d}"
+            photo_path = None
+            if photo:
+                UPLOADS.mkdir(parents=True, exist_ok=True)
+                photo_path = f"{rid}.jpg"
+                (UPLOADS / photo_path).write_bytes(photo)
+            snap_info = self.snapshot.trust if self.snapshot else {}
+            valid = sum(1 for r in reps if r["reporter"] == reporter and snap_info.get(r["id"], {}).get("trust", 0) >= 0.5)
+            self.repo.add(reports_t, {
+                "id": rid, "case_id": cid, "asset_id": asset_id, "category": category, "lon": lon, "lat": lat,
+                "gps_accuracy_m": accuracy_m, "photo": bool(photo), "photo_path": photo_path, "phash": ph,
+                "severity": sev, "severity_conf": conf, "model": self.model.name, "reporter": reporter,
+                "reporter_valid_reports": valid, "reporter_flagged": False, "note": note[:500], "seeded": False,
+                "snap_distance_m": snap.distance_m, "snap_rule": snap.rule if not provisional else "provisional asset",
+                "created_at": ts,
+            })
+            s = self.recompute()
+            ci = s.case_info[cid]
+            q = next((x for x in s.queue if x["asset_id"] == asset_id), None)
+            a = self.assets[asset_id]
+            return {
+                "report_id": rid, "case_id": cid, "joined": joined, "asset_id": asset_id,
+                "asset_name": self.asset_name(a), "asset_type": a["type"], "provisional": provisional,
+                "snap": {"distance_m": snap.distance_m, "rule": snap.rule if not provisional else "provisional asset",
+                         "radius_m": snap.radius_m},
+                "report_count": ci["n"], "rank": q["rank"] if q else None, "queue_size": len(s.queue),
+                "reason": q["reason"] if q else s.reasons.get(asset_id),
+                "trust": s.trust[rid], "evidence": ci["E"], "severity": {"value": sev, "confidence": conf, "model": self.model.name},
+            }
+
+    # ------------------------------------------------------------ optimizer
+    def optimize(self, budget_lakh: float, crews: int, days: int) -> dict:
+        snap = self.snapshot
+        budget = int(round(budget_lakh * 100000))
+        crew_cap = float(crews * days)
+        jobs = [Job(q["asset_id"], q["priority"], q["risk_reduction"], q["cost_inr"], q["crew_days"],
+                    q["first_report_age_h"], forced=bool(q["override"] and q["override"]["to_rank"] < q["override"]["from_rank"]))
+                for q in snap.queue]
+        chosen, method, secs = solve(jobs, budget, crew_cap, snap.weights.get("cost_efficiency", 0.0))
+        fc = fcfs(jobs, budget, crew_cap)
+        byid = {j.id: j for j in jobs}
+        qby = {q["asset_id"]: q for q in snap.queue}
+
+        def tot(ids):
+            return {"jobs": len(ids), "cost_inr": sum(byid[i].cost for i in ids),
+                    "crew_days": round(sum(byid[i].crew_days for i in ids), 2),
+                    "risk_removed": round(sum(byid[i].risk_removed for i in ids), 2)}
+
+        opt_t, fc_t = tot(chosen), tot(fc)
+        sel = sorted(chosen, key=lambda i: qby[i]["rank"])
+        pid = self.repo.next_id(packages_t, "PK-", 4)
+        total_risk = sum(j.priority for j in jobs)
+        result = {
+            "id": pid, "budget_inr": budget, "crews": crews, "days": days, "crew_capacity": crew_cap,
+            "method": method, "solve_seconds": secs, "weights_version": snap.weights_version,
+            "weights": snap.weights, "rain": {k: snap.rain[k] for k in ("active", "max_mm", "max_day", "source")},
+            "selected": [{k: qby[i][k] for k in ("rank", "asset_id", "name", "type", "zone_name", "priority",
+                                                  "risk_class", "reason", "cost_inr", "crew_days", "risk_reduction",
+                                                  "contributions", "pof", "cof", "E", "D", "Q", "override", "job",
+                                                  "report_count", "lonlat")}
+                         | {"risk_removed": round(byid[i].risk_removed, 2)} for i in sel],
+            "totals": opt_t, "fcfs": {**fc_t, "asset_ids": fc},
+            "multiplier": round(opt_t["risk_removed"] / fc_t["risk_removed"], 2) if fc_t["risk_removed"] else None,
+            "queue_risk_total": round(total_risk, 1), "queue_size": len(jobs),
+            "generated_at": now().isoformat(),
+        }
+        self.repo.add(packages_t, {"id": pid, "params": {"budget_lakh": budget_lakh, "crews": crews, "days": days},
+                                   "result": result, "created_at": now()})
+        return result
+
+
+def _centroid(g):
+    c = g if isinstance(g, Point) else (g.interpolate(0.5, normalized=True) if g.geom_type == "LineString" else g.centroid)
+    return c.x, c.y
+
+
+def _ov(o: dict | None) -> dict | None:
+    if not o:
+        return None
+    return {"id": o["id"], "from_rank": o["from_rank"], "to_rank": o["to_rank"], "reason": o["reason"],
+            "approver": o["approver"], "author": o["author"], "created_at": o["created_at"].isoformat()}
+
+
+__all__ = ["Engine", "APPROVERS", "RISK_LABELS", "m_to_geojson"]
