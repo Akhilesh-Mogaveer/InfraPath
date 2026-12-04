@@ -306,7 +306,162 @@ export interface Track {
   first_at: string;
   last_at: string;
   reports: ReportView[];
-  geometry: GeoJSON.Geometry;
+  track: string;
+}
+
+export interface AiModelInfo {
+  model_id: string;
+  source_url: string;
+  weights_license: string;
+  supported_categories: string[];
+  unsupported_categories: string[];
+  published_metrics: Record<string, number>;
+}
+
+export interface AssetIntelligenceSummary {
+  total_citizen_reports: number;
+  independent_reports: number;
+  duplicate_reports: number;
+  matched_infrastructure_assets: number;
+  provisional_assets: number;
+  confirmed_match_reports: number;
+  needs_verification_reports: number;
+  unmatched_reports: number;
+  manual_verification_reports: number;
+  consolidated_cases: number;
+  confirmed_match_cases: number;
+  needs_verification_cases: number;
+  average_evidence_trust: number;
+  average_ai_severity: number;
+  trust_formula: string;
+  ai_model: string;
+  ai_is_fallback: boolean;
+  ai_model_info?: AiModelInfo | null;
+  data_source?: string;
+  is_synthetic_demo?: boolean;
+}
+
+export interface CitizenReportItem {
+  id: string;
+  case_id: string | null;
+  asset_id: string | null;
+  ward_id: string | null;
+  reporter_ref: string;
+  infrastructure_type: string;
+  issue_category: string;
+  latitude: number;
+  longitude: number;
+  gps_accuracy_m: number | null;
+  photo_url: string | null;
+  phash: string | null;
+  description: string;
+  ai_predicted_category: string;
+  ai_confidence: number;
+  ai_severity: number;
+  ai_model_name: string;
+  ai_verification_status: string;
+  matching_status: string;
+  match_distance_m: number | null;
+  match_confidence: number;
+  is_duplicate: boolean;
+  duplicate_of_id: string | null;
+  duplicate_reason: string | null;
+  evidence_trust_score: number;
+  submitted_at: string;
+}
+
+export interface EquityAdjustmentItem {
+  ward_id: string;
+  ward_name: string;
+  risk_percentile: number;
+  complaint_percentile: number;
+  silent_ward_gap: number;
+  classification: "POTENTIAL_SILENT_WARD" | "MONITOR" | "NORMAL" | "INSUFFICIENT_DATA";
+  inspection_recommendation: string;
+  equity_adjustment_factor: number;
+  original_average_risk_score: number;
+  adjusted_risk_preview: number;
+  explanation: string;
+}
+
+export interface ConsolidatedCaseItem {
+  case_id: string;
+  asset_id: string | null;
+  ward_id: string | null;
+  issue_category: string;
+  linked_report_ids: string[];
+  number_of_reports: number;
+  independent_report_count: number;
+  duplicate_report_count: number;
+  evidence_trust_score: number;
+  ai_severity: number;
+  asset_matching_status: string;
+  created_timestamp: string;
+  updated_timestamp: string;
+  verification_status: string;
+  maintenance_status: string;
+}
+
+export interface CaseEvidenceReportItem {
+  report_id: string;
+  reporter_ref: string;
+  submitted_at: string;
+  gps_reliability: number;
+  image_quality: number;
+  ai_confidence: number;
+  independent_corroboration: number;
+  evidence_trust_score: number;
+  is_duplicate: boolean;
+  duplicate_similarity: number;
+  duplicate_reason: string | null;
+  missing_evidence: string[];
+  explanation: string;
+}
+
+export interface CaseEvidenceDetail {
+  case_id: string;
+  asset_id: string | null;
+  ward_id: string | null;
+  issue_category: string;
+  number_of_reports: number;
+  independent_report_count: number;
+  duplicate_report_count: number;
+  evidence_trust_score: number;
+  ai_severity: number;
+  asset_matching_status: string;
+  verification_status: string;
+  maintenance_status: string;
+  formula: string;
+  reports: CaseEvidenceReportItem[];
+}
+
+export interface WardEquityAnalysisItem {
+  ward_id: string;
+  ward_name: string;
+  total_assets: number;
+  average_risk_score: number;
+  high_risk_asset_count: number;
+  total_complaint_count: number;
+  complaints_per_asset: number;
+  complaints_per_100_assets: number;
+  normalized_complaint_rate: number;
+  risk_percentile: number;
+  complaint_percentile: number;
+  silent_ward_gap: number;
+  classification: "POTENTIAL_SILENT_WARD" | "MONITOR" | "NORMAL" | "INSUFFICIENT_DATA";
+  inspection_recommendation: string;
+  explanation: string;
+  has_sufficient_data: boolean;
+}
+
+export interface WardEquityAnalysisResponse {
+  total_wards_analysed: number;
+  potential_silent_wards_count: number;
+  monitor_wards_count: number;
+  insufficient_data_count: number;
+  formula: string;
+  disclaimer: string;
+  wards: WardEquityAnalysisItem[];
 }
 
 export class ApiError extends Error {
@@ -374,4 +529,20 @@ export const api = {
   scripted: () => req<SubmitResult>("/demo/scripted-report", { method: "POST" }),
   submitReport: (fd: FormData) => req<SubmitResult>("/reports", { method: "POST", body: fd }),
   track: (id: string) => req<Track>(`/track/${id}`),
+  intelligenceSummary: () => req<AssetIntelligenceSummary>("/evidence/summary"),
+  reportsList: (limit = 25, offset = 0, duplicateOnly = false) =>
+    req<{ total: number; limit: number; offset: number; items: CitizenReportItem[] }>(
+      `/reports?limit=${limit}&offset=${offset}${duplicateOnly ? "&duplicate_only=true" : ""}`,
+    ),
+  casesList: (limit = 50, offset = 0) =>
+    req<{ total: number; limit: number; offset: number; items: ConsolidatedCaseItem[] }>(
+      `/cases?limit=${limit}&offset=${offset}`,
+    ),
+  caseEvidence: (caseId: string) => req<CaseEvidenceDetail>(`/cases/${caseId}/evidence`),
+  wardEquityAnalysis: () => req<WardEquityAnalysisResponse>("/wards/equity-analysis"),
+  equityAdjustment: () =>
+    req<{ source: string; original_scores_preserved: boolean; adjustments: EquityAdjustmentItem[] }>(
+      "/wards/equity-adjustment",
+      json("POST", { records: [] }),
+    ),
 };

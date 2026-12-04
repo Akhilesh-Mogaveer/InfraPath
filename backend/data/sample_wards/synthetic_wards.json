@@ -1,0 +1,29 @@
+{
+  "notice": "SYNTHETIC DEMO DATA ONLY - Does not represent verified real-world municipal infrastructure assets.",
+  "wards": [
+    {
+      "ward_id": "WARD-A",
+      "ward_name": "Synthetic Ward A (High Complaint Activity)",
+      "population": 32000,
+      "area_km2": 2.4,
+      "exposure_index": 1.0,
+      "scenario_role": "High complaint propensity, moderate infrastructure risk"
+    },
+    {
+      "ward_id": "WARD-B",
+      "ward_name": "Synthetic Ward B (Potential Silent Ward)",
+      "population": 28000,
+      "area_km2": 2.1,
+      "exposure_index": 1.0,
+      "scenario_role": "High infrastructure risk, very low citizen complaint activity"
+    },
+    {
+      "ward_id": "WARD-C",
+      "ward_name": "Synthetic Ward C (Balanced Baseline)",
+      "population": 25000,
+      "area_km2": 2.0,
+      "exposure_index": 1.0,
+      "scenario_role": "Moderate infrastructure risk, proportional complaints"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "notice": "SYNTHETIC DEMO DATA ONLY - Artificial citizen reports for demonstration and automated verification.",
+  "reports": [
+    {
+      "report_id": "SYN-RP-001",
+      "reporter_ref": "syn-citizen-01",
+      "infrastructure_type": "road",
+      "issue_category": "pothole",
+      "latitude": 12.90105,
+      "longitude": 74.85104,
+      "gps_accuracy_m": 6.0,
+      "description": "Deep pothole near main lane slowing traffic.",
+      "image_quality_note": "clear_high_res",
+      "submitted_at": "2026-12-03T09:00:00Z"
+    },
+    {
+      "report_id": "SYN-RP-002",
+      "reporter_ref": "syn-citizen-02",
+      "infrastructure_type": "road",
+      "issue_category": "pothole",
+      "latitude": 12.90106,
+      "longitude": 74.85105,
+      "gps_accuracy_m": 9.0,
+      "description": "Deep pothole near main lane slowing traffic.",
+      "image_quality_note": "duplicate_photo_hash",
+      "submitted_at": "2026-12-03T10:00:00Z"
+    },
+    {
+      "report_id": "SYN-RP-003",
+      "reporter_ref": "syn-citizen-03",
+      "infrastructure_type": "road",
+      "issue_category": "road_crack",
+      "latitude": 12.90102,
+      "longitude": 74.85101,
+      "gps_accuracy_m": 12.0,
+      "description": "Longitudinal surface crack along shoulder.",
+      "image_quality_note": "moderate_blur",
+      "submitted_at": "2026-12-03T11:30:00Z"
+    },
+    {
+      "report_id": "SYN-RP-004",
+      "reporter_ref": "syn-citizen-04",
+      "infrastructure_type": "drain",
+      "issue_category": "drain_blockage",
+      "latitude": 12.91108,
+      "longitude": 74.86106,
+      "gps_accuracy_m": 45.0,
+      "description": "Storm drain silted and overflowing after rain.",
+      "image_quality_note": "low_light",
+      "submitted_at": "2026-12-03T14:15:00Z"
+    }
+  ]
+}

@@ -14,9 +14,16 @@ import httpx
 from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 
+from .database.connection import DatabaseManager
 from .engine import delay as delay_mod
 from .engine.constants import (
-    APPROVERS, CATEGORIES, DESIGN_LIFE, QUEUE_CONDITION_THRESHOLD, RISK_LABELS, TYPE_LABEL, risk_class,
+    APPROVERS, CATEGORIES, DESIGN_LIFE, QUEUE_CONDITION_THRESHOLD, RISK_LABELS, TYPE_CATEGORY, TYPE_LABEL, risk_class,
+)
+from .services.member1_sync import Member1Bridge
+from .utils.image_processing import analyze_image_quality
+from .utils.validators import (
+    CATEGORY_TO_INFRA_TYPE, CORE_CATEGORY_MAP, normalize_infrastructure_type, normalize_issue_category,
+    parse_timestamp, sanitize_identifier, sanitize_text, validate_coordinates, validate_gps_accuracy,
 )
 from .engine.equity import equity as equity_calc
 from .engine.geo import geom_to_m, m_to_geojson, to_ll, to_m
@@ -64,6 +71,9 @@ class Engine:
         self.repo = repo or Repository()
         self.lock = threading.RLock()
         self.model = load_model()
+        self.m1_db = DatabaseManager(self.repo.url)
+        self.m1_db.create_tables()
+        self.m1 = Member1Bridge(self, self.m1_db)
         self._weather_cache: tuple[float, dict] | None = None
         self._refreshing = False
         self._version = 0
@@ -74,6 +84,12 @@ class Engine:
         else:
             self._load_provisional()
             self.recompute()
+            from sqlalchemy import func, select
+            from .models.ward import Ward
+
+            with self.m1_db.session_scope() as session:
+                if (session.scalar(select(func.count()).select_from(Ward)) or 0) == 0:
+                    self.m1.sync_all()
 
     # ------------------------------------------------------------ static data
     def _load_static(self) -> None:
@@ -186,6 +202,7 @@ class Engine:
             self._load_provisional()
             self.recompute()
             self._seed_override(ts)
+            self.m1.sync_all()
         return round(time.perf_counter() - t0, 3)
 
     def _seed_override(self, ts) -> None:
@@ -456,11 +473,33 @@ class Engine:
 
     # ------------------------------------------------------------ citizen report
     def submit_report(self, *, lon: float, lat: float, category: str, accuracy_m: float | None,
-                      photo: bytes | None, note: str, reporter: str) -> dict:
-        if category not in CATEGORIES:
+                      photo: bytes | None, note: str, reporter: str,
+                      infrastructure_type: str | None = None,
+                      report_id: str | None = None,
+                      submitted_at: datetime | str | None = None) -> dict:
+        lat, lon = validate_coordinates(lat, lon)
+        accuracy_m = validate_gps_accuracy(accuracy_m)
+        normalized_cat = normalize_issue_category(category)
+        norm_infra = normalize_infrastructure_type(infrastructure_type) if infrastructure_type else None
+        if norm_infra and normalized_cat != "other_damage" and norm_infra != CATEGORY_TO_INFRA_TYPE.get(normalized_cat):
+            raise ValueError(f"Infrastructure type {norm_infra!r} conflicts with issue category {normalized_cat!r}")
+        if normalized_cat == "other_damage" and norm_infra and norm_infra in TYPE_CATEGORY:
+            core_cat = TYPE_CATEGORY[norm_infra]
+        else:
+            core_cat = CORE_CATEGORY_MAP.get(normalized_cat, normalized_cat)
+        if core_cat not in CATEGORIES:
             raise ValueError("unknown category")
+        if photo is not None:
+            if len(photo) == 0:
+                raise ValueError("Uploaded photograph is empty")
+            img_q = analyze_image_quality(photo)
+            if not img_q.valid:
+                raise ValueError(img_q.error or "Invalid or corrupted image upload")
+        note = sanitize_text(note, max_len=500)
+        reporter = sanitize_identifier(reporter, default="anon", max_len=64)
+        ts = parse_timestamp(submitted_at) if submitted_at is not None else now()
+        category = core_cat
         with self.lock:
-            ts = now()
             x, y = to_m(lon, lat)
             snap = self.index.snap(x, y, category)
             atype = CATEGORIES[category]["type"]
@@ -495,6 +534,15 @@ class Engine:
             cands = [{**c, "last_age_h": (ts - last_by_case.get(c["id"], c["created_at"])).total_seconds() / 3600}
                      for c in cs]
             case = find_case(cands, asset_id, category, 0)
+            if case is not None and normalized_cat != category:
+                from .database.repositories import Member1Repository
+                with self.m1_db.session_scope() as session:
+                    m1_case = Member1Repository(session).find_open_case(
+                        asset_id=asset_id,
+                        issue_category=normalized_cat,
+                        since=ts - timedelta(days=30),
+                    )
+                    case = {"id": m1_case.id} if m1_case is not None else None
             joined = case is not None
             if case is None:
                 cid = f"C-{len(cs) + 1:04d}"
@@ -505,7 +553,14 @@ class Engine:
 
             sev, conf = self.model.predict(photo, category)
             ph = dhash(photo) if photo else None
-            rid = f"RP-{len(reps) + 1:05d}"
+            if report_id:
+                rid = sanitize_identifier(report_id, default="")
+                if not rid:
+                    raise ValueError("Invalid report_id")
+                if any(r["id"] == rid for r in reps):
+                    raise ValueError(f"Report ID {rid!r} already exists")
+            else:
+                rid = f"RP-{len(reps) + 1:05d}"
             photo_path = None
             if photo:
                 UPLOADS.mkdir(parents=True, exist_ok=True)
@@ -522,6 +577,12 @@ class Engine:
                 "created_at": ts,
             })
             s = self.recompute()
+            m1_extra = self.m1.record_submitted_report(
+                report_id=rid, case_id=cid, asset_id=asset_id, category=normalized_cat,
+                lon=lon, lat=lat, accuracy_m=accuracy_m, photo_bytes=photo, photo_path=photo_path,
+                phash=ph, note=note, reporter=reporter, created_at=ts, provisional=provisional,
+                snap_distance_m=snap.distance_m,
+            )
             ci = s.case_info[cid]
             q = next((x for x in s.queue if x["asset_id"] == asset_id), None)
             a = self.assets[asset_id]
@@ -535,6 +596,7 @@ class Engine:
                 "trust": s.trust[rid], "evidence": ci["E"], "severity": {"value": sev, "confidence": conf, "model": self.model.name},
                 "priority": s.scores[asset_id].priority, "risk_class": s.scores[asset_id].risk_class,
                 "contributions": s.scores[asset_id].contributions, "zone_name": self.zones[a["zone"]]["name"],
+                **m1_extra,
             }
 
     # ------------------------------------------------------------ optimizer

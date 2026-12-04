@@ -127,6 +127,13 @@ data/scripts/     fetch_osm.py
 docs/screens/     screenshots for the pitch deck
 scripts/          run-backend.mjs (cross-platform launcher used by npm run dev)
 DECISIONS.md      every assumption made while building
+docs/             architecture, asset matching, evidence trust, silent ward & F3 integration docs
 ```
+
+## Member 1 — Asset Intelligence & Ward Equity
+
+- **Module A (Asset Intelligence)**: Citizen report validation and safe image storage, Shapely `STRtree` geospatial asset resolver (`road` 30 m, `drain` 100 m, `streetlight` 150 m, `water` 50 m, `building` footprint/15 m), multi-signal duplicate detection (pHash + OpenCV HSV/edge embeddings + text + geo + time), pretrained `YOLOv8s-ONNX` road-distress classifier (`onnxruntime`, weights outside Git in `backend/weights/`) with honest OpenCV quality fallback (`MANUAL_VERIFICATION_REQUIRED` for non-road categories or missing weights), Evidence Trust Engine (`T = 0.25G + 0.20I + 0.25A + 0.30C`), and transactional `MaintenanceCase` consolidation (`CitizenReport -> MaintenanceCase -> InfrastructureAsset`).
+- **Module B (Silent Ward Detector)**: Groups Member 2's F3 structural risk outputs by ward, normalizes complaint activity, calculates `SilentWardGap = RiskPercentile - ComplaintPercentile`, classifies `POTENTIAL_SILENT_WARD` / `MONITOR` / `NORMAL` / `INSUFFICIENT_DATA` with field inspection recommendations, and computes configurable equity adjustment factors without overwriting original F3 scores.
+- **Documentation**: See [docs/architecture.md](docs/architecture.md), [docs/ai_model_setup.md](docs/ai_model_setup.md), [docs/asset_matching.md](docs/asset_matching.md), [docs/evidence_trust.md](docs/evidence_trust.md), [docs/silent_ward_detection.md](docs/silent_ward_detection.md), [docs/f3_integration.md](docs/f3_integration.md), and [backend/README.md](backend/README.md).
 
 Map data © OpenStreetMap contributors (ODbL). Basemap © OpenFreeMap / OpenMapTiles.
