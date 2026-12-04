@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Node
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+# Runtime state (rebuilt from data/seed by `make reset`)
+data/*.db
+data/*.db-journal
+data/cache/
+data/uploads/
+*.log
+.env

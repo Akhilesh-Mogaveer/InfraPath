@@ -1,0 +1,28 @@
+{
+  "seed": 42,
+  "assets": {
+    "building": 123,
+    "drain": 1191,
+    "road": 3571,
+    "streetlight": 1801,
+    "water": 1185
+  },
+  "reports": 484,
+  "pois": 167,
+  "stories": {
+    "d14": "D-14",
+    "hampankatta_road": "R-795",
+    "kottara_road": "R-1890",
+    "spam_light": "L-660",
+    "kudroli_drains": [
+      "D-810",
+      "D-825",
+      "D-829",
+      "D-830",
+      "D-836",
+      "D-838",
+      "D-839",
+      "D-845"
+    ]
+  }
+}
