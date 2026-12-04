@@ -51,3 +51,12 @@ def test_reset_is_fast_and_repeatable(fresh):
     secs = fresh.reset()
     b = [(q["asset_id"], q["priority"]) for q in fresh.snapshot.queue[:30]]
     assert a == b and secs < 3
+
+
+def test_silent_wards_do_not_move_with_the_weather(fresh):
+    before = {z: (v["Q"], v["silent"]) for z, v in fresh.snapshot.zones.items()}
+    fresh.repo.set("rain_simulated", True)
+    fresh.recompute()
+    after = {z: (v["Q"], v["silent"]) for z, v in fresh.snapshot.zones.items()}
+    assert before == after
+    assert [v["name"] for v in fresh.snapshot.zones.values() if v["silent"]] == ["Kudroli"]
