@@ -4,6 +4,7 @@ import { useAuthStore } from "../lib/authStore";
 import { type Role, roleLabel, useUI } from "../lib/store";
 
 const NAV = [
+  { to: "/emergency", label: "Emergency Response" },
   { to: "/decision", label: "Decision hub" },
   { to: "/inspection", label: "AI Inspection" },
   { to: "/grievances", label: "Grievances" },

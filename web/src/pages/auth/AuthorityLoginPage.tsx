@@ -1,7 +1,7 @@
 import { AlertCircle, Building2, Eye, EyeOff, Users } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AuthSplitShell, BrandMarkDark } from "../../components/auth/AuthSplitShell";
+import { AuthSplitShell } from "../../components/auth/AuthSplitShell";
 import { type AuthRole, useAuthStore } from "../../lib/authStore";
 
 export function AuthorityLoginPage() {
@@ -57,9 +57,8 @@ export function AuthorityLoginPage() {
     <AuthSplitShell>
       <div>
         <div className="flex items-center justify-between gap-2 mb-6">
-          <div className="flex items-center gap-2.5 font-semibold text-base text-[#10243A]">
-            <BrandMarkDark size={24} />
-            <span>INFRAPath</span>
+          <div className="w-[210px] h-[58px] overflow-hidden flex items-center">
+            <img src="/images/infrapath-logo.jpg" alt="INFRAPath" className="w-full h-full object-contain scale-[1.6] origin-center" />
           </div>
           <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-[#F5F7FA] border border-slate-200 text-[#64748B]">
             Demo Authentication

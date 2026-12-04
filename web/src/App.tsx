@@ -11,6 +11,11 @@ const RegisterPage = lazy(() => import("./pages/auth/RegisterPage").then((m) => 
 const AuthorityLoginPage = lazy(() => import("./pages/auth/AuthorityLoginPage").then((m) => ({ default: m.AuthorityLoginPage })));
 const ForgotPasswordPage = lazy(() => import("./pages/auth/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
 const CitizenPortalPage = lazy(() => import("./pages/CitizenPortal").then((m) => ({ default: m.CitizenPortalPage })));
+const CitizenReportPage = lazy(() => import("./pages/citizen/CitizenReportPage").then((m) => ({ default: m.CitizenReportPage })));
+const CitizenMyReportsPage = lazy(() => import("./pages/citizen/CitizenMyReportsPage").then((m) => ({ default: m.CitizenMyReportsPage })));
+const CitizenReportDetailPage = lazy(() => import("./pages/citizen/CitizenReportDetailPage").then((m) => ({ default: m.CitizenReportDetailPage })));
+const CitizenNearbyMapPage = lazy(() => import("./pages/citizen/CitizenNearbyMapPage").then((m) => ({ default: m.CitizenNearbyMapPage })));
+const CitizenProfilePage = lazy(() => import("./pages/citizen/CitizenProfilePage").then((m) => ({ default: m.CitizenProfilePage })));
 
 const Briefing = lazy(() => import("./pages/Briefing").then((m) => ({ default: m.Briefing })));
 const Planner = lazy(() => import("./pages/Planner").then((m) => ({ default: m.Planner })));
@@ -24,6 +29,7 @@ const GrievanceDetailPage = lazy(() => import("./pages/GrievanceDetail").then((m
 const GrievanceAnalyticsPage = lazy(() => import("./pages/GrievanceAnalytics").then((m) => ({ default: m.GrievanceAnalyticsPage })));
 const DecisionCenterPage = lazy(() => import("./pages/DecisionCenter").then((m) => ({ default: m.DecisionCenterPage })));
 const InspectionLabPage = lazy(() => import("./pages/InspectionLab").then((m) => ({ default: m.InspectionLabPage })));
+const EmergencyResponsePage = lazy(() => import("./pages/EmergencyResponse").then((m) => ({ default: m.EmergencyResponsePage })));
 
 const STANDALONE_PATHS = ["/", "/login", "/register", "/authority-login", "/forgot-password", "/citizen", "/report", "/track"];
 
@@ -48,6 +54,46 @@ export function App() {
               element={
                 <ProtectedRoute redirectTo="/login">
                   <CitizenPortalPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/citizen/report"
+              element={
+                <ProtectedRoute redirectTo="/login">
+                  <CitizenReportPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/citizen/reports"
+              element={
+                <ProtectedRoute redirectTo="/login">
+                  <CitizenMyReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/citizen/reports/:id"
+              element={
+                <ProtectedRoute redirectTo="/login">
+                  <CitizenReportDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/citizen/map"
+              element={
+                <ProtectedRoute redirectTo="/login">
+                  <CitizenNearbyMapPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/citizen/profile"
+              element={
+                <ProtectedRoute redirectTo="/login">
+                  <CitizenProfilePage />
                 </ProtectedRoute>
               }
             />
@@ -129,6 +175,14 @@ export function App() {
               element={
                 <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
                   <InspectionLabPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/emergency"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <EmergencyResponsePage />
                 </ProtectedRoute>
               }
             />

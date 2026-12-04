@@ -89,9 +89,12 @@ export function AuthSplitShell({
           >
             <ArrowLeft size={14} /> Back to Home
           </Link>
-          <div className="lg:hidden flex items-center gap-2 font-semibold text-sm text-[#10243A]">
-            <BrandMarkDark size={20} />
-            <span>INFRAPath</span>
+          <div className="lg:hidden flex items-center">
+            <img
+              src="/images/infrapath-logo.jpg"
+              alt="INFRAPath"
+              className="h-12 w-auto object-contain"
+            />
           </div>
         </div>
 
