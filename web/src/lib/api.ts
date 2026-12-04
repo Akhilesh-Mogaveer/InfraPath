@@ -1,0 +1,356 @@
+export type Factor = "condition" | "consequence" | "evidence" | "monsoon" | "equity";
+export type Contributions = Record<Factor, number>;
+export type AssetType = "road" | "drain" | "streetlight" | "water" | "building";
+
+export interface Override {
+  id: number;
+  from_rank: number;
+  to_rank: number;
+  reason: string;
+  approver: string;
+  author: string;
+  created_at: string;
+}
+
+export interface QueueItem {
+  rank: number;
+  base_rank: number;
+  asset_id: string;
+  name: string;
+  type: AssetType;
+  zone: string;
+  zone_name: string;
+  priority: number;
+  risk_class: number;
+  pof: number;
+  cof: number;
+  E: number;
+  D: number;
+  Q: number;
+  contributions: Contributions;
+  reason: string;
+  cost_inr: number;
+  crew_days: number;
+  risk_reduction: number;
+  job: string;
+  condition: number;
+  report_count: number;
+  case_id: string | null;
+  first_report_age_h: number | null;
+  provisional: boolean;
+  override: Override | null;
+  lonlat: [number, number];
+}
+
+export interface Rain {
+  source: "live" | "cached" | "simulated" | "unavailable";
+  threshold: number;
+  days: { date: string; day: string; mm: number }[];
+  max_mm: number;
+  max_day: string | null;
+  active: boolean;
+  fetched_at?: string;
+}
+
+export interface Summary {
+  open_cases: number;
+  reports_60d: number;
+  high_risk_assets: number;
+  assets_total: number;
+  queue_size: number;
+  silent_wards: { id: string; name: string; Q: number }[];
+  rain: Rain;
+  escalated: number;
+  drains_escalated: number;
+  weights_version: number;
+  computed_ms: number;
+  version: number;
+}
+
+export interface TrustComponents {
+  gps: number;
+  photo: number;
+  severity: number;
+  reporter: number;
+  time: number;
+}
+
+export interface ReportView {
+  id: string;
+  case_id: string;
+  category: string;
+  created_at: string;
+  gps_accuracy_m: number | null;
+  photo: boolean;
+  photo_url: string | null;
+  phash: string | null;
+  severity: number;
+  severity_conf: number;
+  model: string;
+  trust: number;
+  components: TrustComponents;
+  duplicate: boolean;
+  note: string;
+  snap_distance_m: number | null;
+  reporter_history?: string;
+}
+
+export interface CaseInfo {
+  id: string;
+  asset_id: string;
+  category: string;
+  status: string;
+  open: boolean;
+  n: number;
+  n_strong: number;
+  sum_trust: number;
+  E: number;
+  first_at: string;
+  last_at: string;
+}
+
+export interface AssetDetail {
+  asset: Record<string, any> & { id: string; type: AssetType; zone: string; condition: number; provisional: boolean };
+  name: string;
+  type_label: string;
+  zone_name: string;
+  geometry: GeoJSON.Geometry;
+  age_years: number;
+  rank: number | null;
+  queue_size: number;
+  in_queue: boolean;
+  priority: number;
+  risk_class: number;
+  pof: number;
+  cof: number;
+  E: number;
+  D: number;
+  Q: number;
+  contributions: Contributions;
+  reason: string;
+  cases: CaseInfo[];
+  reports: ReportView[];
+  override: Override | null;
+  base_rank: number | null;
+}
+
+export interface Explain {
+  priority: number;
+  formula: string;
+  terms: Record<string, number>;
+  pof_parts: Record<string, number>;
+  cof_parts: Record<string, number>;
+  sensitive: { kind: string | null; distance_m: number | null; name: string | null };
+  contributions: Contributions;
+  reason: string;
+  weights_version: number;
+}
+
+export interface SimPoint {
+  day: number;
+  priority: number;
+  risk_class: number;
+  condition: number;
+}
+
+export interface PackageJob extends Pick<QueueItem,
+  "rank" | "asset_id" | "name" | "type" | "zone_name" | "priority" | "risk_class" | "reason" | "cost_inr" |
+  "crew_days" | "risk_reduction" | "contributions" | "pof" | "cof" | "E" | "D" | "Q" | "override" | "job" |
+  "report_count" | "lonlat"> {
+  risk_removed: number;
+}
+
+export interface Totals {
+  jobs: number;
+  cost_inr: number;
+  crew_days: number;
+  risk_removed: number;
+}
+
+export interface WorkPackage {
+  id: string;
+  budget_inr: number;
+  crews: number;
+  days: number;
+  crew_capacity: number;
+  method: string;
+  solve_seconds: number;
+  weights_version: number;
+  weights: Weights;
+  rain: Pick<Rain, "active" | "max_mm" | "max_day" | "source">;
+  selected: PackageJob[];
+  totals: Totals;
+  fcfs: Totals & { asset_ids: string[] };
+  multiplier: number | null;
+  queue_risk_total: number;
+  queue_size: number;
+  generated_at: string;
+}
+
+export interface ZoneEquity {
+  id: string;
+  name: string;
+  assets: number;
+  reports: number;
+  area_km2: number;
+  mean_priority: number;
+  reports_per_100_assets: number;
+  risk_pct: number;
+  complaint_pct: number;
+  Q: number;
+  silent: boolean;
+}
+
+export interface Weights {
+  safety: number;
+  flood: number;
+  evidence: number;
+  equity: number;
+  cost_efficiency: number;
+}
+
+export interface PolicyVersion {
+  version: number;
+  weights: Weights;
+  author: string;
+  note: string;
+  created_at: string;
+  diff: Partial<Record<keyof Weights, [number, number]>>;
+}
+
+export interface Policy {
+  version: number;
+  weights: Weights;
+  versions: PolicyVersion[];
+}
+
+export interface LedgerItem extends Override {
+  asset_id: string;
+  asset_name: string;
+  current_rank: number | null;
+  weights_version: number;
+}
+
+export interface Meta {
+  categories: { id: string; type: AssetType; radius: number; label: string }[];
+  approvers: string[];
+  risk_breaks: number[];
+  risk_labels: string[];
+  type_labels: Record<AssetType, string>;
+  trust_weights: TrustComponents;
+  silent_threshold: number;
+  default_weights: Weights;
+  zones: { id: string; name: string }[];
+  backend: string;
+  severity_model: string;
+  stories: Record<string, any>;
+}
+
+export interface SubmitResult {
+  report_id: string;
+  case_id: string;
+  joined: boolean;
+  asset_id: string;
+  asset_name: string;
+  asset_type: AssetType;
+  provisional: boolean;
+  snap: { distance_m: number | null; rule: string; radius_m: number };
+  report_count: number;
+  rank: number | null;
+  queue_size: number;
+  reason: string;
+  trust: { components: TrustComponents; trust: number; duplicate: boolean };
+  evidence: number;
+  severity: { value: number; confidence: number; model: string };
+}
+
+export interface Track {
+  case_id: string;
+  category: string;
+  category_label: string;
+  status: string;
+  asset_id: string;
+  asset_name: string;
+  zone_name: string;
+  provisional: boolean;
+  rank: number | null;
+  queue_size: number;
+  priority: number;
+  risk_class: number;
+  reason: string;
+  contributions: Contributions;
+  report_count: number;
+  corroborating: number;
+  evidence: number;
+  sum_trust: number;
+  first_at: string;
+  last_at: string;
+  reports: ReportView[];
+  geometry: GeoJSON.Geometry;
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, init);
+  } catch {
+    throw new ApiError(0, "The InfraPath server is not reachable. Check that the API is running on port 8000.");
+  }
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      const j = await res.json();
+      if (typeof j.detail === "string") msg = j.detail;
+      else if (Array.isArray(j.detail)) msg = j.detail.map((d: any) => d.msg).join("; ");
+    } catch {
+      /* not JSON */
+    }
+    throw new ApiError(res.status, msg);
+  }
+  return res.json() as Promise<T>;
+}
+
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  meta: () => req<Meta>("/meta"),
+  summary: () => req<Summary>("/summary"),
+  queue: (limit = 20, zone?: string) =>
+    req<{ items: QueueItem[]; total: number; queue_size: number; version: number; weights_version: number }>(
+      `/queue?limit=${limit}${zone ? `&zone=${encodeURIComponent(zone)}` : ""}`,
+    ),
+  mapAssets: () => req<GeoJSON.FeatureCollection>("/map/assets"),
+  mapScores: () => req<{ version: number; scores: Record<string, [number, number]>; in_queue: string[] }>("/map/scores"),
+  mapLayers: () =>
+    req<{ zones: GeoJSON.FeatureCollection; pois: GeoJSON.FeatureCollection; flood: GeoJSON.FeatureCollection }>(
+      "/map/layers",
+    ),
+  asset: (id: string) => req<AssetDetail>(`/assets/${id}`),
+  explain: (id: string) => req<Explain>(`/assets/${id}/explain`),
+  simulate: (id: string) => req<{ series: SimPoint[]; monsoon: boolean }>(`/assets/${id}/simulate`),
+  optimize: (b: { budget_lakh: number; crews: number; days: number }) => req<WorkPackage>("/optimize", json("POST", b)),
+  equity: () => req<{ threshold: number; zones: ZoneEquity[]; method: string }>("/equity"),
+  policy: () => req<Policy>("/policy"),
+  savePolicy: (w: Weights & { author: string; note: string }) => req<Policy>("/policy", json("PUT", w)),
+  overrides: () => req<{ items: LedgerItem[] }>("/overrides"),
+  addOverride: (b: { asset_id: string; to_rank: number; reason: string; approver: string; author: string }) =>
+    req<{ ok: boolean; rank: number }>("/overrides", json("POST", b)),
+  weather: () => req<Rain>("/weather"),
+  rain: (on: boolean) => req<Summary>("/demo/rain", json("POST", { on })),
+  reset: () => req<{ ok: boolean; seconds: number }>("/demo/reset", { method: "POST" }),
+  scripted: () => req<SubmitResult>("/demo/scripted-report", { method: "POST" }),
+  submitReport: (fd: FormData) => req<SubmitResult>("/reports", { method: "POST", body: fd }),
+  track: (id: string) => req<Track>(`/track/${id}`),
+};

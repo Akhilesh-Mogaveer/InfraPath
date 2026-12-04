@@ -63,6 +63,7 @@ class Engine:
         self.lock = threading.RLock()
         self.model = load_model()
         self._weather_cache: tuple[float, dict] | None = None
+        self._refreshing = False
         self._version = 0
         self.snapshot: Snapshot | None = None
         self._load_static()
@@ -175,7 +176,8 @@ class Engine:
                 })
             self.repo.bulk(cases_t, [{k: v for k, v in c.items() if not k.startswith("_") and k != "last_age_h"} for c in case_rows])
             self.repo.bulk(reports_t, rows)
-            self._weather_cache = None
+            # Keep the cached forecast: a reset changes our data, not the weather, and a live
+            # fetch here would make the reset depend on the venue's network.
             self._load_provisional()
             self.recompute()
         return round(time.perf_counter() - t0, 3)
@@ -188,8 +190,26 @@ class Engine:
             days = [{"date": (today + timedelta(days=i)).isoformat(),
                      "day": (today + timedelta(days=i)).strftime("%A"), "mm": mm} for i, mm in enumerate(SIMULATED_RAIN)]
             return self._rain(days, "simulated")
-        if self._weather_cache and time.time() - self._weather_cache[0] < 1800:
+        if self._weather_cache:
+            if time.time() - self._weather_cache[0] >= 1800 and not self._refreshing:
+                # Serve the stale forecast now and refresh in the background, so a slow venue
+                # network never holds up a request or a recompute.
+                self._refreshing = True
+                threading.Thread(target=self._refresh_weather, daemon=True).start()
             return self._weather_cache[1]
+        return self._fetch_weather()
+
+    def _refresh_weather(self) -> None:
+        try:
+            old = self._weather_cache[1] if self._weather_cache else None
+            new = self._fetch_weather()
+            if old is None or (new["max_mm"], new["active"]) != (old["max_mm"], old["active"]):
+                with self.lock:
+                    self.recompute()
+        finally:
+            self._refreshing = False
+
+    def _fetch_weather(self) -> dict:
         CACHE.mkdir(parents=True, exist_ok=True)
         cache_file = CACHE / "weather.json"
         try:
@@ -281,14 +301,16 @@ class Engine:
                 return case_evidence([st]), sum(case_info[c]["n"] for c in ids), \
                     sum(case_info[c]["n_strong"] for c in ids), st
 
-            # --- base scores (Q = 0) for equity
+            # --- base scores (Q = 0)
             Ecache = {aid: asset_E(aid) for aid in self.assets}
             base: dict[str, Score] = {}
             for aid, a in self.assets.items():
                 base[aid] = score(a, weights, Ecache[aid][0], delay_risk(a, rain), 0.0)
             zone_sum, zone_n, zone_reports = defaultdict(float), defaultdict(int), defaultdict(int)
+            # Zone risk is structural (PoF x CoF): it must not move with the weather or with
+            # complaint volume, or the complaint gap it is compared against would be circular.
             for aid, a in self.assets.items():
-                zone_sum[a["zone"]] += base[aid].priority
+                zone_sum[a["zone"]] += base[aid].pof * base[aid].cof
                 zone_n[a["zone"]] += 1
             for r in reps:
                 if (ts - r["created_at"]).days <= OPEN_CASE_DAYS and r["asset_id"] in self.assets:

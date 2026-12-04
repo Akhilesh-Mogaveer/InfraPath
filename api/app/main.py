@@ -396,7 +396,6 @@ def demo_rain(body: RainIn):
     e = E()
     with e.lock:
         e.repo.set("rain_simulated", body.on)
-        e._weather_cache = None
         e.recompute()
     return summary()
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 from .constants import DETERIORATION_PER_DAY
 
 # Escalation of expected damage per type when delay overlaps heavy rain.
-MONSOON_ACCEL = {"drain": 0.9, "road_flood": 0.5, "road": 0.15, "water": 0.12, "building": 0.1, "streetlight": 0.02}
+MONSOON_ACCEL = {"drain": 1.4, "road_flood": 0.5, "road": 0.15, "water": 0.12, "building": 0.1, "streetlight": 0.02}
 
 
 def accel_key(a: dict) -> str:

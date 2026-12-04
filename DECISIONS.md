@@ -1,0 +1,73 @@
+# Decisions and assumptions
+
+Every judgment call made while building InfraPath, in the order it came up.
+
+## Environment and tooling
+
+1. **No Docker on the build machine.** The SQLite + Shapely fallback is the default (`DATABASE_URL` unset). `docker-compose.yml` runs the same API against the PostGIS image (`DATABASE_URL=postgresql+psycopg://…`). Both backends run through one SQLAlchemy repository (`api/app/repository.py`).
+2. **Spatial work runs in Shapely in both backends.** Snapping, proximity and zone membership use in-process STRtree indexes on a local metric projection, not PostGIS SQL. With about 8,000 assets this takes milliseconds, and the two backends then give identical results. PostGIS holds the mutable records only.
+3. **`make` is not installed on Windows.** `make dev` exists for macOS and Linux. The cross-platform equivalent is `npm run dev` at the repo root, which runs the API and web together through `concurrently` and `scripts/run-api.mjs`.
+4. **Python 3.13 locally, 3.11 in Docker.** The code is compatible with both.
+5. **PuLP is pinned to 2.9.0.** PuLP 4 replaced its modelling API (no `LpVariable(cat=…)`, no `LpStatus`). 2.9 ships the CBC binary the brief asks for. HiGHS is used if CBC is missing; greedy value-per-rupee is used if both fail or the solve exceeds 3 s.
+6. **The justification PDF uses ReportLab, not WeasyPrint.** WeasyPrint needs GTK and Pango native libraries, which are unreliable on Windows venue laptops. The PDF embeds IBM Plex Sans and Plex Mono (SIL OFL, in `api/app/fonts/`).
+7. **All API routes are under `/api`** (for example `GET /api/queue`). The web dev server proxies `/api` to port 8000. The brief's endpoint list is implemented exactly, with this prefix.
+8. **Overpass was unreachable from this network** (`overpass-api.de` timed out; both mirrors returned a server error). `data/scripts/fetch_osm.py` tries Overpass first, then falls back to the official OSM editing API (`/api/0.6/map`) in 0.01° tiles, filtering for the same tags locally. The output is committed in `data/seed/osm/`.
+
+## Geography
+
+9. **Demo zones are Voronoi cells around approximate locality centres**, clipped to 1.15 km circles. They are labelled "demo zones" everywhere, never ward boundaries.
+10. **OSM tags no streetlights here** (0 `highway=street_lamp` nodes). Poles are placed every 35 m, offset 7 m, along trunk, primary and secondary roads.
+11. **OSM tags only 19 waterways in the area.** Those are kept as drain reaches. Roadside drains are generated 9 m off every trunk, primary, secondary and tertiary road in 100 m reaches.
+12. **No water mains are mapped in OSM.** Water lines are generated 6 m off collector and larger roads, in 120 m segments.
+13. **Public buildings** are OSM footprints tagged as schools, hospitals, government or civic buildings, markets and similar, at least 120 m² in area.
+14. **Flood-prone pockets** are synthetic circles at Pumpwell junction, Kottara Chowki, the Kudroli low-lying lanes and a Bikarnakatte dip. They are placed where the city is known to flood, but they are not surveyed polygons.
+15. **"Hospital" means anything OSM tags `amenity=hospital|clinic` or `healthcare=hospital`.** One such feature near Pumpwell is named "Nitte Education International", and the reason line uses the OSM name as tagged.
+
+## Synthetic layer
+
+16. **Seed 42 with numpy's PCG64.** The build is byte-identical on every run.
+17. **Report timestamps are stored as ages** (hours before now) and rebased to the current time on every reset, so "last 60 days" always holds.
+18. **Seeded reports carry no images**, to avoid stock or fake imagery. They hold a perceptual-hash value and a "photo on file" flag. Uploaded photos are stored and shown.
+19. **Seeded stories and how they are engineered** (all checked in `api/tests/test_stories.py`):
+    - **D-14** is the Pumpwell drain reach inside the flood pocket with a hospital-tagged facility within 200 m: condition 15/100, 11 corroborating reports. It starts at **#2** and becomes **#1** under heavy rain.
+    - A **Kottara Chowki road segment** (`R-1890`) is #1 before rain. Its rain sensitivity is 0.7 against 1.0 for drains, so rain lifts D-14 above it. This makes the rain moment visible in the demo.
+    - **Kudroli**: condition is biased low (drains mean 24/100) and complaint propensity is 0.08×. It comes out at risk percentile 1.0 and complaint percentile 0.0, so Q = 1.0.
+    - **Kodialbail**: complaint propensity 4.5× on mostly sound assets. It has the highest complaint rate, Q = 0, and at most 2 of the top 20.
+    - **Spam**: 30 near-identical reports in 25 minutes on a healthy streetlight in Kankanady (`L-660`), with a duplicate photo hash, poor GPS and new or flagged reporters. Their combined trust is about 3, and the light ranks near the bottom of the queue.
+
+## Scoring model
+
+20. **Condition is a 0–100 index (100 = as new).** PoF = 1 + 4 × (0.50 condition deficit + 0.20 age against design life + 0.15 inspection gap, capped at 2 years + 0.15 past failures, capped at 5).
+21. **CoF = 1 + 4 × exposure × (0.1 + 0.9 × type criticality).** Exposure is 0.40 usage + 0.33·safety × proximity to facilities + 0.27 flood zone, capped at 1. Making criticality a multiplier, not a term in an average, is deliberate. Without it, cheap streetlight jobs swamped the optimizer because a pole scored as if it served a whole road. The safety weight scales its term without renormalising, so raising it can only raise CoF (there is a test for this).
+22. **Streetlight usage is a third of the road's usage**, since one pole lights about 35 m of street.
+23. **Contribution percentages are shares of log(Priority).** The score is a product, so log-shares add up exactly to 100 %.
+24. **Reason lines** are fixed templates over the three largest contributions, plus a fourth if it is at least 12 %, in a fixed order: condition, consequence, monsoon, evidence, equity.
+25. **D (delay and monsoon risk)**: when any forecast day reaches 25 mm or more, D equals the rain sensitivity from the brief (water lines are set at 0.2, which the brief doesn't list). Otherwise D = 0.25 × sensitivity × forecast ÷ threshold.
+26. **Trust components** are weighted 0.20 GPS, 0.25 photo, 0.20 severity, 0.20 reporter, 0.15 time. The severity component is model confidence × min(1, severity ÷ 4), so a confident "no defect" does not earn trust. New reporters score 0.3, flagged reporters 0.05, and repeat-valid reporters 0.55 + 0.09 per earlier valid report. The time component is 1 ÷ (1 + 0.6 × other reports on the same case within ±10 minutes).
+27. **Asset evidence E** combines the summed trust of all the asset's open cases (a case is open if its last report is within 60 days).
+28. **Q compares structural risk with complaints.** Zone risk is the mean of PoF × CoF across all assets in the zone, so it ignores both citizen evidence (which would make the comparison circular) and the rain forecast (a three-day forecast should not change which wards are neglected). Complaint rate is reports per asset over the last 60 days. Silent wards are the same with or without rain; a test checks this.
+29. **Queue membership**: condition below 30 or an open case. This gives about 670 assets.
+30. **Risk classes on priority**: under 8 Low, 8–16 Moderate, 16–25 Elevated, 25–85 High, 85 or more Severe. These same five classes appear on the map, bars, badges and PDF.
+31. **Delay curves**: condition loss per day is drain 0.30, road 0.22, water 0.15, streetlight 0.08 and building 0.06. Under monsoon, drains and roads lose condition × (1 + days/20). Expected damage escalates by 1 + accel × overlap × (days/30)^1.5, with accel 1.4 for drains, 0.5 for flood-zone roads and less for other types, and overlap 1 with rain or 0.3 without. Under rain, D-14 crosses into Severe between day 10 and day 15.
+
+## Optimizer
+
+32. **Value per job is priority × risk reduction** (drain 0.85, road 0.80, water 0.85, streetlight 0.95, building 0.70) × (median cost ÷ cost)^w_cost. "Risk removed" is always reported without the cost term, so it compares directly with FCFS.
+33. **The cost-efficiency weight defaults to 0** (pure risk removed). Higher values favour cheaper jobs at equal value.
+34. **FCFS** funds open complaints in the order of their first report until money or crew time runs out. Assets nobody reported are never funded under FCFS.
+35. **Jobs moved up by an override are forced into the package** when they fit. The PDF marks them.
+36. **Job costs** are synthetic, scaled by condition deficit and segment size. A 100 m drain reach costs about ₹1 lakh to desilt, a road segment ₹1–3 lakh to patch, and a streetlight ₹25–50 k for luminaire, driver and cable. Every job has a minimum of half a crew-day.
+
+## Product and UI
+
+37. **No login.** Overrides and policy versions are attributed to the role chosen in the header (Engineer or Commissioner). Approvers are role titles, not people's names, so no fake people appear.
+38. **The citizen form starts with the pin at Pumpwell junction** for demo convenience. "Use my location" and dragging work as usual.
+39. **A reporter's identity** is an anonymous device token in `localStorage`. It is used only for reporter history, and it is never returned by `/api/track/:caseId`.
+40. **Provisional assets** (`P-001` and up) are created when no asset of the right type is within its radius. They are drawn with a blue outline ring and labelled "Provisional asset".
+41. **Basemap**: OpenFreeMap Positron (no key), then OSM raster tiles desaturated to 10 %, then plain paper when offline. Our data layers always render because they come from the local API.
+42. **Offline**: the app needs only the local API. The rain forecast falls back from live to cached (`data/cache/weather.json`) to unavailable, and the demo's simulated rain needs no network at all.
+43. **Accent colour** is deep civic blue `#1F4E6B`. Contribution factors use ink greys for condition and consequence, blue for evidence, pale blue for monsoon, and an olive hatch for equity. The equity hatch is the same pattern that marks silent wards on the map, so one visual idea means one thing everywhere.
+44. **Figures and IDs use IBM Plex Sans with tabular numerals.** Plex Mono appears only in the PDF tables, where column alignment matters most.
+45. **The app has a minimum width of 1100 px for staff screens.** It is a desk tool. The citizen pages are mobile-first, starting at 390 px.
+46. **The Vite dev server excludes `maplibre-gl` from dependency pre-bundling.** MapLibre 6 resolves its worker relative to its own module URL, and pre-bundling breaks that path.
+47. **The forecast never blocks a request.** It is fetched once at startup. After 30 minutes the cached value is still served while a background thread refreshes it, and the city is re-scored only if the refreshed forecast differs. Demo reset and the rain toggle leave the cache alone, so a reset takes about 0.2 s whatever the network.

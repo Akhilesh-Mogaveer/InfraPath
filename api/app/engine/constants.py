@@ -68,7 +68,7 @@ SENSITIVE_RADIUS_M = 200
 QUEUE_CONDITION_THRESHOLD = 30
 
 # Risk classes on the priority scale (used consistently on map, bars, badges).
-RISK_BREAKS = (8.0, 16.0, 30.0, 85.0)
+RISK_BREAKS = (8.0, 16.0, 25.0, 85.0)
 RISK_LABELS = ("Low", "Moderate", "Elevated", "High", "Severe")
 
 
