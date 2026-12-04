@@ -2,6 +2,7 @@
  * F3 (risk score, "Why this, why now") and F6 (monsoon trigger, cost of delay), end to end.
  * Writes screenshots to /docs/screens/f3_f6. Needs the backend (8000) and frontend (5173) running.
  */
+import { signIn } from "./session";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,6 +32,7 @@ test.afterAll(async ({ request }) => {
 test("F3 and F6", async ({ browser }) => {
   test.setTimeout(180_000);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await signIn(ctx);
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -41,9 +43,9 @@ test("F3 and F6", async ({ browser }) => {
   const queue = page.getByRole("list", { name: "Maintenance queue, ranked" });
   const rows = queue.locator("button[data-row]");
   await expect(rows.first()).toBeVisible();
-  const chips = page.getByRole("group", { name: "Filter the queue by asset type" });
+  const typeSelect = page.getByLabel("Asset type");
   for (const label of ["Roads", "Drains", "Streetlights", "Water lines", "Buildings"]) {
-    await expect(chips.getByRole("button", { name: new RegExp(`^${label} \\d`) })).toBeEnabled();
+    await expect(typeSelect.locator("option", { hasText: new RegExp(`^${label} · \\d`) })).toBeEnabled();
   }
   const dryRank = Number(await rows.filter({ hasText: "D-14" }).first().locator("span.num").first().textContent());
   await mapIdle(page);
@@ -52,10 +54,10 @@ test("F3 and F6", async ({ browser }) => {
   // Demo panel (D): simulate heavy rain
   await page.keyboard.press("d");
   await page.getByRole("dialog", { name: "Demo panel" }).getByLabel("Simulate heavy rain").check();
-  const banner = page.getByRole("status").filter({ hasText: "Heavy rain forecast" });
+  const banner = page.getByRole("status").filter({ hasText: "Simulated forecast" });
   await expect(banner).toContainText("Simulated forecast");
   await expect(banner).toContainText("41 mm Sat");
-  await expect(banner).toContainText(/\d+ assets escalated \(\d+ drains, \d+ low-lying roads\)/);
+  await expect(banner).toContainText(/\d+ assets escalated \(\d+ drains, \d+ roads\)/);
   await expect(banner).toContainText("Rainfall forecast, not a flood prediction.");
   await expect(banner).toContainText("18 / 41 / 33");
   await expect(rows.nth(1)).toContainText("D-14"); // R-1890 holds rank 1 by the seeded OVR-0001
@@ -75,11 +77,11 @@ test("F3 and F6", async ({ browser }) => {
   await shot(page, "03-view-escalated");
   await banner.getByRole("button", { name: "Show full queue" }).click();
 
-  // Type chip
-  await chips.getByRole("button", { name: /^Drains \d/ }).click();
+  // Type filter
+  await typeSelect.selectOption("drain");
   await expect(rows.filter({ hasNotText: "Drain reach" })).toHaveCount(0);
   await shot(page, "04-filter-drains");
-  await chips.getByRole("button", { name: /^All \d/ }).click();
+  await typeSelect.selectOption("");
 
   // D-14: headline index, formula line, sub-factors
   await rows.filter({ hasText: "D-14" }).first().click();
@@ -120,8 +122,10 @@ test("F3 and F6", async ({ browser }) => {
   await page.keyboard.press("Escape");
 
   // Cascade: a road raised by a blocked drain
-  const raised = rows.filter({ hasText: "Raised by drain" }).first();
-  await raised.click();
+  // the cascade note lives in the panel's PoF breakdown, not on the queue row
+  const all = (await (await page.request.get("/api/queue?limit=2000")).json()).items;
+  const raisedId = all.find((q: { cascade_from: string | null }) => q.cascade_from).asset_id;
+  await page.goto(`/?asset=${raisedId}`);
   const rpanel = page.getByRole("dialog", { name: /Road segment/ });
   await expect(rpanel).toContainText(/Raised by blocked drain D-\d+/);
   await mapIdle(page);

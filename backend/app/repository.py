@@ -82,7 +82,7 @@ overrides = override_ledger = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("prev_hash", String(64), nullable=False), Column("entry_hash", String(64), nullable=False),
 )
-APPEND_ONLY = ("override_ledger", "policy_versions")
+APPEND_ONLY = ("override_ledger", "policy_versions", "workflow_events")
 GENESIS_HASH = "0" * 64
 HASHED_FIELDS = ("seq", "override_id", "kind", "reverts", "asset_id", "original_rank", "new_rank",
                  "original_priority", "original_index_100", "policy_version", "reason", "approver",
@@ -129,6 +129,55 @@ packages = Table(
     Column("created_at", DateTime(timezone=True)),
 )
 kv = Table("kv", md, Column("key", String(64), primary_key=True), Column("value", JSON))
+
+# Accounts for the sign-in pages. Passwords are stored only as salted PBKDF2-SHA256 hashes.
+users = Table(
+    "users", md,
+    Column("id", String(16), primary_key=True),
+    Column("name", String(120)), Column("email", String(200), unique=True, index=True), Column("phone", String(32)),
+    Column("role", String(16)), Column("department", String(120)),
+    Column("salt", String(64)), Column("pw_hash", String(128)),
+    Column("created_at", DateTime(timezone=True)),
+)
+sessions = Table(
+    "sessions", md,
+    Column("token", String(64), primary_key=True),
+    Column("user_id", String(16), index=True),
+    Column("created_at", DateTime(timezone=True)),
+)
+# Every status change on a grievance, maintenance task or emergency, in order. Never edited:
+# the current state of anything is its latest event.
+workflow_events = Table(
+    "workflow_events", md,
+    Column("seq", Integer, primary_key=True, autoincrement=True),
+    Column("kind", String(16), index=True),       # grievance | task | incident
+    Column("ref", String(32), index=True),        # case id, asset id or incident id
+    Column("status", String(32)), Column("action", Text),
+    Column("actor", String(120)), Column("actor_role", String(16)),
+    Column("department", String(120)), Column("officer", String(120)), Column("team", String(16)),
+    Column("note", Text), Column("photo_path", String(200)), Column("data", JSON),
+    Column("created_at", DateTime(timezone=True), index=True),
+)
+inspections = Table(
+    "inspections", md,
+    Column("id", String(16), primary_key=True),
+    Column("asset_id", String(16), index=True), Column("case_id", String(16)),
+    Column("file_name", String(200)), Column("photo_path", String(200)), Column("phash", String(16)),
+    Column("severity", Float), Column("confidence", Float), Column("model", String(64)),
+    Column("quality", JSON), Column("actor", String(120)),
+    Column("created_at", DateTime(timezone=True), index=True),
+)
+# Emergencies registered by staff; the ones raised by the rain forecast are derived from the scores.
+incidents = Table(
+    "incidents", md,
+    Column("id", String(16), primary_key=True),
+    Column("title", String(200)), Column("type", String(32)), Column("severity", String(16)),
+    Column("location", String(200)), Column("zone", String(16)), Column("lon", Float), Column("lat", Float),
+    Column("description", Text), Column("affected_people", Integer),
+    Column("safety", Integer), Column("importance", Integer), Column("access", Integer),
+    Column("asset_id", String(16)), Column("actor", String(120)),
+    Column("created_at", DateTime(timezone=True)),
+)
 
 
 def now() -> datetime:
@@ -181,12 +230,12 @@ class Repository:
         (row triggers do not fire on TRUNCATE) and SQLite drops and recreates them with their guards.
         A production deployment would not expose demo reset."""
         with self.engine.begin() as c:
-            for t in (reports, cases, provisional, packages, kv):
+            for t in (reports, cases, provisional, packages, kv, inspections, incidents):
                 c.execute(delete(t))
             if self.engine.dialect.name == "postgresql":
-                c.execute(text("TRUNCATE override_ledger, policy_versions"))
+                c.execute(text("TRUNCATE override_ledger, policy_versions, workflow_events"))
             else:
-                for t in (override_ledger, policy_versions):
+                for t in (override_ledger, policy_versions, workflow_events):
                     t.drop(c, checkfirst=True)
                     t.create(c)
         self._install_guards()
@@ -308,6 +357,19 @@ class Repository:
                 return {"valid": False, "checked": len(rows), "first_bad": r["override_id"], "position": i + 1}
             prev = r["entry_hash"]
         return {"valid": True, "checked": len(rows), "head": prev}
+
+    def verify_ledger_steps(self) -> list[dict]:
+        """The same check as verify_ledger, entry by entry, so a person can watch the chain being checked."""
+        prev = GENESIS_HASH
+        out = []
+        for r in self.ledger():
+            recomputed = entry_hash(r)
+            out.append({"override_id": r["override_id"], "kind": r["kind"], "asset_id": r["asset_id"],
+                        "expected_prev": prev, "prev_hash": r["prev_hash"], "stored_hash": r["entry_hash"],
+                        "recomputed_hash": recomputed, "link_ok": r["prev_hash"] == prev,
+                        "hash_ok": recomputed == r["entry_hash"]})
+            prev = r["entry_hash"]
+        return out
 
     def update_row(self, table: Table, where, values: dict) -> None:
         """The only generic update path. Append-only tables refuse it in the application too,

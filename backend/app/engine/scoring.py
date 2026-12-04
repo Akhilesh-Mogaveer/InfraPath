@@ -152,7 +152,7 @@ def cof_factors(a: dict, cp: dict) -> list[dict]:
         "importance": (f"{ROAD_CLASS_LABEL.get(a.get('road_class'), 'road')}" if a["type"] == "road"
                        else f"usage {cp['importance']:.2f}"),
         "population": f"about {round(a.get('population_served', 0), -2):,.0f} residents",
-        "sensitive": (f"{cp['_dist']:.0f} m from {cp['_name'] or cp['_kind']}" if cp.get("_kind") else "none within 200 m"),
+        "sensitive": (f"{cp['_dist']:.0f} m from {tidy_name(cp['_name']) or cp['_kind']}" if cp.get("_kind") else "none within 200 m"),
         "flood_zone": a.get("flood_name") or ("yes" if a.get("flood_zone") else "no"),
     }
     out = [{"key": k, "label": COF_LABEL[k], "value": round(cp[k], 3), "weight": round(w[k], 3),
@@ -244,15 +244,30 @@ def _condition_phrase(a: dict) -> str:
     return "Condition fair"
 
 
-def _consequence_phrase(a: dict, cp: dict) -> str:
+_MINOR_WORDS = {"and", "of", "the", "for", "in", "on", "at", "by", "to", "de"}
+
+
+def tidy_name(name: str | None) -> str | None:
+    """OSM names often arrive in title case throughout ("Institute And Hospital Of ..."). Lower-case the
+    short joining words after the first, leave everything else as tagged."""
+    if not name:
+        return name
+    words = name.split(" ")
+    return " ".join(w.lower() if i and w.lower() in _MINOR_WORDS else w for i, w in enumerate(words))
+
+
+def _consequence_phrase(a: dict, cp: dict, short: bool = False) -> str:
     bits = []
     if a.get("flood_zone"):
         bits.append("flood-prone junction" if a["type"] in ("drain", "road") else "in a flood-prone area")
     if cp.get("_kind"):
-        where = cp["_name"] if cp.get("_name") and cp["_name"].lower() not in ("hospital", "school", "market") else SENSITIVE_LABEL[cp["_kind"]]
-        bits.append(f"{int(round(cp['_dist'] / 10) * 10)} m from {where}")
+        if short:
+            bits.append(f"near {SENSITIVE_LABEL[cp['_kind']]}")
+        else:
+            where = cp["_name"] if cp.get("_name") and cp["_name"].lower() not in ("hospital", "school", "market") else SENSITIVE_LABEL[cp["_kind"]]
+            bits.append(f"{int(round(cp['_dist'] / 10) * 10)} m from {tidy_name(where)}")
     if bits:
-        s = " ".join(bits) if len(bits) == 2 and bits[0].startswith("flood-prone junction") else ", ".join(bits)
+        s = " ".join(bits) if len(bits) == 2 and bits[0].startswith("flood-prone junction") and not short else ", ".join(bits)
         return s
     if a["type"] == "road":
         return f"on a busy {ROAD_CLASS_LABEL.get(a.get('road_class'), 'road')}"
@@ -274,10 +289,12 @@ def _monsoon_phrase(rain: dict, D: float) -> str:
 
 
 def reason(a: dict, s: Score, rain: dict, zone_name: str, n_reports: int, n_strong: int, eff: float,
-           with_equity: bool = True) -> str:
+           with_equity: bool = True, short: bool = False) -> str:
+    """The "why" line: the top three factors by contribution. `short` is the list version: facility type
+    instead of its name, and no rain clause while rain is forecast (the row's rain tag says it)."""
     phrases = {
         "condition": _condition_phrase(a),
-        "consequence": _consequence_phrase(a, s.cof_parts),
+        "consequence": _consequence_phrase(a, s.cof_parts, short),
         "evidence": _evidence_phrase(n_reports, n_strong, eff),
         "monsoon": _monsoon_phrase(rain, s.D),
         "equity": f"{zone_name} reports far less than its risk suggests",
@@ -289,5 +306,7 @@ def reason(a: dict, s: Score, rain: dict, zone_name: str, n_reports: int, n_stro
         chosen = [k for k in chosen if k != "equity"] or [ranked[0][0]]
     order = ["condition", "consequence", "monsoon", "evidence", "equity"]
     chosen.sort(key=order.index)
+    if short and rain.get("active") and len(chosen) > 1:
+        chosen = [k for k in chosen if k != "monsoon"]
     text = ", ".join(phrases[k] for k in chosen)
     return text[:1].upper() + text[1:] + "."

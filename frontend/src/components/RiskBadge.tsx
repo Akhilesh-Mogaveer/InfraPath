@@ -26,19 +26,3 @@ export function RiskBadge({ index, rc, size = "md" }: { index: number; rc: numbe
     </span>
   );
 }
-
-export function RiskScale({ breaks }: { breaks: number[] }) {
-  const edges = [0, ...breaks];
-  return (
-    <div className="flex items-end gap-0" aria-label="Risk bands on the 0 to 100 Priority index">
-      {RISK_COLORS.map((c, i) => (
-        <div key={c} className="flex flex-col gap-0.5" style={{ width: 52 }}>
-          <span className="h-2" style={{ background: c }} />
-          <span className="text-2xs text-muted num">
-            {RISK_LABELS[i]} {i < breaks.length ? `<${edges[i + 1]}` : `≥${breaks[breaks.length - 1]}`}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}

@@ -25,14 +25,6 @@ def to_ll(x: float, y: float) -> tuple[float, float]:
     return x / KX + LON0, y / KY + LAT0
 
 
-def _fwd(x, y, z=None):
-    return (x - LON0) * KX, (y - LAT0) * KY
-
-
-def _inv(x, y, z=None):
-    return x / KX + LON0, y / KY + LAT0
-
-
 def geom_to_m(g):
     return shapely.transform(g, lambda c: np.column_stack(((c[:, 0] - LON0) * KX, (c[:, 1] - LAT0) * KY)))
 

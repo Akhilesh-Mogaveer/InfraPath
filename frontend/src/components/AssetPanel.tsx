@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
-import { ImageOff, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ChevronRight, ImageOff, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { api, type ReportView, type SubFactor } from "../lib/api";
 import { CATEGORY_LABEL, TRUST_LABEL, ago, crewDays, dateTime, inr, int } from "../lib/format";
 import { useUI } from "../lib/store";
+import { ScoreCalc } from "./Calcs";
 import { ContribBar, ContribLegend } from "./ContribBar";
+import { HowButton } from "./LiveCalc";
 import { DelaySimulator } from "./DelaySimulator";
 import { OverrideForm } from "./OverrideForm";
 import { OverrideTag, RainTag } from "./Queue";
@@ -13,15 +15,31 @@ import { RiskBadge } from "./RiskBadge";
 import { ErrorNote, Skel } from "./States";
 
 
-function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+function Section({ title, children, aside, sid }: { title: string; children: React.ReactNode; aside?: React.ReactNode; sid?: string }) {
   return (
-    <section className="px-5 py-4 border-t border-rule">
+    <section data-section={sid} className="px-5 py-4 border-t border-rule">
       <div className="flex items-baseline justify-between mb-2.5">
         <h3 className="text-sm font-semibold">{title}</h3>
         {aside}
       </div>
       {children}
     </section>
+  );
+}
+
+/** A section that starts closed: detail for whoever wants it, out of the way for everyone else. */
+function Fold({ title, children, open, onToggle, aside, sid }:
+  { title: string; children: React.ReactNode; sid?: string; open?: boolean; onToggle?: (o: boolean) => void; aside?: React.ReactNode }) {
+  return (
+    <details data-section={sid} open={open} onToggle={(e) => onToggle?.((e.currentTarget as HTMLDetailsElement).open)}
+      className="group/fold border-t border-rule">
+      <summary className="px-5 py-3.5 flex items-baseline gap-2 cursor-pointer list-none hover:bg-paper-2 [&::-webkit-details-marker]:hidden">
+        <ChevronRight size={14} aria-hidden className="self-center text-muted transition-transform group-open/fold:rotate-90" />
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {aside && <span className="ml-auto text-xs text-muted">{aside}</span>}
+      </summary>
+      <div className="px-5 pb-4">{children}</div>
+    </details>
   );
 }
 
@@ -101,12 +119,16 @@ function ReportRow({ r }: { r: ReportView }) {
 }
 
 export function AssetPanel({ id, onClose }: { id: string; onClose: () => void }) {
+  const [howOpen, setHowOpen] = useState(false);
   const detail = useQuery({ queryKey: ["asset", id], queryFn: () => api.asset(id) });
   const explain = useQuery({ queryKey: ["explain", id], queryFn: () => api.explain(id) });
   const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity });
   const role = useUI((s) => s.role);
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [ovOpen, setOvOpen] = useState(false);
+  const ovRef = useRef<HTMLDivElement>(null);
+  const openOverride = () => { setOvOpen(true); requestAnimationFrame(() => ovRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -119,17 +141,36 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
 
   const d = detail.data;
   const x = explain.data;
+
+  // Guide links add ?section=delay (or why, how, evidence, record, override): open that part and bring it into view.
+  const panelRef = useRef<HTMLElement>(null);
+  const jumped = useRef<string | null>(null);
+  useEffect(() => {
+    const sid = new URLSearchParams(window.location.search).get("section");
+    if (!sid || !d || !x || jumped.current === id) return;
+    jumped.current = id;
+    if (sid === "override") setOvOpen(true);
+    requestAnimationFrame(() => {
+      const el = panelRef.current?.querySelector<HTMLElement>(`[data-section="${CSS.escape(sid)}"]`);
+      if (!el) return;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      el.classList.add("section-flash");
+      window.setTimeout(() => el.classList.remove("section-flash"), 1800);
+    });
+  }, [id, d, x, reduce]);
   const a = d?.asset;
   return (
     <motion.aside
       key="panel"
+      ref={panelRef}
       role="dialog"
       aria-label={d ? `${d.name}: why this, why now` : "Asset detail"}
-      initial={reduce ? false : { x: 40, opacity: 0 }}
+      initial={reduce ? false : { y: 8, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      exit={reduce ? { opacity: 0 } : { x: 40, opacity: 0 }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
       transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-      className="absolute inset-y-0 right-0 w-[520px] max-w-full bg-card border-l border-rule-2 z-20 flex flex-col"
+      className="flex-1 min-h-0 bg-card border border-rule rounded-md flex flex-col overflow-hidden"
     >
       <header className="px-5 pt-4 pb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -156,19 +197,31 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
                 {d.escalated && d.rank && <RainTag q={{ rank: d.rank, dry_rank: d.dry_rank ?? d.rank }} />}
                 {a.provisional && <span className="text-2xs px-1.5 py-px rounded-sm border border-dashed border-ink-2">Provisional asset, created from a citizen report</span>}
               </div>
-              {x && (
-                <p className="text-xs text-muted mt-1.5 num">
-                  Priority {x.priority.toFixed(1)} of a possible {x.max_priority.toFixed(0)} = PoF {x.terms.PoF.toFixed(2)} × CoF {x.terms.CoF.toFixed(2)} × {x.terms.evidence_factor.toFixed(2)} × {x.terms.monsoon_factor.toFixed(2)} × {x.terms.equity_factor.toFixed(2)}
-                </p>
-              )}
               <p className="text-md mt-3 leading-6">{d.reason}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                <span><span className="text-muted">Job </span>{a.job}</span>
+                <span className="num"><span className="text-muted">Estimate </span>{inr(a.cost_inr)}, {crewDays(a.crew_days)}</span>
+                {role !== "citizen" && d.rank && (
+                  <button type="button" onClick={openOverride}
+                    className="ml-auto px-3 py-1.5 rounded-sm border border-ink text-sm font-medium hover:bg-paper-2">Override rank</button>
+                )}
+              </div>
             </div>
 
-            <Section title="Why this, why now" aside={x && <span className="text-xs text-muted">weights v{x.weights_version}</span>}>
+            <Section sid="why" title="Why this, why now" aside={<HowButton onClick={() => setHowOpen(true)} />}>
+              <ScoreCalc id={id} open={howOpen} onClose={() => setHowOpen(false)} />
               <ContribBar c={d.contributions} height={10} />
               <ContribLegend c={d.contributions} className="mt-2" />
               {x ? (
-                <div className="mt-3">
+                <details data-section="how" className="mt-3 group/how">
+                  <summary className="text-sm text-accent cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <span className="group-open/how:hidden">How this score is worked out</span>
+                    <span className="hidden group-open/how:inline">Hide the working</span>
+                  </summary>
+                  <p className="text-xs text-muted mt-2 num">
+                    Priority {x.priority.toFixed(1)} of a possible {x.max_priority.toFixed(0)} = PoF {x.terms.PoF.toFixed(2)} × CoF {x.terms.CoF.toFixed(2)} × {x.terms.evidence_factor.toFixed(2)} × {x.terms.monsoon_factor.toFixed(2)} × {x.terms.equity_factor.toFixed(2)}
+                  </p>
+                  <div className="mt-3">
                   <SubFactors title="Likelihood of failure (PoF)" total={x.terms.PoF} items={x.factors.pof} />
                   <SubFactors title="Consequence of failure (CoF)" total={x.terms.CoF} items={x.factors.cof} />
                   <Term k={<>Evidence E <span className="text-muted">× w<sub>e</sub> {x.terms.w_e}</span></>} v={`${x.terms.E.toFixed(2)} → ×${x.terms.evidence_factor.toFixed(2)}`} />
@@ -179,16 +232,17 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
                     {x.terms.PoF.toFixed(2)} × {x.terms.CoF.toFixed(2)} × {x.terms.evidence_factor.toFixed(2)} × {x.terms.monsoon_factor.toFixed(2)} × {x.terms.equity_factor.toFixed(2)} = {x.priority.toFixed(1)};{" "}
                     {x.priority.toFixed(1)} ÷ {x.max_priority.toFixed(0)} × 100 = index {x.index}
                   </p>
-                </div>
-              ) : <Skel h={120} className="mt-3" />}
+                  </div>
+                </details>
+              ) : <Skel h={60} className="mt-3" />}
             </Section>
 
-            <Section title="Cost of delay">
+            <Section sid="delay" title="Cost of delay">
               {meta.data && <DelaySimulator assetId={id} breaks={meta.data.risk_breaks} />}
             </Section>
 
-            <Section title="Citizen evidence"
-              aside={d.cases.length > 0 && <span className="text-xs text-muted num">{d.cases.map((c) => c.id).join(", ")}</span>}>
+            <Fold sid="evidence" title="Citizen evidence"
+              aside={<span className="num">{d.reports.length ? `${d.reports.length} report${d.reports.length === 1 ? "" : "s"}` : "none"}</span>}>
               {d.cases.length === 0 ? (
                 <p className="text-sm text-ink-2">No citizen reports. Ranked on condition and consequence alone.</p>
               ) : (
@@ -204,9 +258,9 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
                   {d.reports.length > 12 && <p className="text-xs text-muted mt-2">and {d.reports.length - 12} more reports</p>}
                 </>
               )}
-            </Section>
+            </Fold>
 
-            <Section title="Asset record">
+            <Fold sid="record" title="Asset record">
               <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                 {[
                   ["Job", a.job],
@@ -223,12 +277,14 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
                   <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="num">{v}</dd></div>
                 ))}
               </dl>
-            </Section>
+            </Fold>
 
             {role !== "citizen" && d.rank && (
-              <Section title="Override rank">
-                <OverrideForm t={{ assetId: id, name: d.name, rank: d.rank, queueSize: d.queue_size, index: d.index, riskClass: d.risk_class }} />
-              </Section>
+              <div ref={ovRef}>
+                <Fold sid="override" title="Override rank" open={ovOpen} onToggle={setOvOpen}>
+                  <OverrideForm t={{ assetId: id, name: d.name, rank: d.rank, queueSize: d.queue_size, index: d.index, riskClass: d.risk_class }} />
+                </Fold>
+              </div>
             )}
             <div className="h-6" />
           </>

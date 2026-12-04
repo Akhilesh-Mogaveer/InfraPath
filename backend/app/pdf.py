@@ -519,7 +519,9 @@ def build_pdf(pkg: dict, ledger: list[dict], engine, versions: list[dict], varia
             ("Work package", "0/1 knapsack maximising Σ priority × risk reduction subject to cost ≤ budget, crew-days "
              "≤ crews × days and each zone ≤ the zone cap, solved exactly (CBC) with a 3-second limit; greedy "
              "priority-per-rupee is the fallback. Jobs an override lifts into the top 20 are included first while "
-             "they fit."),
+             "they fit. This package was solved by "
+             + ("exact optimisation (CBC)" if str(pkg["method"]).startswith("exact") else "the greedy fallback")
+             + f" in {pkg['solve_seconds']:.2f} s."),
             ("Overrides", "Change the final order only. Each is an append-only ledger entry with reason, approver, "
              "role, policy version and a SHA-256 hash chained to the previous entry."),
         ]
@@ -541,6 +543,11 @@ def build_pdf(pkg: dict, ledger: list[dict], engine, versions: list[dict], varia
         t = _table(rows, [26 * mm, 70 * mm, 46 * mm, cw - 142 * mm],
                    style_extra=[("TOPPADDING", (0, 1), (-1, -1), 12), ("LINEBELOW", (0, 1), (-1, -1), 0, colors.white)])
         story.append(t)
+        so = pkg.get("signoff")
+        if so:
+            when = datetime.fromisoformat(so["at"]).astimezone(IST).strftime("%d %b %Y, %H:%M IST")
+            story += [Spacer(1, 4 * mm), _P(f"Signed off for council in InfraPath by the {_esc(so['by'])} on {when}"
+                                            f"{', note: ' + _esc(so['note']) if so.get('note') else ''}.", "muted")]
 
     doc.build(story, canvasmaker=_numbered_canvas(f"InfraPath · Mangaluru · Package {pkg['id']}"))
     return buf.getvalue()

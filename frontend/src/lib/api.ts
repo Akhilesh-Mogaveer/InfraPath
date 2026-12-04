@@ -1,3 +1,4 @@
+import { sessionToken, useAuthStore } from "./authStore";
 export type Factor = "condition" | "consequence" | "evidence" | "monsoon" | "equity";
 export type Contributions = Record<Factor, number>;
 export type AssetType = "road" | "drain" | "streetlight" | "water" | "building";
@@ -45,6 +46,8 @@ export interface QueueItem {
   reason: string;
   /** reason without the equity phrase (the Planner states it once above the table) */
   reason_core: string;
+  /** one-line list version: facility type, no rain clause while the rain tag shows */
+  reason_short: string;
   silent_ward: boolean;
   cost_inr: number;
   crew_days: number;
@@ -225,7 +228,7 @@ export interface Simulation {
 export interface PackageJob extends Pick<QueueItem,
   "rank" | "asset_id" | "name" | "type" | "zone_name" | "priority" | "index" | "risk_class" | "reason" | "cost_inr" |
   "crew_days" | "risk_reduction" | "contributions" | "pof" | "cof" | "E" | "D" | "Q" | "override" | "job" |
-  "report_count" | "lonlat" | "reason_core" | "silent_ward" | "zone"> {
+  "report_count" | "lonlat" | "reason_core" | "reason_short" | "silent_ward" | "zone"> {
   risk_removed: number;
   computed_rank: number;
   /** OVR id when an override made this job must-include */
@@ -262,6 +265,22 @@ export interface WorkPackage {
   generated_at: string;
   policy_version: number;
   must_include: Record<string, string>;
+}
+
+export interface Signoff {
+  package_id: string;
+  by: string;
+  at: string;
+  note: string;
+  policy_version: number;
+}
+
+/** The latest package as the Commissioner home page shows it. */
+export interface PackageBrief extends Pick<WorkPackage,
+  "id" | "budget_inr" | "crews" | "days" | "crew_capacity" | "zone_cap_pct" | "method" | "solve_seconds" | "policy_version" |
+  "totals" | "fcfs" | "multiplier" | "must_include" | "by_zone" | "generated_at"> {
+  params: { budget_lakh: number; crews: number; days: number; actor_role?: string };
+  signoff: Signoff | null;
 }
 
 export interface ZoneEquity {
@@ -533,6 +552,12 @@ export interface CaseEvidenceReportItem {
   duplicate_reason: string | null;
   missing_evidence: string[];
   explanation: string;
+  breakdown?: Record<string, { note?: string }>;
+}
+
+export interface LedgerCheckSteps {
+  items: { override_id: string; kind: string; asset_id: string; expected_prev: string; prev_hash: string; stored_hash: string; recomputed_hash: string; link_ok: boolean; hash_ok: boolean }[];
+  fields: string[];
 }
 
 export interface CaseEvidenceDetail {
@@ -602,11 +627,15 @@ export class ApiError extends Error {
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
+  const token = sessionToken();
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   try {
-    res = await fetch(`/api${path}`, init);
+    res = await fetch(`/api${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "The InfraPath server is not reachable. Check that the API is running on port 8000.");
+    throw new ApiError(0, "The InfraPath server is not reachable. Check that the API is running on port 8011.");
   }
+  if (res.status === 401 && token) useAuthStore.getState().expire();
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
     try {
@@ -637,7 +666,7 @@ export const api = {
   mapAssets: () => req<GeoJSON.FeatureCollection>("/map/assets"),
   mapScores: () => req<{ version: number; scores: Record<string, [number, number]>; in_queue: string[] }>("/map/scores"),
   mapLayers: () =>
-    req<{ zones: GeoJSON.FeatureCollection; borders: GeoJSON.FeatureCollection; pois: GeoJSON.FeatureCollection; flood: GeoJSON.FeatureCollection }>(
+    req<{ zones: GeoJSON.FeatureCollection; flood: GeoJSON.FeatureCollection }>(
       "/map/layers",
     ),
   asset: (id: string) => req<AssetDetail>(`/assets/${id}`),
@@ -652,7 +681,11 @@ export const api = {
   previewPolicy: (w: Weights) => req<PolicyPreview>("/policy/preview", json("POST", w)),
   overrides: (f: { asset?: string; approver?: string } = {}) =>
     req<{ items: LedgerItem[]; approvers: string[] }>(`/overrides?${new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][])}`),
+  latestPackage: () => req<{ package: PackageBrief | null }>("/packages/latest"),
+  signoff: (id: string, b: { actor_role: string; note?: string }) =>
+    req<{ ok: boolean; signoff: Signoff; message: string }>(`/packages/${id}/signoff`, json("POST", b)),
   verifyLedger: () => req<LedgerCheck>("/overrides/verify"),
+  verifyLedgerSteps: () => req<LedgerCheckSteps>("/overrides/verify/steps"),
   addOverride: (b: OverrideBody) => req<{ ok: boolean; rank: number; override: LedgerItem; message: string }>("/overrides", json("POST", b)),
   revertOverride: (id: string, b: { reason: string; approver: string; actor_role: string }) =>
     req<{ ok: boolean; override: LedgerItem; message: string }>(`/overrides/${id}/revert`, json("POST", b)),
@@ -678,4 +711,217 @@ export const api = {
       "/wards/equity-adjustment",
       json("POST", { records: [] }),
     ),
+};
+
+// ---------------------------------------------------------------- operations (grievances, tasks, inspections, emergencies)
+export type GrievanceStatus = "Submitted" | "Under Review" | "Assigned" | "In Progress" | "Resolved" | "Rejected";
+export const GRIEVANCE_STATUSES: GrievanceStatus[] = ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Rejected"];
+export type GrievanceCategory = "Roads" | "Drainage" | "Water Supply" | "Streetlights" | "Public Safety";
+
+export interface WorkflowEvent {
+  seq?: number;
+  status: string | null;
+  action: string;
+  actor: string;
+  actor_role: string;
+  department?: string | null;
+  officer?: string | null;
+  team?: string | null;
+  note: string;
+  photo_url?: string | null;
+  data?: { seeded?: boolean; [k: string]: unknown } | null;
+  at: string;
+}
+
+export interface Grievance {
+  id: string;
+  title: string;
+  category: GrievanceCategory;
+  server_category: string;
+  department: string;
+  department_id: string;
+  sla_hours: number;
+  status: GrievanceStatus;
+  priority: "Low" | "Medium" | "High" | "Critical";
+  risk_label: string;
+  index: number;
+  rank: number | null;
+  asset_id: string;
+  asset_name: string;
+  zone: string;
+  zone_name: string;
+  lonlat: [number, number];
+  report_count: number;
+  corroborating: number;
+  evidence: number;
+  officer: string | null;
+  created_at: string;
+  updated_at: string;
+  /** time by which a named officer should be on it */
+  deadline: string;
+  overdue: boolean;
+  assigned_at: string | null;
+  assigned_late: boolean;
+  resolved_at: string | null;
+  photo_url: string | null;
+  after_photo_url: string | null;
+  escalated: boolean;
+}
+
+export interface Inspection {
+  id: string;
+  asset_id: string | null;
+  case_id: string | null;
+  file_name: string;
+  phash: string | null;
+  severity: number;
+  confidence: number;
+  model: string;
+  quality: { width: number; height: number; sharpness: number; brightness: number; usable: boolean; issues: string[]; category: string };
+  actor: string;
+  photo_url: string | null;
+  created_at: string;
+}
+
+export interface GrievanceDetail extends Grievance {
+  officers: string[];
+  reason: string | null;
+  contributions: Contributions;
+  pof: number;
+  cof: number;
+  history: WorkflowEvent[];
+  reports: { id: string; at: string; note: string; severity: number; trust: number | null; photo_url: string | null }[];
+  inspections: Inspection[];
+  next_statuses: GrievanceStatus[];
+}
+
+export interface GrievanceList { total: number; counts: Record<GrievanceStatus, number>; overdue: number; items: Grievance[] }
+
+export interface GrievanceAnalytics {
+  total: number;
+  by_category: { category: GrievanceCategory; department: string; total: number; open: number; resolved: number; overdue: number }[];
+  by_status: Record<GrievanceStatus, number>;
+  open: number;
+  overdue: number;
+  resolved: number;
+  assigned: number;
+  assigned_within_sla: number;
+  sla_rate: number | null;
+  median_assign_hours: number | null;
+  median_resolution_hours: number | null;
+  daily: { date: string; reports: number }[];
+  zones: { zone: string; name: string; open: number; overdue: number }[];
+}
+
+export interface Department { category: GrievanceCategory; id: string; name: string; sla_hours: number; officers: string[] }
+
+export type TaskStatus = "Detected" | "Assigned" | "In Progress" | "Resolved";
+export interface Task {
+  asset_id: string;
+  name: string;
+  type: AssetType;
+  type_label: string;
+  zone_name: string;
+  rank: number;
+  index: number;
+  risk_class: number;
+  risk_label: string;
+  pof: number;
+  cof: number;
+  E: number;
+  D: number;
+  Q: number;
+  escalated: boolean;
+  reason: string;
+  job: string;
+  contributions: Contributions;
+  cost_inr: number;
+  crew_days: number;
+  report_count: number;
+  case_id: string | null;
+  lonlat: [number, number];
+  department: string;
+  officers: string[];
+  status: TaskStatus;
+  officer: string | null;
+  history: WorkflowEvent[];
+}
+
+export type Lifecycle = "Reported" | "Verification" | "Priority Assessment" | "Team Assigned" | "Response in Progress" | "Resolved" | "Verified Closure";
+export interface Team { id: string; name: string; skills: string[]; base: string; lonlat: [number, number]; crew: number; busy_with: string | null }
+export interface Emergency {
+  id: string;
+  source: "forecast" | "registered";
+  title: string;
+  type: string;
+  asset_id: string | null;
+  location: string;
+  zone_name: string;
+  lonlat: [number, number];
+  affected_people: number;
+  description: string;
+  score: number;
+  breakdown: { factor: string; value: number; weight: number; points: number }[];
+  created_at: string;
+  rain_mm?: number;
+  reported_by?: string;
+  status: Lifecycle;
+  team: string | null;
+  severity: "Critical" | "High" | "Moderate";
+  respond_by: string;
+  escalation: number;
+  history: WorkflowEvent[];
+  next_status: Lifecycle | null;
+  recommended: { team_id: string; name: string; km: number; skill_match: boolean } | null;
+}
+export interface EmergencyBoard {
+  items: Emergency[];
+  teams: Team[];
+  notifications: { id: string; level: "warn" | "info"; text: string }[];
+  lifecycle: Lifecycle[];
+  types: string[];
+  response_hours: Record<string, number>;
+  rain: { active: boolean; max_mm: number; max_day: string; source: string };
+}
+export interface IncidentBody {
+  title: string; type: string; location: string; lon: number; lat: number; description: string;
+  affected_people: number; safety: number; importance: number; access: number;
+}
+
+export interface CitizenCase extends Grievance {
+  my_reports: { id: string; at: string; note: string; photo_url: string | null }[];
+  timeline: WorkflowEvent[];
+}
+export interface CitizenReports {
+  user: { id: string; name: string };
+  total: number;
+  open: number;
+  resolved: number;
+  items: CitizenCase[];
+  notifications: { case_id: string; text: string; at: string }[];
+}
+
+const qs = (o: Record<string, string | number | undefined | null>) =>
+  Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
+
+export const ops = {
+  departments: () => req<{ departments: Department[]; statuses: GrievanceStatus[] }>("/ops/departments"),
+  grievances: (f: { status?: string; category?: string; q?: string; limit?: number; offset?: number } = {}) =>
+    req<GrievanceList>(`/ops/grievances?${qs({ limit: 60, ...f })}`),
+  grievance: (id: string) => req<GrievanceDetail>(`/ops/grievances/${id}`),
+  analytics: () => req<GrievanceAnalytics>("/ops/grievances/analytics"),
+  setStatus: (id: string, status: GrievanceStatus, note = "") => req<GrievanceDetail>(`/ops/grievances/${id}/status`, json("POST", { status, note })),
+  assign: (id: string, officer: string, note = "") => req<GrievanceDetail>(`/ops/grievances/${id}/assign`, json("POST", { officer, note })),
+  afterPhoto: (id: string, fd: FormData) => req<GrievanceDetail>(`/ops/grievances/${id}/after-photo`, { method: "POST", body: fd }),
+  report: (fd: FormData) => req<SubmitResult & { grievance: Grievance }>("/ops/reports", { method: "POST", body: fd }),
+  tasks: (limit = 30) => req<{ total: number; queue_size: number; counts: Record<TaskStatus, number>; items: Task[]; statuses: TaskStatus[] }>(`/ops/tasks?limit=${limit}`),
+  taskStatus: (aid: string, b: { status: TaskStatus; officer?: string | null; note?: string }) =>
+    req<{ ok: boolean; status: TaskStatus }>(`/ops/tasks/${aid}/status`, json("POST", b)),
+  inspections: () => req<{ total: number; items: Inspection[] }>("/ops/inspections"),
+  inspect: (fd: FormData) => req<Inspection>("/ops/inspections", { method: "POST", body: fd }),
+  emergencies: () => req<EmergencyBoard>("/ops/emergencies"),
+  registerEmergency: (b: IncidentBody) => req<Emergency>("/ops/emergencies", json("POST", b)),
+  dispatch: (id: string, team_id: string) => req<Emergency>(`/ops/emergencies/${id}/assign`, json("POST", { team_id })),
+  advance: (id: string, status: Lifecycle, note = "") => req<Emergency>(`/ops/emergencies/${id}/advance`, json("POST", { status, note })),
+  myReports: () => req<CitizenReports>("/ops/citizen/reports"),
 };

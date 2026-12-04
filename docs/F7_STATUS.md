@@ -86,3 +86,19 @@ Owner: F7, plus responsibility for F5 working correctly. F1/F2, F3, F4 and F6 ou
 - `demo.spec.ts` and `f3_f6.spec.ts` still pass after the same seed-related updates.
 - The production build is clean.
 - The Postgres trigger DDL is written but was not exercised: no Postgres is available on this machine. The SQLite triggers are tested.
+
+## Commissioner home and Policy tabs (added after review)
+
+- `frontend/src/pages/Home.tsx` at `/today`:
+  - "Waiting for you": the latest package with sign-off, PDF and summary actions, plus overrides since the last review.
+  - Most urgent jobs.
+  - What is changing.
+- `backend/app/main.py`:
+  - `GET /api/packages/latest`;
+  - `POST /api/packages/{id}/signoff` (commissioner only, once per package).
+  - The PDF sign-off section prints the in-app sign-off.
+- `frontend/src/pages/Policy.tsx` has three tabs: Weights, Version history and Override ledger.
+- Tests:
+  - `test_f7.py::test_signoff_is_commissioner_only_and_once`;
+  - `f7.spec.ts` checks the home page, sign-off and "Mark as reviewed", with screenshots 06 and 07.
+  - `pytest` 69 passed; all three Playwright specs pass; the build is clean.

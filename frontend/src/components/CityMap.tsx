@@ -1,4 +1,4 @@
-import * as maplibregl from "maplibre-gl";
+import { maplibregl } from "../lib/maplibre";
 import type { GeoJSONSource, Map as MLMap, StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useQuery } from "@tanstack/react-query";
@@ -18,12 +18,12 @@ const RASTER: StyleSpecification = {
       attribution: "© OpenStreetMap contributors" },
   },
   layers: [
-    { id: "bg", type: "background", paint: { "background-color": "#FAF8F4" } },
+    { id: "bg", type: "background", paint: { "background-color": "#F6F7F9" } },
     { id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -0.9, "raster-opacity": 0.55, "raster-contrast": -0.1 } },
   ],
 };
 const BLANK: StyleSpecification = {
-  version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#FAF8F4" } }],
+  version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#F6F7F9" } }],
 };
 
 let stylePromise: Promise<{ style: string | StyleSpecification; kind: "vector" | "raster" | "none" }> | null = null;
@@ -133,6 +133,10 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
       m.on("error", (e) => { if (import.meta.env.DEV) console.warn("map:", e.error?.message ?? e); });
       if (import.meta.env.DEV) (window as any).__map = m;
       map.current = m;
+      // the map lives in resizable page columns, not only the window
+      const ro = new ResizeObserver(() => m.resize());
+      ro.observe(el.current);
+      m.once("remove", () => ro.disconnect());
     });
     return () => {
       cancelled = true;
@@ -150,16 +154,13 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
     if (!ready || !m || !assets.data || !layers.data || m.getSource("assets")) return;
     hideDuplicatePlaceLabels(m, layers.data.zones.features.map((f) => String((f.properties as any).name)));
     m.addSource("zones", { type: "geojson", data: layers.data.zones });
-    m.addSource("borders", { type: "geojson", data: layers.data.borders });
     m.addSource("flood", { type: "geojson", data: layers.data.flood });
     m.addSource("assets", { type: "geojson", data: assets.data, promoteId: "id" });
     m.addSource("sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
 
-    m.addLayer({ id: "flood-fill", type: "fill", source: "flood", paint: { "fill-color": "#7FA6BE", "fill-opacity": 0.2 } });
+    m.addLayer({ id: "flood-fill", type: "fill", source: "flood", paint: { "fill-color": "#7FA6BE", "fill-opacity": 0.14, "fill-antialias": false } });
     m.addLayer({ id: "zones-hatch", type: "fill", source: "zones", filter: ["==", ["get", "silent"], true],
       paint: { "fill-pattern": "hatch", "fill-opacity": mode === "equity" ? 0.9 : 0.55 } });
-    m.addLayer({ id: "zones-line", type: "line", source: "borders",
-      paint: { "line-color": "#9B968A", "line-width": 1, "line-opacity": 0.7 } });
     m.addLayer({ id: "zones-silent-line", type: "line", source: "zones", filter: ["==", ["get", "silent"], true],
       paint: { "line-color": "#6B5F3F", "line-width": 2 } });
 
@@ -172,7 +173,7 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
     m.addLayer({ id: "a-line-casing", type: "line", source: "assets",
       filter: ["all", ["==", ["geometry-type"], "LineString"]],
       layout: { "line-cap": "round" },
-      paint: { "line-color": "#1A1A17", "line-opacity": ["case", HL, 0.9, 0],
+      paint: { "line-color": "#111A24", "line-opacity": ["case", HL, 0.9, 0],
         "line-width": ["interpolate", ["linear"], ["zoom"], 12, 4, 14, 6.5, 16, 11, 18, 18] } });
     m.addLayer({ id: "a-line", type: "line", source: "assets", filter: ["==", ["geometry-type"], "LineString"],
       layout: { "line-cap": "round" },
@@ -191,18 +192,18 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
         "circle-opacity": fade as any,
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["case", QUEUED, 2.4, 0.6], 14, ["case", QUEUED, 3.5, 1], 16, ["case", QUEUED, 6, 2], 18, ["case", QUEUED, 9, 3]],
         "circle-stroke-width": ["case", HL, 2, ["get", "provisional"], 1.2, 0],
-        "circle-stroke-color": ["case", ["get", "provisional"], "#1F4E6B", "#1A1A17"],
+        "circle-stroke-color": ["case", ["get", "provisional"], "#125D78", "#111A24"],
       } });
     // selection: crisp ink outline + one soft pulse
-    m.addLayer({ id: "sel-halo", type: "line", source: "sel", paint: { "line-color": "#1F4E6B", "line-opacity": 0, "line-width": 4, "line-blur": 3 } });
+    m.addLayer({ id: "sel-halo", type: "line", source: "sel", paint: { "line-color": "#125D78", "line-opacity": 0, "line-width": 4, "line-blur": 3 } });
     m.addLayer({ id: "sel-halo-pt", type: "circle", source: "sel", filter: ["==", ["geometry-type"], "Point"],
-      paint: { "circle-color": "#1F4E6B", "circle-opacity": 0, "circle-radius": 6 } });
+      paint: { "circle-color": "#125D78", "circle-opacity": 0, "circle-radius": 6 } });
     m.addLayer({ id: "sel-casing", type: "line", source: "sel", layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#1A1A17", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 8, 16, 14, 18, 20] } });
+      paint: { "line-color": "#111A24", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 8, 16, 14, 18, 20] } });
     m.addLayer({ id: "sel-inner", type: "line", source: "sel", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 12, 4, 16, 8, 18, 12] } });
     m.addLayer({ id: "sel-pt", type: "circle", source: "sel", filter: ["==", ["geometry-type"], "Point"],
-      paint: { "circle-color": ["get", "color"], "circle-radius": 7, "circle-stroke-color": "#1A1A17", "circle-stroke-width": 2.5 } });
+      paint: { "circle-color": ["get", "color"], "circle-radius": 7, "circle-stroke-color": "#111A24", "circle-stroke-width": 2.5 } });
 
     for (const id of ["a-line", "a-point", "a-building"]) {
       m.on("mouseenter", id, () => (m.getCanvas().style.cursor = "pointer"));
@@ -229,7 +230,7 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
       const c = ring.reduce((a, [x, y]) => [a[0] + x / ring.length, a[1] + y / ring.length], [0, 0]) as [number, number];
       const div = document.createElement("div");
       div.className = "zone-label";
-      div.style.cssText = `font:500 11px/14px 'IBM Plex Sans',sans-serif;color:${p.silent ? "#4E4630" : "#55534C"};` +
+      div.style.cssText = `font:500 11px/14px 'Public Sans Variable',sans-serif;color:${p.silent ? "#4E4630" : "#55534C"};` +
         `background:rgba(250,248,244,.86);padding:1px 5px;border:1px solid ${p.silent ? "#6B5F3F" : "transparent"};border-radius:3px;pointer-events:none;white-space:nowrap`;
       div.textContent = p.silent && showSilentLabels ? `${p.name} · silent ward` : p.name;
       markers.current.push(new maplibregl.Marker({ element: div }).setLngLat(c).addTo(m));
@@ -292,8 +293,8 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
       // the label follows the delay simulator, so the number and the colour always agree
       const p = simClass && simClass.id === selected ? simClass.index : scores.data?.scores[selected ?? ""]?.[0];
       const div = document.createElement("div");
-      div.style.cssText = "font:600 12px/16px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;color:#FAF8F4;" +
-        "background:#1A1A17;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;transform:translateY(-14px)";
+      div.style.cssText = "font:600 12px/16px 'Public Sans Variable',sans-serif;font-variant-numeric:tabular-nums;color:#F6F7F9;" +
+        "background:#111A24;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;transform:translateY(-14px)";
       div.textContent = p != null ? `${selected} · ${Math.round(p)}` : String(selected);
       selLabel.current = new maplibregl.Marker({ element: div, anchor: "bottom" }).setLngLat(at).addTo(m);
     }
@@ -324,27 +325,45 @@ export function CityMap({ mode = "briefing", onAssetClick, className = "", showS
       const div = document.createElement("div");
       const dark = p.rc >= 3;
       div.setAttribute("aria-hidden", "true");
-      div.style.cssText = `width:20px;height:20px;border-radius:50%;background:${RISK_COLORS[p.rc]};border:1.5px solid #1A1A17;` +
-        `display:grid;place-items:center;font:600 10.5px/1 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;` +
-        `color:${dark ? "#FAF8F4" : "#1A1A17"};cursor:pointer`;
+      div.style.cssText = `width:20px;height:20px;border-radius:50%;background:${RISK_COLORS[p.rc]};border:1.5px solid #111A24;` +
+        `display:grid;place-items:center;font:600 10.5px/1 'Public Sans Variable',sans-serif;font-variant-numeric:tabular-nums;` +
+        `color:${dark ? "#F6F7F9" : "#111A24"};cursor:pointer`;
       div.textContent = String(p.n);
       div.title = `${p.n}. ${p.id}`;
       div.addEventListener("click", (e) => { e.stopPropagation(); clickRef.current?.(p.id); });
       pinMarkers.current.push(new maplibregl.Marker({ element: div }).setLngLat(p.lonlat).addTo(m));
     }
+    // spread pins that would sit on top of each other at the current zoom
+    const spread = () => {
+      const pts = pinMarkers.current.map((mk) => m.project(mk.getLngLat()));
+      const groups: number[][] = [];
+      pts.forEach((pt, i) => {
+        const g = groups.find((gr) => pt.dist(pts[gr[0]]) < 22);
+        if (g) g.push(i); else groups.push([i]);
+      });
+      for (const g of groups) {
+        g.forEach((i, k) => {
+          if (g.length === 1) { pinMarkers.current[i].setOffset([0, 0]); return; }
+          const a = (2 * Math.PI * k) / g.length - Math.PI / 2, r = 12 + 2 * g.length;
+          pinMarkers.current[i].setOffset([Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]);
+        });
+      }
+    };
+    m.on("zoomend", spread);
+    m.once("idle", spread);
     if (pins.length) {
       const xs = pins.map((p) => p.lonlat[0]), ys = pins.map((p) => p.lonlat[1]);
       m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]],
         { padding: { top: 90, bottom: 50, left: 50, right: 50 }, maxZoom: 15.5, duration: REDUCED ? 0 : 600 });
     }
+    return () => { m.off("zoomend", spread); };
   }, [pins, ready, layers.data]); // after the zone framing, so the package framing wins
 
   // ---- fly-to
   useEffect(() => {
     if (!flyTo || !map.current || !ready || flyTo === staleFly.current) return;
     map.current.flyTo({ center: flyTo.lonlat, zoom: flyTo.zoom ?? 16.2, duration: REDUCED ? 0 : 900, essential: true,
-      // keep the asset clear of the 520 px panel that overlays the map's right side
-      padding: { right: mode === "briefing" && useUI.getState().selected ? 520 : 0, left: 0, top: 0, bottom: 0 } });
+      });
   }, [flyTo, mode, ready]);
 
   const loading = !ready || assets.isLoading || layers.isLoading;

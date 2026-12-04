@@ -1,0 +1,462 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InfraPath — Equity · Mangaluru Municipal Corporation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F5E63',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#004F54',
+        'surface': '#FAF8F4',
+        'surface-subtle': '#F2F0ED',
+        'surface-card': '#FEFCF8',
+        'on-surface': '#1A1A17',
+        'on-surface-muted': '#6B6860',
+        'outline': '#E4E0D8',
+        'outline-strong': '#C8C6C3',
+        'risk-low': '#EFE6D2',
+        'risk-moderate': '#E8C77E',
+        'risk-elevated': '#E09A4F',
+        'risk-high': '#C9552E',
+        'risk-severe': '#8E1F1F',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full border-b border-outline bg-surface">
+    <div class="max-w-7xl mx-auto px-xl h-16 grid grid-cols-12 items-center gap-lg">
+      <!-- Left: Logo -->
+      <div class="col-span-3 flex items-center">
+        <a href="../briefing/Briefing.html" class="inline-flex items-center gap-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+          <svg class="w-5 h-5 text-on-surface" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="15" height="15" rx="2"></rect>
+            <path d="M6.5 13.5V9.5M10 13.5V6.5M13.5 13.5V11"></path>
+          </svg>
+          <span data-design-text-token="title-md" class="font-headline text-title-md font-medium tracking-tight">InfraPath</span>
+        </a>
+      </div>
+
+      <!-- Center: Primary Tabs -->
+      <nav aria-label="Primary sections" class="col-span-6 flex items-center justify-center h-full">
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="h-full flex items-center">
+          <div role="tablist" aria-label="Primary sections" class="flex items-center gap-xl h-full">
+            <button role="tab" id="tab-briefing" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Briefing</span>
+            </button>
+            <button role="tab" id="tab-work-package" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Work package</span>
+            </button>
+            <button role="tab" id="tab-equity" aria-selected="true" tabindex="0" class="h-full inline-flex items-center border-b-2 border-primary text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Equity</span>
+            </button>
+            <button role="tab" id="tab-ledger" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Ledger</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Role Switch -->
+      <div class="col-span-3 flex items-center justify-end">
+        <div class="inline-flex items-center gap-sm" role="group" aria-label="Perspective role">
+          <button type="button" data-role="citizen" class="role-btn px-sm py-xs rounded text-label-sm font-label text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Citizen</span>
+          </button>
+          <span class="text-outline select-none" aria-hidden="true">|</span>
+          <button type="button" data-role="engineer" class="role-btn px-sm py-xs rounded text-label-sm font-label text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Engineer</span>
+          </button>
+          <span class="text-outline select-none" aria-hidden="true">|</span>
+          <button type="button" data-role="commissioner" aria-pressed="true" class="role-btn px-sm py-xs rounded text-label-sm font-label bg-surface-subtle text-on-surface font-medium whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Commissioner</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-xl flex flex-col gap-xl">
+
+    <!-- Page Title & Zone Filter -->
+    <section class="flex flex-wrap items-end justify-between gap-md">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          Ward allocation equity
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+          Comparing FY 2026–27 capital spend per resident against residual infrastructure risk across 60 wards
+        </p>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <label for="zone-filter" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Zone</label>
+        <select id="zone-filter" class="rounded border border-outline bg-surface-card text-on-surface font-label text-label-md py-xs pl-md pr-xl focus:border-primary focus:ring-0 transition-colors duration-state-change">
+          <option value="all">All zones (10 wards)</option>
+          <option value="North">North</option>
+          <option value="Central">Central</option>
+          <option value="South">South</option>
+          <option value="Coastal">Coastal</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Three Calm Summary Areas -->
+    <section aria-label="Equity summary" class="grid grid-cols-3 border border-outline rounded bg-surface-card divide-x divide-outline">
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Ward coverage</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">38 of 60 wards</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">63.3% funded</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface" style="width: 63.3%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">22 wards awaiting Q2–Q3 release</span>
+      </div>
+
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Per-capita allocation</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹740 median</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">₹412 – ₹1,180</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface-muted" style="width: 62%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Gini dispersion index: 0.19 (within 0.25 cap)</span>
+      </div>
+
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Underserved high-risk</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">4 wards</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Below ₹450 / resident</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full overflow-hidden flex">
+          <div class="h-full bg-risk-high" style="width: 40%"></div>
+          <div class="h-full bg-risk-elevated" style="width: 60%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Flagged for Q2 reserve rebalancing</span>
+      </div>
+    </section>
+
+    <!-- Primary Content: Single-line Ward List + Click-to-Inspect Drawer -->
+    <section class="grid grid-cols-12 gap-lg items-start">
+
+      <!-- Left: Ward Equity Table (8 cols) -->
+      <div class="col-span-8 flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-md">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Ward distribution</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Select a ward to inspect 3-year balance</span>
+        </div>
+
+        <!-- COMPONENT: table-interactive -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full border border-outline rounded bg-surface-card overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline bg-surface">
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                  <span data-design-text-token="label-sm">Ward</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-24">
+                  <span data-design-text-token="label-sm">Zone</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right w-28">
+                  <span data-design-text-token="label-sm">Population</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-28">
+                  <span data-design-text-token="label-sm">Peak risk</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right w-28">
+                  <span data-design-text-token="label-sm">Allocated</span>
+                </th>
+                <th scope="col" class="py-sm pl-sm pr-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right w-28">
+                  <span data-design-text-token="label-sm">Per capita</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="equity-rows" class="divide-y divide-outline"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Ward Inspection Drawer (4 cols) -->
+      <aside data-component-id="drawer-right" data-component-type="drawer" data-component-variant="right" aria-labelledby="eq-detail-title" class="col-span-4 border border-outline rounded bg-surface-card p-lg flex flex-col gap-lg sticky top-lg">
+        <header class="flex items-start justify-between gap-md pb-md border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <span id="eq-detail-code" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider tabular-nums">Ward 49 · South Zone</span>
+            <h2 id="eq-detail-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Kankanady</h2>
+          </div>
+        </header>
+
+        <div class="grid grid-cols-2 gap-md pb-md border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Peak ward risk</span>
+            <span class="inline-flex items-center gap-sm font-headline text-title-md text-on-surface tabular-nums">
+              <span id="eq-detail-swatch" class="w-2.5 h-2.5 rounded-sm bg-risk-high inline-block"></span>
+              <span id="eq-detail-risk" data-design-text-token="title-md">High · 75</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">FY 26–27 per capita</span>
+            <span id="eq-detail-pc" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">₹400</span>
+          </div>
+        </div>
+
+        <dl class="flex flex-col gap-md text-body-sm">
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Census population</dt>
+            <dd id="eq-detail-pop" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">22,000</dd>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">3-year cumulative spend</dt>
+            <dd id="eq-detail-3yr" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">₹2.14 Cr (below median)</dd>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Open priority jobs</dt>
+            <dd id="eq-detail-jobs" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">2 drains · 1 road</dd>
+          </div>
+          <div class="flex flex-col gap-xs pt-sm border-t border-outline">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Equity note</dt>
+            <dd id="eq-detail-note" data-design-text-token="body-sm" class="text-on-surface leading-relaxed">
+              Kankanady received 46% below city median per-capita capital over FY 23–25 despite hospital-corridor flood exposure.
+            </dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-sm pt-md border-t border-outline">
+          <button id="btn-prioritise-ward" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center px-md py-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+            <span id="btn-prioritise-label" data-design-text-token="label-md">Prioritise ward in Q2 reserve</span>
+          </button>
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <script>
+    const WARDS = [
+      {
+        id: 'W49', name: 'Ward 49 · Kankanady', shortName: 'Kankanady', zone: 'South',
+        pop: '22,000', riskTier: 'High', riskScore: 75, riskBg: 'bg-risk-high',
+        allocated: '₹88.0 L', perCapita: '₹400', threeYr: '₹2.14 Cr (below median)',
+        jobs: '2 drains · 1 road',
+        note: 'Kankanady received 46% below city median per-capita capital over FY 23–25 despite hospital-corridor flood exposure.'
+      },
+      {
+        id: 'W16', name: 'Ward 16 · Derebail', shortName: 'Derebail', zone: 'North',
+        pop: '18,400', riskTier: 'Severe', riskScore: 92, riskBg: 'bg-risk-severe',
+        allocated: '₹1.42 Cr', perCapita: '₹772', threeYr: '₹4.10 Cr (near median)',
+        jobs: '1 culvert · 1 streetlight',
+        note: 'Allocation driven by NH-66 culvert failure risk; per-capita spend aligns with city median.'
+      },
+      {
+        id: 'W44', name: 'Ward 44 · Bunder', shortName: 'Bunder', zone: 'Coastal',
+        pop: '24,100', riskTier: 'Severe', riskScore: 89, riskBg: 'bg-risk-severe',
+        allocated: '₹64.0 L', perCapita: '₹266', threeYr: '₹1.95 Cr (underserved)',
+        jobs: '1 water main · 2 drains',
+        note: 'High commercial density and ageing cast-iron water mains; strong candidate for Q2 supplemental drain grant.'
+      },
+      {
+        id: 'W51', name: 'Ward 51 · Alape', shortName: 'Alape', zone: 'South',
+        pop: '19,800', riskTier: 'Severe', riskScore: 86, riskBg: 'bg-risk-severe',
+        allocated: '₹1.15 Cr', perCapita: '₹581', threeYr: '₹3.20 Cr (near median)',
+        jobs: '1 underpass drain',
+        note: 'Padil underpass drainage serves eastern catchment ambulance and commuter routes.'
+      },
+      {
+        id: 'W22', name: 'Ward 22 · Kadri', shortName: 'Kadri', zone: 'Central',
+        pop: '20,500', riskTier: 'High', riskScore: 81, riskBg: 'bg-risk-high',
+        allocated: '₹2.10 Cr', perCapita: '₹1,024', threeYr: '₹5.40 Cr (above median)',
+        jobs: '1 arterial road',
+        note: 'Arterial bus corridor serves 8 neighbouring wards; above-median spend reflects citywide transit load.'
+      },
+      {
+        id: 'W03', name: 'Ward 03 · Surathkal', shortName: 'Surathkal', zone: 'Coastal',
+        pop: '16,900', riskTier: 'High', riskScore: 78, riskBg: 'bg-risk-high',
+        allocated: '₹48.5 L', perCapita: '₹287', threeYr: '₹2.05 Cr (underserved)',
+        jobs: '1 market building · 1 road',
+        note: 'Coastal salt corrosion accelerates structural wear; flagged for Q2 reserve top-up.'
+      },
+      {
+        id: 'W58', name: 'Ward 58 · Jeppinamogaru', shortName: 'Jeppinamogaru', zone: 'South',
+        pop: '19,300', riskTier: 'Elevated', riskScore: 59, riskBg: 'bg-risk-elevated',
+        allocated: '₹1.35 Cr', perCapita: '₹699', threeYr: '₹3.60 Cr (near median)',
+        jobs: '1 feeder road',
+        note: 'Netravati embankment feeder road maintains balanced per-capita parity.'
+      },
+      {
+        id: 'W42', name: 'Ward 42 · Dongerkery', shortName: 'Dongerkery', zone: 'Central',
+        pop: '14,500', riskTier: 'Elevated', riskScore: 64, riskBg: 'bg-risk-elevated',
+        allocated: '₹19.2 L', perCapita: '₹132', threeYr: '₹2.90 Cr (near median)',
+        jobs: '1 high-mast array',
+        note: 'Low FY 26–27 spend offset by completed stormwater works in FY 24–25.'
+      },
+      {
+        id: 'W35', name: 'Ward 35 · Bendoor', shortName: 'Bendoor', zone: 'Central',
+        pop: '11,200', riskTier: 'Moderate', riskScore: 44, riskBg: 'bg-risk-moderate',
+        allocated: '₹14.8 L', perCapita: '₹132', threeYr: '₹3.15 Cr (near median)',
+        jobs: '1 sluice valve',
+        note: 'Minor mechanical replacement; infrastructure condition remains stable.'
+      },
+      {
+        id: 'W28', name: 'Ward 28 · Mannagudda', shortName: 'Mannagudda', zone: 'Central',
+        pop: '15,100', riskTier: 'Low', riskScore: 26, riskBg: 'bg-risk-low',
+        allocated: '₹9.4 L', perCapita: '₹62', threeYr: '₹3.80 Cr (near median)',
+        jobs: '1 ward office',
+        note: 'Routine maintenance only; no severe or high-risk backlog.'
+      }
+    ];
+
+    let selectedId = 'W49';
+    let activeZone = 'all';
+    const tbody = document.getElementById('equity-rows');
+    const zoneFilter = document.getElementById('zone-filter');
+
+    function renderRows() {
+      const filtered = activeZone === 'all' ? WARDS : WARDS.filter(w => w.zone === activeZone);
+      if (filtered.length && !filtered.some(w => w.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      tbody.innerHTML = filtered.map(w => {
+        const isSelected = w.id === selectedId;
+        return `
+          <tr
+            data-ward-id="${w.id}"
+            aria-selected="${isSelected}"
+            class="${isSelected ? 'bg-surface-subtle' : 'hover:bg-surface-subtle'} cursor-pointer transition-colors duration-state-change"
+          >
+            <td class="py-sm px-md font-body text-body-md text-on-surface ${isSelected ? 'font-medium' : ''} whitespace-nowrap">
+              <span data-design-text-token="body-md">${w.name}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+              <span data-design-text-token="body-sm">${w.zone}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted text-right tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-sm">${w.pop}</span>
+            </td>
+            <td class="py-sm px-sm whitespace-nowrap">
+              <span class="inline-flex items-center gap-sm font-label text-label-sm text-on-surface tabular-nums">
+                <span class="w-2.5 h-2.5 rounded-sm ${w.riskBg} inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">${w.riskTier} · ${w.riskScore}</span>
+              </span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-md text-on-surface text-right tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-md">${w.allocated}</span>
+            </td>
+            <td class="py-sm pl-sm pr-md font-body text-body-md text-on-surface text-right tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-md">${w.perCapita}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('tr').forEach(row => {
+        row.addEventListener('click', () => {
+          selectedId = row.dataset.wardId;
+          renderRows();
+          renderDetail();
+        });
+      });
+    }
+
+    function renderDetail() {
+      const w = WARDS.find(item => item.id === selectedId);
+      if (!w) return;
+      document.getElementById('eq-detail-code').textContent = `${w.id.replace('W', 'Ward ')} · ${w.zone} Zone`;
+      document.getElementById('eq-detail-title').textContent = w.shortName;
+      document.getElementById('eq-detail-swatch').className = `w-2.5 h-2.5 rounded-sm ${w.riskBg} inline-block`;
+      document.getElementById('eq-detail-risk').textContent = `${w.riskTier} · ${w.riskScore}`;
+      document.getElementById('eq-detail-pc').textContent = w.perCapita;
+      document.getElementById('eq-detail-pop').textContent = w.pop;
+      document.getElementById('eq-detail-3yr').textContent = w.threeYr;
+      document.getElementById('eq-detail-jobs').textContent = w.jobs;
+      document.getElementById('eq-detail-note').textContent = w.note;
+      document.getElementById('btn-prioritise-label').textContent = 'Prioritise ward in Q2 reserve';
+    }
+
+    zoneFilter.addEventListener('change', (e) => {
+      activeZone = e.target.value;
+      renderRows();
+      renderDetail();
+    });
+
+    document.getElementById('btn-prioritise-ward').addEventListener('click', () => {
+      document.getElementById('btn-prioritise-label').textContent = 'Flagged for Q2 reserve';
+    });
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(b => {
+          b.classList.remove('bg-surface-subtle', 'text-on-surface', 'font-medium');
+          b.classList.add('text-on-surface-muted');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('bg-surface-subtle', 'text-on-surface', 'font-medium');
+        btn.classList.remove('text-on-surface-muted');
+        btn.setAttribute('aria-pressed', 'true');
+      });
+    });
+
+    renderRows();
+    renderDetail();
+  </script>
+
+
+</body></html>

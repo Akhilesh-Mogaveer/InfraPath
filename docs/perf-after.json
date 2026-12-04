@@ -1,0 +1,5 @@
+{"note": "First Briefing load after the declutter pass. Same method as perf-before.json: production build (vite preview), cache disabled, 1440x900, local API. Three runs; timings on a laptop vary by a few hundred ms.",
+ "runs": [{"queueMs": 1346, "mapMs": 1434}, {"queueMs": 1276, "mapMs": 1363}, {"queueMs": 597, "mapMs": 1970}],
+ "appKB": 724, "basemapKB": 152,
+ "detail": {"js": "455 KB", "api map/assets": "133 KB", "fonts": "86 KB", "api map/scores": "25 KB", "css": "18 KB", "api map/layers": "3 KB"},
+ "bundleKB": {"CityMap": 1101, "index": 453, "maplibre-worker": 557, "Briefing": 26, "Policy": 15, "Planner": 14}}

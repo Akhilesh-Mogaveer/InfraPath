@@ -1,7 +1,6 @@
 """Domain constants shared by the seed builder and the engine."""
 from __future__ import annotations
 
-ASSET_TYPES = ("road", "drain", "streetlight", "water", "building")
 
 TYPE_PREFIX = {"road": "R", "drain": "D", "streetlight": "L", "water": "W", "building": "B"}
 

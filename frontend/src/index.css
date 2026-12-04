@@ -4,7 +4,7 @@
   html, body, #root { height: 100%; }
   body {
     margin: 0;
-    background: var(--color-paper);
+    background: var(--color-frame);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -32,7 +32,7 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--color-paper-2) 0%, #ECE8DE 50%, var(--color-paper-2) 100%);
+  background: linear-gradient(90deg, var(--color-paper-2) 0%, #F3F4F6 50%, var(--color-paper-2) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 3px;
@@ -41,9 +41,25 @@
 
 input[type="range"] { accent-color: var(--color-accent); }
 
-.maplibregl-ctrl-attrib { font-size: 10px; background: rgba(250, 248, 244, 0.85) !important; }
+.maplibregl-ctrl-attrib { font-size: 10px; background: rgba(255, 255, 255, 0.85) !important; }
 .maplibregl-ctrl-group { border-radius: 4px !important; box-shadow: none !important; border: 1px solid var(--color-rule-2); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Guide links: briefly mark the part of the panel a link points to. */
+@keyframes section-flash { 0%, 60% { background: var(--color-accent-soft); } 100% { background: transparent; } }
+.section-flash { animation: section-flash 1.8s ease-out; }
+
+/* Press feedback for filled and outlined buttons: a small give under the pointer, never on rows. */
+.btn { transition: background-color 120ms, border-color 120ms, color 120ms, transform 120ms var(--ease-out-quart); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* Live calculation: the working indicator and the trailing dots. */
+.calc-spin { animation: calc-spin 0.7s linear infinite; }
+@keyframes calc-spin { to { transform: rotate(360deg); } }
+.calc-dots span { animation: calc-dot 1.2s infinite; opacity: 0.2; }
+.calc-dots span:nth-child(2) { animation-delay: 0.2s; }
+.calc-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes calc-dot { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }

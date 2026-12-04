@@ -24,7 +24,9 @@ from .engine.equity import SILENT_THRESHOLD
 from .engine import monsoon
 from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, max_priority
 from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
-from .repository import now
+from .repository import HASHED_FIELDS, now
+from .auth import router as auth_router
+from .ops import router as ops_router
 
 engine: Engine | None = None
 
@@ -33,6 +35,11 @@ engine: Engine | None = None
 async def lifespan(app: FastAPI):
     global engine
     engine = Engine()
+    map_assets()  # build the lean map geometry once, before the first visitor asks for it
+    from .auth import accounts
+    accounts()  # seed the demo sign-in accounts
+    from .ops import seed_history
+    seed_history()
     yield
 
 
@@ -69,13 +76,34 @@ def meta():
     }
 
 
+# about 5 m at Mangaluru's latitude; 5 decimals is about 1 m, finer than the map ever draws
+_SIMPLIFY_DEG = 4.5e-5
+
+
+def _round_coords(c):
+    return round(c, 5) if isinstance(c, float) else [_round_coords(x) for x in c]
+
+
+def _lean(geojson: dict) -> dict:
+    """Map-only copy of a geometry: simplified to about 5 m and rounded to 5 decimals."""
+    from shapely.geometry import mapping, shape
+
+    if geojson["type"] != "Point":
+        geojson = mapping(shape(geojson).simplify(_SIMPLIFY_DEG, preserve_topology=True))
+    return {"type": geojson["type"], "coordinates": _round_coords(json.loads(json.dumps(geojson["coordinates"])))}
+
+
 @api.get("/map/assets")
 def map_assets():
     """Static geometry for every asset (cache-friendly); scores come from /map/scores."""
     e = E()
-    feats = [{"type": "Feature", "id": i, "properties": {"id": a["id"], "type": a["type"], "provisional": a.get("provisional", False)},
-              "geometry": a["_geojson"]} for i, a in enumerate(e.assets.values())]
-    return JSONResponse({"type": "FeatureCollection", "features": feats})
+    cached = getattr(e, "_map_assets", None)
+    if cached is None or cached[0] != len(e.assets):
+        feats = [{"type": "Feature", "id": i, "properties": {"id": a["id"], "type": a["type"], "provisional": a.get("provisional", False)},
+                  "geometry": _lean(a["_geojson"])} for i, a in enumerate(e.assets.values())]
+        cached = (len(e.assets), json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")))
+        e._map_assets = cached
+    return Response(cached[1], media_type="application/json")
 
 
 @api.get("/map/scores")
@@ -93,7 +121,7 @@ def map_layers():
     for f in zones["features"]:
         z = s.zones[f["properties"]["id"]]
         f["properties"].update(silent=z["silent"], Q=z["Q"])
-    return {"zones": zones, "borders": e.borders_fc, "pois": e.pois_fc, "flood": e.flood_fc}
+    return {"zones": zones, "flood": {**e.flood_fc, "features": [{**f, "geometry": _lean(f["geometry"])} for f in e.flood_fc["features"]]}}
 
 
 # ---------------------------------------------------------------- briefing
@@ -363,6 +391,44 @@ def list_packages():
                       for p in E().repo.packages()[:20]]}
 
 
+def _signoff(pid: str) -> dict | None:
+    return E().repo.get(f"signoff:{pid}")
+
+
+@api.get("/packages/latest")
+def latest_package():
+    """The most recent package with its totals and sign-off, for the Commissioner home page."""
+    p = E().repo.latest_package()
+    if not p:
+        return {"package": None}
+    r = p["result"]
+    keep = ("id", "budget_inr", "crews", "days", "crew_capacity", "zone_cap_pct", "method", "solve_seconds",
+            "policy_version", "totals", "fcfs", "multiplier", "must_include", "by_zone", "generated_at")
+    return {"package": {k: r.get(k) for k in keep} | {"params": p["params"], "signoff": _signoff(p["id"])}}
+
+
+class SignoffIn(BaseModel):
+    actor_role: str = ""
+    note: str = Field("", max_length=300)
+
+
+@api.post("/packages/{pid}/signoff")
+def signoff_package(pid: str, body: SignoffIn):
+    """Marks a package ready for council. Only the commissioner may do this, once per package.
+    The printed PDF still carries a blank wet-signature block; this records the in-app approval."""
+    e = E()
+    if body.actor_role != "commissioner":
+        raise HTTPException(403, "Only the commissioner can sign off a work package.")
+    if not e.repo.package(pid):
+        raise HTTPException(404, f"No work package {pid}.")
+    if _signoff(pid):
+        raise HTTPException(409, f"{pid} is already signed off.")
+    rec = {"package_id": pid, "by": "Commissioner", "at": now().isoformat(), "note": body.note.strip(),
+           "policy_version": e.snapshot.weights_version}
+    e.repo.set(f"signoff:{pid}", rec)
+    return {"ok": True, "signoff": rec, "message": f"{pid} signed off for council."}
+
+
 # ---------------------------------------------------------------- equity
 @api.get("/equity")
 def equity():
@@ -524,6 +590,12 @@ def verify_overrides():
     return E().repo.verify_ledger()
 
 
+@api.get("/overrides/verify/steps")
+def verify_overrides_steps():
+    """Each entry's link and recomputed hash, in ledger order, for the live check on the ledger tab."""
+    return {"items": E().repo.verify_ledger_steps(), "fields": list(HASHED_FIELDS)}
+
+
 @api.get("/overrides/export.csv")
 def export_overrides(asset: str | None = None, approver: str | None = None):
     import csv
@@ -567,6 +639,8 @@ def demo_rain(body: RainIn):
 @api.post("/demo/reset")
 def demo_reset():
     secs = E().reset()
+    from .ops import seed_history
+    seed_history()
     return {"ok": True, "seconds": secs}
 
 
@@ -590,7 +664,7 @@ def export_pdf(packageId: str | None = None, variant: Literal["full", "summary"]
     pkg = e.repo.package(packageId) if packageId else e.repo.latest_package()
     if not pkg:
         raise HTTPException(404, "Compute a work package first.")
-    data = build_pdf(pkg["result"], e.repo.ledger(), e, _versions(), variant=variant, verify=e.repo.verify_ledger())
+    data = build_pdf({**pkg["result"], "signoff": _signoff(pkg["id"])}, e.repo.ledger(), e, _versions(), variant=variant, verify=e.repo.verify_ledger())
     kind = "report" if variant == "summary" else "justification"
     fname = f"InfraPath-{kind}-{pkg['id']}.pdf"
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{fname}"'})
@@ -604,6 +678,8 @@ def health():
 
 
 app.include_router(api)
+app.include_router(auth_router)
+app.include_router(ops_router)
 app.include_router(m1_reports_router)
 app.include_router(m1_assets_router)
 app.include_router(m1_cases_router)
