@@ -21,7 +21,7 @@ async function mapIdle(page: Page) {
   await page.waitForFunction(() => {
     const m = (window as any).__map;
     return m && m.getSource("assets") && m.loaded();
-  }, null, { timeout: 30_000 }).catch(() => {});
+  }, null, { timeout: 12_000 }).catch(() => {}); // tiles may keep streaming; screenshots do not need every tile
   await page.waitForTimeout(600);
 }
 
@@ -31,16 +31,21 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("demo script", async ({ browser, request }) => {
-  // 1. Briefing loads fast
+  test.setTimeout(240_000);
+  // 1. Briefing loads fast, in demo mode with the monsoon scenario on
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const errors = watchConsole(page);
   const t0 = Date.now();
   await page.goto("/");
-  await expect(page.getByRole("list", { name: "Maintenance queue, ranked" }).locator("li").first()).toBeVisible();
+  const queueList = page.getByRole("list", { name: "Maintenance queue, ranked" });
+  await expect(queueList.locator("li").first()).toBeVisible();
   const loadMs = Date.now() - t0;
   console.log(`Briefing queue visible in ${loadMs} ms`);
   expect(loadMs).toBeLessThan(5000);
+  await expect(page.getByText("Heavy rain forecast", { exact: true })).toBeVisible();
+  const rows = queueList.locator("button[data-row]");
+  await expect(rows.first()).toContainText("D-14");
   await mapIdle(page);
   await shot(page, "01-briefing");
 
@@ -52,11 +57,12 @@ test("demo script", async ({ browser, request }) => {
   await expect(cp.getByRole("heading", { name: "Report a problem" })).toBeVisible();
   await cp.waitForTimeout(1500);
   await shot(cp, "06-citizen-report");
-  await cp.locator("#photo").setInputFiles(FIXTURE);
+  await cp.getByRole("button", { name: "Use sample photo" }).click();
+  await expect(cp.getByAltText("Your photo of the problem")).toBeVisible();
   await cp.getByText("Drain blockage", { exact: true }).click();
   await cp.getByRole("button", { name: "Send report" }).click();
   await expect(cp.getByRole("heading", { name: /Joined case C-\d+ on drain reach D-14/ })).toBeVisible();
-  await expect(cp.getByText("Here’s why")).toBeVisible();
+  await expect(cp.getByText("Why it is ranked here")).toBeVisible();
   await shot(cp, "07-citizen-result");
   await cp.getByRole("link", { name: /Track case/ }).click();
   await expect(cp.getByText("Why it is ranked here")).toBeVisible();
@@ -65,11 +71,19 @@ test("demo script", async ({ browser, request }) => {
   expect(await cp.getByText(/rp-\d|dev-\d|demo-citizen/).count()).toBe(0); // no reporter identity
   await mob.close();
 
-  // 3. Open the top item: Why this, why now
+  // citizen report form on a desktop: two columns
+  const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await desk.goto("/report");
+  await expect(desk.getByRole("heading", { name: "Report a problem" })).toBeVisible();
+  await desk.waitForTimeout(1500);
+  await shot(desk, "10-citizen-report-desktop");
+  await desk.close();
+
+  // 3. Open the top item: Why this, why now. The queue stays in view beside the panel.
   await page.reload();
-  const rows = page.getByRole("list", { name: "Maintenance queue, ranked" }).locator("button[data-row]");
   await rows.first().click();
   await expect(page.getByRole("dialog").getByText("Why this, why now")).toBeVisible();
+  await expect(rows.nth(5)).toBeInViewport();
   await page.waitForTimeout(1300);
   await shot(page, "02-asset-panel");
   await page.keyboard.press("Escape");
@@ -82,8 +96,11 @@ test("demo script", async ({ browser, request }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // 4. Heavy rain via the demo panel: D-14 climbs to #1
+  // 4. Rain: off, the Kottara road leads; on, D-14 climbs to #1
   await page.keyboard.press("d");
+  await page.getByLabel("Simulate heavy rain").uncheck();
+  await expect(page.getByText("Heavy rain forecast", { exact: true })).toHaveCount(0);
+  await expect(rows.first()).not.toContainText("D-14");
   await page.getByLabel("Simulate heavy rain").check();
   await expect(page.getByText("Heavy rain forecast", { exact: true })).toBeVisible();
   await expect(rows.first()).toContainText("D-14");
@@ -106,16 +123,21 @@ test("demo script", async ({ browser, request }) => {
   await mapIdle(page);
   await shot(page, "04-equity");
 
-  // 6. Planner: ₹15 lakh, 4 crews, 7 days
+  // 6. Planner: ₹15 lakh, 4 crews, 7 days, at most 40 % in any one zone
   await page.getByRole("link", { name: "Work package" }).click();
   await page.getByLabel("Budget").fill("15");
   await page.getByLabel("Crews").fill("4");
   await page.getByLabel("Working days").fill("7");
+  await page.getByLabel("Most any one zone can take").fill("40");
   await page.getByRole("button", { name: "Compute package" }).click();
   await expect(page.getByText(/more risk removed than funding complaints/)).toBeVisible();
   const mult = await page.locator("aside p.text-3xl").innerText();
   console.log(`Multiplier vs FCFS: ${mult}`);
   expect(parseFloat(mult)).toBeGreaterThan(1);
+  const share = await page.getByText(/Largest zone share/).innerText();
+  console.log(share);
+  expect(Number(share.match(/(\d+) % of the budget/)![1])).toBeLessThanOrEqual(40);
+  await expect(page.getByRole("columnheader", { name: "Queue rank" })).toBeVisible();
   await mapIdle(page);
   await shot(page, "05-planner");
   const pdfHref = await page.getByRole("link", { name: "Export justification PDF" }).getAttribute("href");
@@ -125,18 +147,24 @@ test("demo script", async ({ browser, request }) => {
   await rows.nth(9).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByLabel(/Move from rank/).fill("2");
-  await dlg.getByRole("button", { name: "Record override" }).isDisabled();
   await dlg.getByLabel("Reason, recorded in the ledger").fill("short");
   await expect(dlg.getByRole("button", { name: "Record override" })).toBeDisabled();
-  await dlg.getByLabel("Reason, recorded in the ledger").fill("For the Dasara procession route");
-  await dlg.getByLabel("Approver").selectOption("Commissioner");
+  await dlg.getByLabel("Reason, recorded in the ledger").fill("Access road for the school reopening on Monday");
+  await dlg.getByLabel("Approver").selectOption("Executive Engineer (Roads)");
   await dlg.getByRole("button", { name: "Record override" }).click();
   await expect(dlg.getByText(/Override recorded/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(rows.nth(1).getByText(/Overridden/)).toBeVisible();
   await page.getByRole("link", { name: "Policy & ledger" }).click();
-  await expect(page.locator("table").getByText("“For the Dasara procession route”")).toBeVisible();
+  const ledger = page.locator("table").last();
+  await expect(ledger.getByText("“Access road for the school reopening on Monday”")).toBeVisible();
+  await expect(ledger.getByText("“Moved up for Dasara procession route”")).toBeVisible();
+  // live preview before saving
+  await page.getByLabel("Equity", { exact: true }).focus();
+  await page.keyboard.press("Home");
+  await expect(page.getByText(/jobs? change rank/)).toBeVisible();
   await shot(page, "09-policy-ledger");
+  await page.getByRole("button", { name: "Discard changes" }).click();
 
   // 8. Justification PDF
   const pdf = await request.get(pdfHref!);
@@ -145,7 +173,7 @@ test("demo script", async ({ browser, request }) => {
   expect(body.subarray(0, 4).toString()).toBe("%PDF");
   fs.writeFileSync(path.join(SHOTS, "..", "justification-sample.pdf"), body);
 
-  // 9. Reset from the demo panel in under 3 s
+  // 9. Reset from the demo panel in under 3 s: back to the one seeded override
   await page.keyboard.press("d");
   const r0 = Date.now();
   await page.getByRole("button", { name: "Reset demo data" }).click();
@@ -153,7 +181,8 @@ test("demo script", async ({ browser, request }) => {
   const resetMs = Date.now() - r0;
   console.log(`Reset round-trip ${resetMs} ms`);
   expect(resetMs).toBeLessThan(3000);
-  await expect(page.getByText("No overrides yet.", { exact: false })).toBeVisible();
+  await expect(ledger.getByText("“Access road for the school reopening on Monday”")).toHaveCount(0);
+  await expect(ledger.getByText("“Moved up for Dasara procession route”")).toBeVisible();
 
   expect(errors, `console errors: ${errors.join("\n")}`).toEqual([]);
   expect(cerr, `citizen console errors: ${cerr.join("\n")}`).toEqual([]);

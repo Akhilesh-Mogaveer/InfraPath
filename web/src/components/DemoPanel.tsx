@@ -28,8 +28,11 @@ export function DemoPanel() {
 
   const done = (msg: string) => { setNote(msg); qc.invalidateQueries(); };
   const reset = useMutation({ mutationFn: api.reset, onSuccess: (r) => { select(null); done(`Demo data restored in ${r.seconds.toFixed(2)} s.`); } });
-  const rain = useMutation({ mutationFn: (on: boolean) => api.rain(on),
-    onSuccess: (s) => done(s.rain.active ? `Heavy rain on: ${s.rain.max_mm} mm ${s.rain.max_day}.` : "Simulated rain off. Using the live forecast.") });
+  // Optimistic toggle state lives in React state so the checkbox flips in the same render as the click.
+  const [rainOn, setRainOn] = useState<boolean | null>(null);
+  const rain = useMutation({ mutationFn: (on: boolean) => api.rain(on), onSettled: () => setRainOn(null),
+    // The response is the new summary: write it to the cache first so the toggle never shows a stale state.
+    onSuccess: (s) => { qc.setQueryData(["summary"], s); done(s.rain.active ? `Heavy rain on: ${s.rain.max_mm} mm ${s.rain.max_day}.` : "Simulated rain off. Using the live forecast."); } });
   const scripted = useMutation({ mutationFn: api.scripted,
     onSuccess: (r) => done(`${r.report_id} joined case ${r.case_id} on ${r.asset_id}: ${r.report_count} reports, rank ${r.rank} of ${r.queue_size}.`) });
 
@@ -45,7 +48,7 @@ export function DemoPanel() {
       <button className={btn} disabled={busy} onClick={() => reset.mutate()}>Reset demo data</button>
       <label className={`${btn} flex items-center justify-between cursor-pointer`}>
         Simulate heavy rain
-        <input type="checkbox" checked={rain.isPending ? !!rain.variables : simulated} disabled={busy && !rain.isPending} onChange={(e) => rain.mutate(e.target.checked)} className="accent-[var(--color-accent)] size-4" />
+        <input type="checkbox" checked={rainOn ?? simulated} disabled={busy && !rain.isPending} onChange={(e) => { setRainOn(e.target.checked); rain.mutate(e.target.checked); }} className="accent-[var(--color-accent)] size-4" />
       </label>
       <button className={btn} disabled={busy} onClick={() => scripted.mutate()}>Submit scripted report at Pumpwell</button>
       <button className={btn} disabled={busy}

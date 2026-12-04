@@ -12,10 +12,10 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from .core import UPLOADS, Engine
+from .core import DEMO_MODE, UPLOADS, Engine
 from .engine.constants import APPROVERS, CATEGORIES, RISK_BREAKS, RISK_LABELS, TYPE_LABEL
 from .engine.equity import SILENT_THRESHOLD
-from .engine.scoring import DEFAULT_WEIGHTS, pof_parts
+from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, pof_parts
 from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
 from .repository import now, overrides as overrides_t, policy_versions as policy_t
 
@@ -55,7 +55,7 @@ def meta():
         "silent_threshold": SILENT_THRESHOLD, "default_weights": DEFAULT_WEIGHTS,
         "zones": [{"id": z["id"], "name": z["name"]} for z in e.zones.values()],
         "seed": e.meta, "backend": e.repo.backend, "severity_model": e.model.name,
-        "stories": e.meta.get("stories", {}),
+        "stories": e.meta.get("stories", {}), "demo_mode": DEMO_MODE,
     }
 
 
@@ -83,7 +83,7 @@ def map_layers():
     for f in zones["features"]:
         z = s.zones[f["properties"]["id"]]
         f["properties"].update(silent=z["silent"], Q=z["Q"])
-    return {"zones": zones, "pois": e.pois_fc, "flood": e.flood_fc}
+    return {"zones": zones, "borders": e.borders_fc, "pois": e.pois_fc, "flood": e.flood_fc}
 
 
 # ---------------------------------------------------------------- briefing
@@ -92,13 +92,14 @@ def summary():
     e = E()
     s = e.snapshot
     open_cases = sum(1 for c in s.case_info.values() if c["open"])
-    high = sum(1 for sc in s.scores.values() if sc.risk_class >= 3)
+    high = sum(1 for sc in s.scores.values() if sc.risk_class >= 3)  # High + Severe
+    severe = sum(1 for sc in s.scores.values() if sc.risk_class >= 4)
     silent = [z for z in s.zones.values() if z["silent"]]
     escalated = sum(1 for q in s.queue if q["type"] == "drain" or (q["type"] == "road" and e.assets[q["asset_id"]].get("flood_zone"))) if s.rain["active"] else 0
     drains_escalated = sum(1 for q in s.queue if q["type"] == "drain") if s.rain["active"] else 0
     return {
         "open_cases": open_cases, "reports_60d": sum(c["n"] for c in s.case_info.values() if c["open"]),
-        "high_risk_assets": high, "assets_total": len(s.scores), "queue_size": len(s.queue),
+        "high_risk_assets": high, "severe_assets": severe, "assets_total": len(s.scores), "queue_size": len(s.queue),
         "silent_wards": [{"id": z["id"], "name": z["name"], "Q": z["Q"]} for z in silent],
         "rain": s.rain, "escalated": escalated, "drains_escalated": drains_escalated,
         "weights_version": s.weights_version, "computed_ms": s.computed_ms, "version": s.version,
@@ -195,12 +196,12 @@ def explain(aid: str):
     cp = {k: v for k, v in sc.cof_parts.items() if not k.startswith("_")}
     return {
         "asset_id": aid, "priority": sc.priority, "risk_class": sc.risk_class,
-        "formula": "Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × (1 + w_q·Q)",
+        "formula": "Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × min(1.25, 1 + w_q·Q)",
         "terms": {
             "PoF": sc.pof, "CoF": sc.cof, "E": sc.E, "D": sc.D, "Q": sc.Q,
             "w_e": w["evidence"], "w_d": w["flood"], "w_q": w["equity"],
             "evidence_factor": round(1 + w["evidence"] * sc.E, 4), "monsoon_factor": round(1 + w["flood"] * sc.D, 4),
-            "equity_factor": round(1 + w["equity"] * sc.Q, 4),
+            "equity_factor": round(min(EQUITY_CAP, 1 + w["equity"] * sc.Q), 4),
         },
         "pof_parts": {k: round(v, 3) for k, v in pof_parts(a).items()},
         "cof_parts": {k: round(v, 3) for k, v in cp.items()},
@@ -279,12 +280,13 @@ class OptimizeIn(BaseModel):
     budget_lakh: float = Field(15, gt=0, le=10000)
     crews: int = Field(4, ge=1, le=200)
     days: int = Field(7, ge=1, le=365)
+    zone_cap_pct: float = Field(40, ge=5, le=100)
 
 
 @api.post("/optimize")
 def optimize(body: OptimizeIn):
     with E().lock:
-        return E().optimize(body.budget_lakh, body.crews, body.days)
+        return E().optimize(body.budget_lakh, body.crews, body.days, body.zone_cap_pct)
 
 
 # ---------------------------------------------------------------- equity
@@ -324,6 +326,20 @@ def get_policy():
     e = E()
     v, w = e.policy()
     return {"version": v, "weights": w, "versions": list(reversed(_versions()))}
+
+
+class PreviewIn(BaseModel):
+    safety: float = Field(ge=0, le=3)
+    flood: float = Field(ge=0, le=3)
+    evidence: float = Field(ge=0, le=3)
+    equity: float = Field(ge=0, le=3)
+    cost_efficiency: float = Field(ge=0, le=1)
+
+
+@api.post("/policy/preview")
+def preview_policy(body: PreviewIn):
+    """Rank changes these weights would cause, without saving a version."""
+    return E().preview_ranks(body.model_dump())
 
 
 @api.put("/policy")

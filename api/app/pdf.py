@@ -304,7 +304,7 @@ def build_pdf(pkg: dict, overrides: list[dict], engine, versions: list[dict]) ->
     w = pkg["weights"]
     labels = [("safety", "Safety: weight of hospitals, schools and markets within 200 m"),
               ("flood", "Flood risk (w<sub>d</sub>)"), ("evidence", "Citizen evidence (w<sub>e</sub>)"),
-              ("equity", "Equity boost for silent wards (w<sub>q</sub>)"), ("cost_efficiency", "Cost-efficiency preference in the optimizer")]
+              ("equity", "Equity boost, capped at ×1.25 (w<sub>q</sub>)"), ("cost_efficiency", "Cost-efficiency preference in the optimizer")]
     story.append(_table([["Weight", "Value"]] + [[_P(l, "cell"), _P(f"{w[k]:.2f}", "cellr")] for k, l in labels],
                         [cw - 30 * mm, 30 * mm], align_right_cols=(1,)))
     story += [Spacer(1, 6 * mm), _P("Version history", "h3")]
@@ -331,10 +331,11 @@ def build_pdf(pkg: dict, overrides: list[dict], engine, versions: list[dict]) ->
         ("D, delay and monsoon risk (0–1)", "When any day in the 3-day forecast exceeds 25 mm, D equals the asset's rain sensitivity: "
          "drain 1.0, road in a flood zone 0.7, other road 0.3, water line and building 0.2, streetlight 0.05. "
          "Otherwise D is a quarter of that, scaled by forecast rain."),
-        ("Q, equity boost (0–1)", "For each zone, risk percentile (mean priority of its assets) minus complaint percentile "
-         "(reports per asset), floored at zero. Zones with Q above 0.25 are flagged as silent, and their assets receive the boost."),
+        ("Q, equity boost (0–1)", "For each zone, risk percentile (mean PoF × CoF of its assets) minus complaint percentile "
+         "(reports per asset), floored at zero. Every asset in the zone is multiplied by 1 + w_q·Q, capped at 1.25. "
+         "Zones with Q above 0.25 are labelled silent wards."),
         ("Work package", "0/1 knapsack: maximise Σ priority × risk reduction (adjusted by the cost-efficiency weight) "
-         "subject to cost ≤ budget and crew-days ≤ crews × days, solved exactly with a mixed-integer solver under a "
+         "subject to cost ≤ budget, crew-days ≤ crews × days and a per-zone share of the budget, solved exactly with a mixed-integer solver under a "
          "3-second limit; greedy value-per-rupee is the fallback."),
         ("First-come-first-served baseline", "Open complaints funded in order of their first report until budget or crew time "
          "runs out. The multiplier is risk removed by this package divided by risk removed by that baseline."),

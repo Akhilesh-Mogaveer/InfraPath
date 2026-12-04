@@ -1,6 +1,6 @@
 """F3 — Cross-asset risk score with per-factor contributions and a deterministic reason line.
 
-    Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × (1 + w_q·Q)
+    Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × min(1.25, 1 + w_q·Q)
 
 PoF and CoF are on a 1-5 scale. E, D and Q are in [0, 1]. Contributions are the
 share of log(Priority) each factor accounts for, so they always sum to 100 %
@@ -27,6 +27,10 @@ SENSITIVE_WEIGHT = {"hospital": 1.0, "school": 0.85, "market": 0.7}
 SENSITIVE_LABEL = {"hospital": "a hospital", "school": "a school", "market": "a market"}
 
 CURRENT_YEAR = 2026
+
+# The equity boost can lift an asset by at most 25 %: it corrects for silence, it never
+# outweighs condition or consequence.
+EQUITY_CAP = 1.25
 
 
 def rain_sensitivity(a: dict) -> float:
@@ -119,7 +123,7 @@ def score(a: dict, weights: dict, E: float, D: float, Q: float, condition: float
     c, cp = cof(a, weights)
     fe = 1 + weights["evidence"] * E
     fd = 1 + weights["flood"] * D
-    fq = 1 + weights["equity"] * Q
+    fq = min(EQUITY_CAP, 1 + weights["equity"] * Q)
     pr = p * c * fe * fd * fq
     logs = {
         "condition": math.log(p),
@@ -194,7 +198,8 @@ def _monsoon_phrase(rain: dict, D: float) -> str:
     return "rain-sensitive ahead of the monsoon"
 
 
-def reason(a: dict, s: Score, rain: dict, zone_name: str, n_reports: int, n_strong: int, eff: float) -> str:
+def reason(a: dict, s: Score, rain: dict, zone_name: str, n_reports: int, n_strong: int, eff: float,
+           with_equity: bool = True) -> str:
     phrases = {
         "condition": _condition_phrase(a),
         "consequence": _consequence_phrase(a, s.cof_parts),
@@ -206,6 +211,8 @@ def reason(a: dict, s: Score, rain: dict, zone_name: str, n_reports: int, n_stro
     chosen = [k for k, v in ranked[:3] if v > 0.02]
     if len(ranked) > 3 and ranked[3][1] >= 0.12:
         chosen.append(ranked[3][0])
+    if not with_equity:
+        chosen = [k for k in chosen if k != "equity"] or [ranked[0][0]]
     order = ["condition", "consequence", "monsoon", "evidence", "equity"]
     chosen.sort(key=order.index)
     text = ", ".join(phrases[k] for k in chosen)

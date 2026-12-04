@@ -29,9 +29,11 @@ export function Briefing() {
       <RainBanner s={summary.data} />
       <KeyFigures s={summary.data} loading={summary.isLoading} />
       <div className="relative flex-1 min-h-0 grid grid-cols-[1fr_minmax(420px,34%)]">
-        <div className="relative min-h-0">
+        <div className="relative min-h-0 overflow-hidden">
           <CityMap className="absolute inset-0" onAssetClick={openById} />
           <MapLegend />
+          {/* The panel overlays the map, never the queue, so the ranking stays in view. */}
+          <AnimatePresence>{selected && <AssetPanel key={selected} id={selected} onClose={() => select(null)} />}</AnimatePresence>
         </div>
         <section aria-labelledby="queue-h" className="relative min-h-0 flex flex-col border-l border-rule bg-paper">
           <div className="px-4 pt-3 pb-2 border-b border-rule">
@@ -52,7 +54,6 @@ export function Briefing() {
           </div>
           <p className="px-4 py-1.5 border-t border-rule text-2xs text-muted">↑ ↓ to move, Enter to open, Esc to close</p>
         </section>
-        <AnimatePresence>{selected && <AssetPanel key={selected} id={selected} onClose={() => select(null)} />}</AnimatePresence>
       </div>
     </div>
   );
@@ -72,7 +73,7 @@ function MapLegend() {
       </div>
       <div className="flex items-center gap-3">
         <span className="flex items-center gap-1"><span className="inline-block w-3.5 h-2.5 hatch border border-[#6B5F3F]" />Silent ward</span>
-        <span className="flex items-center gap-1"><span className="inline-block w-3.5 h-2.5 border border-dashed border-[#5D8AA5] bg-[#7FA6BE]/15" />Flood-prone</span>
+        <span className="flex items-center gap-1"><span className="inline-block w-3.5 h-2.5 bg-[#7FA6BE]/35" />Flood-prone</span>
         <span className="flex items-center gap-1"><span className="inline-block w-3.5 h-0.5 bg-[#C2BDB0]" />Not in queue</span>
       </div>
     </div>
