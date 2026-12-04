@@ -306,7 +306,7 @@ export interface Track {
   first_at: string;
   last_at: string;
   reports: ReportView[];
-  track: string;
+  geometry: GeoJSON.Geometry;
 }
 
 export interface AiModelInfo {
