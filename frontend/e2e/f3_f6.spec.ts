@@ -56,7 +56,7 @@ test("F3 and F6", async ({ browser }) => {
   await page.getByRole("dialog", { name: "Demo panel" }).getByLabel("Simulate heavy rain").check();
   const banner = page.getByRole("status").filter({ hasText: "Simulated forecast" });
   await expect(banner).toContainText("Simulated forecast");
-  await expect(banner).toContainText("41 mm Sat");
+  await expect(banner).toContainText(/41 mm (Mon|Tue|Wed|Thu|Fri|Sat|Sun)/); // the simulated forecast starts today
   await expect(banner).toContainText(/\d+ assets escalated \(\d+ drains, \d+ roads\)/);
   await expect(banner).toContainText("Rainfall forecast, not a flood prediction.");
   await expect(banner).toContainText("18 / 41 / 33");
