@@ -12,12 +12,13 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from .core import DEMO_MODE, UPLOADS, Engine
+from .core import ACTOR_ROLES, DEMO_MODE, UPLOADS, Engine
 from .engine.constants import APPROVERS, CATEGORIES, RISK_BREAKS, RISK_LABELS, TYPE_LABEL
 from .engine.equity import SILENT_THRESHOLD
-from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, pof_parts
+from .engine import monsoon
+from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, max_priority
 from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
-from .repository import now, overrides as overrides_t, policy_versions as policy_t
+from .repository import now
 
 engine: Engine | None = None
 
@@ -56,6 +57,9 @@ def meta():
         "zones": [{"id": z["id"], "name": z["name"]} for z in e.zones.values()],
         "seed": e.meta, "backend": e.repo.backend, "severity_model": e.model.name,
         "stories": e.meta.get("stories", {}), "demo_mode": DEMO_MODE,
+        "monsoon": {"rain_sensitivity": monsoon.CONFIG["rain_sensitivity"],
+                    "default_threshold_mm": monsoon.DEFAULT_THRESHOLD_MM,
+                    "simulated_forecast_mm": monsoon.SIMULATED_MM},
     }
 
 
@@ -71,7 +75,7 @@ def map_assets():
 @api.get("/map/scores")
 def map_scores():
     s = E().snapshot
-    return {"version": s.version, "scores": {aid: [round(sc.priority, 2), sc.risk_class] for aid, sc in s.scores.items()},
+    return {"version": s.version, "scores": {aid: [sc.index, sc.risk_class] for aid, sc in s.scores.items()},
             "in_queue": [q["asset_id"] for q in s.queue]}
 
 
@@ -95,29 +99,44 @@ def summary():
     high = sum(1 for sc in s.scores.values() if sc.risk_class >= 3)  # High + Severe
     severe = sum(1 for sc in s.scores.values() if sc.risk_class >= 4)
     silent = [z for z in s.zones.values() if z["silent"]]
-    escalated = sum(1 for q in s.queue if q["type"] == "drain" or (q["type"] == "road" and e.assets[q["asset_id"]].get("flood_zone"))) if s.rain["active"] else 0
-    drains_escalated = sum(1 for q in s.queue if q["type"] == "drain") if s.rain["active"] else 0
+    drains_escalated = sum(1 for a in s.escalated if e.assets[a]["type"] == "drain")
+    escalated = len(s.escalated)
     return {
         "open_cases": open_cases, "reports_60d": sum(c["n"] for c in s.case_info.values() if c["open"]),
         "high_risk_assets": high, "severe_assets": severe, "assets_total": len(s.scores), "queue_size": len(s.queue),
         "silent_wards": [{"id": z["id"], "name": z["name"], "Q": z["Q"]} for z in silent],
         "rain": s.rain, "escalated": escalated, "drains_escalated": drains_escalated,
+        "roads_escalated": escalated - drains_escalated,
         "weights_version": s.weights_version, "computed_ms": s.computed_ms, "version": s.version,
     }
 
 
+# The checklist's long type names are accepted alongside the short keys used internally.
+TYPE_ALIAS = {"road_segment": "road", "drain_reach": "drain", "water_line": "water", "streetlight": "streetlight",
+              "building": "building", "road": "road", "drain": "drain", "water": "water"}
+
+
 @api.get("/queue")
 def queue(zone: str | None = None, limit: int = Query(20, ge=1, le=2000), offset: int = 0,
-          type: str | None = None):
+          type: str | None = None, escalated: bool = False):
     t0 = time.perf_counter()
     s = E().snapshot
     items = s.queue
     if zone:
         items = [q for q in items if q["zone"] == zone or q["zone_name"].lower() == zone.lower()]
+    if escalated:
+        items = [q for q in items if q["escalated"]]
+    counts = {t: 0 for t in ("road", "drain", "streetlight", "water", "building")}
+    for q in items:
+        counts[q["type"]] += 1
     if type:
-        items = [q for q in items if q["type"] == type]
+        t = TYPE_ALIAS.get(type)
+        if t is None:
+            raise HTTPException(422, f"Unknown asset type {type}")
+        items = [q for q in items if q["type"] == t]
     return {"version": s.version, "weights_version": s.weights_version, "total": len(items),
-            "queue_size": len(s.queue), "rain_active": s.rain["active"], "items": items[offset:offset + limit],
+            "queue_size": len(s.queue), "rain_active": s.rain["active"], "type_counts": counts,
+            "escalated_total": len(s.escalated), "items": items[offset:offset + limit],
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 2)}
 
 
@@ -159,7 +178,8 @@ def _asset_detail(aid: str) -> dict:
         "asset": props, "name": e.asset_name(a), "type_label": TYPE_LABEL[a["type"]],
         "zone_name": e.zones[a["zone"]]["name"], "geometry": a["_geojson"], "age_years": age,
         "rank": s.rank_of.get(aid), "queue_size": len(s.queue), "in_queue": q is not None,
-        "priority": sc.priority, "risk_class": sc.risk_class, "pof": sc.pof, "cof": sc.cof,
+        "priority": sc.priority, "index": sc.index, "risk_class": sc.risk_class, "pof": sc.pof, "cof": sc.cof,
+        "escalated": aid in s.escalated, "cascade_from": sc.cascade_from, "dry_rank": s.dry_rank.get(aid),
         "E": sc.E, "D": sc.D, "Q": sc.Q, "contributions": sc.contributions,
         "reason": s.reasons.get(aid) or _reason_for(aid),
         "cases": [{**c, "first_at": _iso(c["first_at"]), "last_at": _iso(c["last_at"])} for c in cases],
@@ -178,7 +198,7 @@ def _reason_for(aid: str) -> str:
     n = sum(s.case_info[c]["n"] for c in ids)
     ns = sum(s.case_info[c]["n_strong"] for c in ids)
     eff = sum(s.case_info[c]["sum_trust"] for c in ids)
-    return reason(a, s.scores[aid], s.rain, e.zones[a["zone"]]["name"], n, ns, eff)
+    return reason(a, s.scores[aid], e.zone_rain(aid), e.zones[a["zone"]]["name"], n, ns, eff)
 
 
 @api.get("/assets/{aid}")
@@ -194,16 +214,24 @@ def explain(aid: str):
     sc = s.scores[aid]
     w = s.weights
     cp = {k: v for k, v in sc.cof_parts.items() if not k.startswith("_")}
+    zr = e.zone_rain(aid)
     return {
-        "asset_id": aid, "priority": sc.priority, "risk_class": sc.risk_class,
+        "asset_id": aid, "priority": sc.priority, "index": sc.index, "risk_class": sc.risk_class,
+        "max_priority": round(max_priority(w), 2),
         "formula": "Priority = PoF × CoF × (1 + w_e·E) × (1 + w_d·D) × min(1.25, 1 + w_q·Q)",
+        "index_formula": "Priority index = Priority ÷ theoretical maximum × 100",
+        "factors": sc.factors(a),
+        "D_explain": s.d_why.get(aid),
+        "rain": {"zone": zr["name"], "max_mm": zr["max_mm"], "max_day": zr["max_day"], "active": zr["active"],
+                 "source": zr["source"], "threshold": s.rain["threshold"]},
+        "escalated": aid in s.escalated, "cascade_from": sc.cascade_from, "severity": sc.severity,
         "terms": {
             "PoF": sc.pof, "CoF": sc.cof, "E": sc.E, "D": sc.D, "Q": sc.Q,
             "w_e": w["evidence"], "w_d": w["flood"], "w_q": w["equity"],
             "evidence_factor": round(1 + w["evidence"] * sc.E, 4), "monsoon_factor": round(1 + w["flood"] * sc.D, 4),
             "equity_factor": round(min(EQUITY_CAP, 1 + w["equity"] * sc.Q), 4),
         },
-        "pof_parts": {k: round(v, 3) for k, v in pof_parts(a).items()},
+        "pof_parts": {k: round(v, 3) for k, v in sc.pof_parts.items() if not k.startswith("_")},
         "cof_parts": {k: round(v, 3) for k, v in cp.items()},
         "sensitive": {"kind": sc.cof_parts.get("_kind"), "distance_m": sc.cof_parts.get("_dist"), "name": sc.cof_parts.get("_name")},
         "contributions": sc.contributions, "reason": s.reasons.get(aid) or _reason_for(aid),
@@ -211,12 +239,18 @@ def explain(aid: str):
     }
 
 
+SIM_LABEL = "Projection uses a configurable risk-growth assumption, not a validated flood model."
+
+
 @api.get("/assets/{aid}/simulate")
 def simulate(aid: str, days: int = Query(60, ge=0, le=60)):
     _asset_or_404(aid)
     e = E()
-    series = e.simulate(aid, 60)
-    return {"asset_id": aid, "monsoon": e.snapshot.rain["active"], "series": series, "at": series[days]}
+    sim = e.simulate(aid, 60)
+    series = sim["series"]
+    return {"asset_id": aid, "monsoon": sim["rain_active"], "series": series, "at": series[days],
+            "readouts": [series[d] for d in (0, 15, 30)], "assumption": sim["assumption"],
+            "D": e.snapshot.scores[aid].D, "label": SIM_LABEL}
 
 
 # ---------------------------------------------------------------- citizen
@@ -247,7 +281,8 @@ def _case(cid: str, public: bool):
         "case_id": cid, "category": c["category"], "category_label": CATEGORIES[c["category"]]["label"],
         "status": status, "asset_id": a["id"], "asset_name": e.asset_name(a), "zone_name": e.zones[a["zone"]]["name"],
         "provisional": a.get("provisional", False), "rank": s.rank_of.get(a["id"]), "queue_size": len(s.queue),
-        "priority": s.scores[a["id"]].priority, "risk_class": s.scores[a["id"]].risk_class,
+        "priority": s.scores[a["id"]].priority, "index": s.scores[a["id"]].index,
+        "risk_class": s.scores[a["id"]].risk_class,
         "reason": s.reasons.get(a["id"]) or _reason_for(a["id"]), "contributions": s.scores[a["id"]].contributions,
         "report_count": c["n"], "corroborating": c["n_strong"], "evidence": c["E"], "sum_trust": c["sum_trust"],
         "first_at": _iso(c["first_at"]), "last_at": _iso(c["last_at"]),
@@ -281,12 +316,20 @@ class OptimizeIn(BaseModel):
     crews: int = Field(4, ge=1, le=200)
     days: int = Field(7, ge=1, le=365)
     zone_cap_pct: float = Field(40, ge=5, le=100)
+    actor_role: str = Field("commissioner", max_length=32)
 
 
 @api.post("/optimize")
 def optimize(body: OptimizeIn):
     with E().lock:
-        return E().optimize(body.budget_lakh, body.crews, body.days, body.zone_cap_pct)
+        return E().optimize(body.budget_lakh, body.crews, body.days, body.zone_cap_pct, body.actor_role)
+
+
+@api.get("/packages")
+def list_packages():
+    """Recent work packages, for the override form's optional "affected work package" link."""
+    return {"items": [{"id": p["id"], "params": p["params"], "created_at": _iso(p["created_at"])}
+                      for p in E().repo.packages()[:20]]}
 
 
 # ---------------------------------------------------------------- equity
@@ -305,19 +348,27 @@ class PolicyIn(BaseModel):
     evidence: float = Field(ge=0, le=3)
     equity: float = Field(ge=0, le=3)
     cost_efficiency: float = Field(ge=0, le=1)
+    rain_threshold_mm: float = Field(monsoon.DEFAULT_THRESHOLD_MM, ge=5, le=200)
     author: str = Field("Commissioner", max_length=64)
     note: str = Field("", max_length=300)
 
 
+WEIGHT_LABEL = {"safety": "Safety", "flood": "Flood risk", "evidence": "Citizen evidence", "equity": "Equity",
+                "cost_efficiency": "Cost-efficiency", "rain_threshold_mm": "Rain threshold (mm)"}
+
+
 def _versions():
-    vs = E().repo.policy_versions()
     out = []
-    prev = None
-    for v in vs:
-        diff = {k: [prev[k], v["weights"][k]] for k in v["weights"] if prev and prev.get(k) != v["weights"][k]} if prev else {}
-        out.append({"version": v["version"], "weights": v["weights"], "author": v["author"], "note": v["note"],
-                    "created_at": _iso(v["created_at"]), "diff": diff})
-        prev = v["weights"]
+    for v in E().repo.policy_versions():
+        prev = v["previous_weights_json"]
+        cur = {**DEFAULT_WEIGHTS, **v["weights"]}
+        diff = ({k: [{**DEFAULT_WEIGHTS, **prev}[k], cur[k]] for k in DEFAULT_WEIGHTS
+                 if {**DEFAULT_WEIGHTS, **prev}[k] != cur[k]} if prev else {})
+        out.append({"version": v["version"], "label": f"v{v['version']}", "weights": cur,
+                    "previous_weights": prev, "rain_threshold_mm": v["rain_threshold_mm"],
+                    "author": v["updated_by"], "updated_by": v["updated_by"], "note": v["note"],
+                    "created_at": _iso(v["created_at"]), "diff": diff,
+                    "diff_text": ", ".join(f"{WEIGHT_LABEL.get(k, k)} {a:.2f} → {b:.2f}" for k, (a, b) in diff.items())})
     return out
 
 
@@ -334,6 +385,7 @@ class PreviewIn(BaseModel):
     evidence: float = Field(ge=0, le=3)
     equity: float = Field(ge=0, le=3)
     cost_efficiency: float = Field(ge=0, le=1)
+    rain_threshold_mm: float = Field(monsoon.DEFAULT_THRESHOLD_MM, ge=5, le=200)
 
 
 @api.post("/policy/preview")
@@ -350,51 +402,116 @@ def put_policy(body: PolicyIn):
         new = {k: round(getattr(body, k), 3) for k in DEFAULT_WEIGHTS}
         if new == {k: round(w[k], 3) for k in DEFAULT_WEIGHTS}:
             return get_policy()
-        e.repo.add(policy_t, {"version": v + 1, "weights": new, "author": body.author or "Commissioner",
-                              "note": body.note, "created_at": now()})
+        e.repo.add_policy_version(weights=new, updated_by=body.author or "Commissioner", note=body.note,
+                                  created_at=now())
         e.recompute()
     return get_policy()
 
 
-# ---------------------------------------------------------------- overrides
+# ---------------------------------------------------------------- F7 overrides and ledger
 class OverrideIn(BaseModel):
     asset_id: str
     to_rank: int = Field(ge=1)
-    reason: str = Field(min_length=15, max_length=500)
-    approver: str
-    author: str = Field("Engineer", max_length=64)
+    reason: str = Field(max_length=500)
+    approver: str = ""
+    actor_role: str = ""
+    package_id: str | None = None
+
+
+class RevertIn(BaseModel):
+    reason: str = Field(max_length=500)
+    approver: str = ""
+    actor_role: str = ""
+
+
+def _check_actor(reason: str, approver: str, actor_role: str) -> None:
+    """The client disables the button until these hold; the server never relies on that."""
+    if actor_role not in ACTOR_ROLES:
+        raise HTTPException(403, "Only an Engineer or the Commissioner can override the queue.")
+    if len(reason.strip()) < 15:
+        raise HTTPException(422, "Give a reason of at least 15 characters.")
+    if approver not in APPROVERS:
+        raise HTTPException(422, f"Choose an approver: {', '.join(APPROVERS)}.")
+
+
+def _ledger_view(e: Engine, o: dict) -> dict:
+    return {
+        **{k: v for k, v in o.items() if k != "seq"}, "id": o["override_id"], "created_at": _iso(o["created_at"]),
+        "asset_name": e.asset_name(e.assets[o["asset_id"]]) if o["asset_id"] in e.assets else o["asset_id"],
+        "current_rank": e.snapshot.rank_of.get(o["asset_id"]),
+        "active": e.snapshot.overrides_by_asset.get(o["asset_id"], {}).get("override_id") == o["override_id"],
+        "hash_prefix": o["entry_hash"][:12],
+    }
 
 
 @api.post("/overrides")
 def post_override(body: OverrideIn):
     e = E()
-    if body.approver not in APPROVERS:
-        raise HTTPException(422, "Choose an approver from the list.")
-    if len(body.reason.strip()) < 15:
-        raise HTTPException(422, "Give a reason of at least 15 characters.")
-    with e.lock:
-        s = e.snapshot
-        if body.asset_id not in s.rank_of:
-            raise HTTPException(422, "Only assets in the queue can be moved.")
-        fr = s.rank_of[body.asset_id]
-        to = min(body.to_rank, len(s.queue))
-        if to == fr:
-            raise HTTPException(422, "The asset is already at that rank.")
-        row = e.repo.add(overrides_t, {"asset_id": body.asset_id, "from_rank": fr, "to_rank": to,
-                                       "reason": body.reason.strip(), "approver": body.approver,
-                                       "author": body.author, "weights_version": s.weights_version,
-                                       "created_at": now()})
-        e.recompute()
-    return {"ok": True, "override": {**row, "created_at": _iso(row["created_at"])}, "rank": e.snapshot.rank_of[body.asset_id]}
+    _check_actor(body.reason, body.approver, body.actor_role)
+    if body.package_id and not e.repo.package(body.package_id):
+        raise HTTPException(422, f"No work package {body.package_id}.")
+    try:
+        row = e.record_override(asset_id=body.asset_id, to_rank=body.to_rank, reason=body.reason,
+                                approver=body.approver, actor_role=body.actor_role, package_id=body.package_id)
+    except ValueError as ex:
+        raise HTTPException(422, str(ex)) from ex
+    return {"ok": True, "override": _ledger_view(e, row), "rank": e.snapshot.rank_of[body.asset_id],
+            "message": f"Audit record {row['override_id']} created."}
+
+
+@api.post("/overrides/{oid}/revert")
+def revert_override(oid: str, body: RevertIn):
+    e = E()
+    _check_actor(body.reason, body.approver, body.actor_role)
+    try:
+        row = e.revert_override(oid, body.reason, body.approver, body.actor_role)
+    except LookupError as ex:
+        raise HTTPException(404, str(ex)) from ex
+    except ValueError as ex:
+        raise HTTPException(409, str(ex)) from ex
+    return {"ok": True, "override": _ledger_view(e, row), "message": f"Audit record {row['override_id']} created."}
+
+
+def _ledger_rows(asset: str | None, approver: str | None) -> list[dict]:
+    e = E()
+    rows = [_ledger_view(e, o) for o in reversed(e.repo.ledger())]  # newest first
+    if asset:
+        rows = [r for r in rows if asset.lower() in r["asset_id"].lower() or asset.lower() in r["asset_name"].lower()]
+    if approver:
+        rows = [r for r in rows if r["approver"] == approver]
+    return rows
 
 
 @api.get("/overrides")
-def get_overrides():
-    e = E()
-    rows = e.repo.overrides()
-    return {"items": [{**o, "created_at": _iso(o["created_at"]),
-                       "asset_name": e.asset_name(e.assets[o["asset_id"]]) if o["asset_id"] in e.assets else o["asset_id"],
-                       "current_rank": e.snapshot.rank_of.get(o["asset_id"])} for o in reversed(rows)]}
+def get_overrides(asset: str | None = None, approver: str | None = None):
+    return {"items": _ledger_rows(asset, approver), "approvers": APPROVERS}
+
+
+@api.get("/overrides/verify")
+def verify_overrides():
+    """Recomputes every entry's SHA-256 and checks each links to the one before."""
+    return E().repo.verify_ledger()
+
+
+@api.get("/overrides/export.csv")
+def export_overrides(asset: str | None = None, approver: str | None = None):
+    import csv
+    import io
+
+    from .pdf import IST
+
+    cols = ["override_id", "kind", "reverts", "created_at_ist", "asset_id", "asset_name", "original_rank", "new_rank",
+            "original_priority", "original_index_100", "policy_version", "reason", "approver", "actor_role",
+            "package_id", "prev_hash", "entry_hash"]
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(cols)
+    for r in _ledger_rows(asset, approver):
+        from datetime import datetime as _dt
+        ist = _dt.fromisoformat(r["created_at"]).astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+        w.writerow([ist if c == "created_at_ist" else r.get(c, "") for c in cols])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="infrapath-override-ledger.csv"'})
 
 
 # ---------------------------------------------------------------- weather + demo
@@ -435,15 +552,16 @@ def demo_scripted():
 
 # ---------------------------------------------------------------- export
 @api.get("/export/justification.pdf")
-def export_pdf(packageId: str | None = None):
+def export_pdf(packageId: str | None = None, variant: Literal["full", "summary"] = "full"):
     from .pdf import build_pdf
 
     e = E()
     pkg = e.repo.package(packageId) if packageId else e.repo.latest_package()
     if not pkg:
         raise HTTPException(404, "Compute a work package first.")
-    data = build_pdf(pkg["result"], e.repo.overrides(), e, _versions())
-    fname = f"InfraPath-justification-{pkg['id']}.pdf"
+    data = build_pdf(pkg["result"], e.repo.ledger(), e, _versions(), variant=variant, verify=e.repo.verify_ledger())
+    kind = "report" if variant == "summary" else "justification"
+    fname = f"InfraPath-{kind}-{pkg['id']}.pdf"
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{fname}"'})
 
 

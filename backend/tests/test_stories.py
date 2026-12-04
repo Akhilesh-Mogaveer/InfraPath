@@ -11,14 +11,14 @@ def test_d14_top3_then_first_under_rain(fresh):
     assert n == 11
     fresh.repo.set("rain_simulated", True)
     fresh.recompute()
-    assert fresh.snapshot.rank_of["D-14"] == 1
+    assert next(q["base_rank"] for q in fresh.snapshot.queue if q["asset_id"] == "D-14") == 1  # computed order; OVR-0001 holds R-1890 at final rank 1
     assert fresh.snapshot.rain["active"]
 
 
 def test_d14_turns_severe_within_15_days_of_rain_delay(fresh):
     fresh.repo.set("rain_simulated", True)
     fresh.recompute()
-    series = fresh.simulate("D-14")
+    series = fresh.simulate("D-14")["series"]
     assert series[0]["risk_class"] < 4 <= series[15]["risk_class"]
 
 
@@ -85,9 +85,10 @@ def test_zone_cap_holds_in_the_package(fresh):
 
 def test_seeded_override_and_demo_rain(fresh, monkeypatch):
     ovs = fresh.repo.overrides()
-    assert len(ovs) == 1 and ovs[0]["reason"] == "Moved up for Dasara procession route"
+    assert len(ovs) == 1 and ovs[0]["reason"] == "Moved up for the Dasara procession route on Saturday"
     assert ovs[0]["approver"] == "Commissioner"
-    assert fresh.snapshot.rank_of[ovs[0]["asset_id"]] == ovs[0]["to_rank"]
+    assert fresh.snapshot.rank_of[ovs[0]["asset_id"]] == ovs[0]["new_rank"]
+    assert ovs[0]["override_id"] == "OVR-0001" and ovs[0]["asset_id"] == "R-1890"
     import app.core as core
 
     monkeypatch.setattr(core, "DEMO_MODE", True)

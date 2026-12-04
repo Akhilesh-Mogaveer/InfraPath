@@ -3,21 +3,50 @@ import type { Summary } from "../lib/api";
 import { int } from "../lib/format";
 import { Skel } from "./States";
 
-export function RainBanner({ s }: { s?: Summary }) {
-  if (!s?.rain.active) return null;
+const plural = (n: number, one: string, many: string) => `${int(n)} ${n === 1 ? one : many}`;
+
+/** F6: shown when any day in any zone's 3-day forecast reaches the policy threshold. */
+export function RainBanner({ s, viewing, onView }: { s?: Summary; viewing?: boolean; onView?: () => void }) {
+  if (!s) return null;
+  const r = s.rain;
+  if (!r.active) {
+    // Below the threshold there is no banner, but a missing forecast must never pass silently.
+    return r.note ? (
+      <div role="status" className="shrink-0 px-4 py-1.5 border-b border-rule bg-paper-2 text-xs text-ink-2">{r.note}</div>
+    ) : null;
+  }
+  const simulated = r.source === "simulated";
+  const wettest = r.days.find((d) => d.mm === r.max_mm);
   return (
-    <div role="status" className="shrink-0 flex items-center gap-3 px-4 py-2 bg-accent text-paper text-sm">
-      <CloudRain size={16} aria-hidden />
-      <span className="font-medium">Heavy rain forecast</span>
-      <span className="num">{s.rain.max_mm.toFixed(0)} mm {s.rain.max_day}</span>
-      <span className="opacity-60">·</span>
-      <span className="num">{s.drains_escalated} drains escalated</span>
-      {s.escalated > s.drains_escalated && (
-        <span className="num opacity-80">and {s.escalated - s.drains_escalated} flood-zone road segments</span>
-      )}
-      <span className="ml-auto text-xs opacity-80">
-        {s.rain.source === "simulated" ? "Simulated forecast (demo)" : `Open-Meteo, ${s.rain.source}`}
-      </span>
+    <div role="status" className="shrink-0 bg-accent text-paper">
+      <div className="flex items-center gap-3 px-4 pt-2 text-sm">
+        <CloudRain size={16} aria-hidden />
+        <p className="min-w-0">
+          {simulated && <span className="font-semibold">Simulated forecast: </span>}
+          <span className="font-medium">Heavy rain forecast</span>
+          <span className="opacity-60"> · </span>
+          <span className="num">{r.max_mm.toFixed(0)} mm {r.max_day?.slice(0, 3)}</span>
+          {!simulated && wettest?.zone && <span className="opacity-80"> in {wettest.zone}</span>}
+          <span className="opacity-60"> · </span>
+          <span className="num">{plural(s.escalated, "asset", "assets")} escalated</span>{" "}
+          <span className="num opacity-85">
+            ({plural(s.drains_escalated, "drain", "drains")}, {plural(s.roads_escalated, "low-lying road", "low-lying roads")})
+          </span>
+        </p>
+        {onView && s.escalated > 0 && (
+          <button type="button" onClick={onView} aria-pressed={viewing}
+            className="ml-auto shrink-0 px-2.5 py-1 rounded-[5px] border border-paper/70 text-xs font-medium hover:bg-paper hover:text-accent">
+            {viewing ? "Show full queue" : "View escalated"}
+          </button>
+        )}
+      </div>
+      <p className="px-4 pb-1.5 pl-11 text-xs opacity-85">
+        Rainfall forecast, not a flood prediction.{" "}
+        {simulated
+          ? <>Preset values <span className="num">{r.days.map((d) => d.mm.toFixed(0)).join(" / ")}</span> mm replace the live forecast for this demo.</>
+          : <>Open-Meteo, one forecast per zone{r.note ? `. ${r.note}` : "."}</>}
+        {" "}Threshold <span className="num">{r.threshold.toFixed(0)}</span> mm/day.
+      </p>
     </div>
   );
 }
@@ -46,7 +75,7 @@ export function KeyFigures({ s, loading }: { s?: Summary; loading: boolean }) {
         value={s && <>{s.rain.max_mm.toFixed(0)}<span className="text-md text-muted font-normal"> mm max</span></>}
         sub={s && (rainDays.length
           ? <span className="num">{rainDays.map((d) => `${d.day.slice(0, 3)} ${d.mm.toFixed(0)}`).join("  ")}</span>
-          : "Forecast unavailable")} />
+          : "Forecast unavailable, using 0 mm")} />
     </section>
   );
 }

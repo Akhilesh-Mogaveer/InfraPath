@@ -7,9 +7,9 @@ interface UI {
   setRole: (r: Role) => void;
   selected: string | null;
   select: (id: string | null) => void;
-  /** live recolouring from the delay simulator: asset id -> risk class */
-  simClass: { id: string; rc: number } | null;
-  setSimClass: (v: { id: string; rc: number } | null) => void;
+  /** live recolouring from the delay simulator: asset id -> projected index and risk class */
+  simClass: { id: string; rc: number; index: number } | null;
+  setSimClass: (v: { id: string; rc: number; index: number } | null) => void;
   /** assets highlighted by the planner */
   highlight: string[];
   setHighlight: (ids: string[]) => void;
@@ -42,3 +42,15 @@ export const roleLabel: Record<Role, string> = {
   engineer: "Engineer",
   commissioner: "Commissioner",
 };
+
+/** One short-lived confirmation at a time, announced politely to screen readers. */
+interface ToastState {
+  toast: { text: string; key: number } | null;
+  show: (text: string) => void;
+  clear: () => void;
+}
+export const useToast = create<ToastState>((set) => ({
+  toast: null,
+  show: (text) => set({ toast: { text, key: Date.now() } }),
+  clear: () => set({ toast: null }),
+}));

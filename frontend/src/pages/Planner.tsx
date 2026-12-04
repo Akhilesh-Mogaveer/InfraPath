@@ -1,12 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
-import { FileDown } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { FileDown, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CityMap } from "../components/CityMap";
 import { ContribBar } from "../components/ContribBar";
+import { OverrideForm, type OverrideTarget } from "../components/OverrideForm";
 import { OverrideTag } from "../components/Queue";
 import { RiskBadge } from "../components/RiskBadge";
 import { ErrorNote, Skel } from "../components/States";
-import { api, type WorkPackage } from "../lib/api";
+import { api, type PackageJob, type WorkPackage } from "../lib/api";
 import { crewDays, inr, int } from "../lib/format";
 import { useUI } from "../lib/store";
 
@@ -71,13 +72,41 @@ function Compare({ p }: { p: WorkPackage }) {
   );
 }
 
+/** Modal wrapper for the override form, opened from a package row. */
+function OverrideDialog({ t, packageId, onClose, onDone }:
+  { t: OverrideTarget; packageId: string; onClose: () => void; onDone: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  // No close() on cleanup: under StrictMode it would fire onClose and unmount the dialog straight away.
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="ovd-h"
+      className="m-auto w-[440px] max-w-[92vw] rounded-md border border-rule-2 bg-paper p-0 backdrop:bg-ink/30">
+      <div className="flex items-start justify-between px-5 pt-4 pb-2">
+        <div>
+          <h2 id="ovd-h" className="text-md font-semibold">Override rank</h2>
+          <p className="text-xs text-muted">Writes a new ledger entry. Recompute the package afterwards to apply it.</p>
+        </div>
+        <button onClick={onClose} aria-label="Close" className="p-1 -mr-1 text-ink-2 hover:text-ink"><X size={16} /></button>
+      </div>
+      <div className="px-5 pb-5"><OverrideForm t={t} packageId={packageId} idPrefix="ovd" onDone={() => { onDone(); onClose(); }} /></div>
+    </dialog>
+  );
+}
+
 export function Planner() {
   const [budget, setBudget] = useState(15);
   const [crews, setCrews] = useState(4);
   const [days, setDays] = useState(7);
   const [zoneCap, setZoneCap] = useState(40);
-  const { setHighlight, select, fly } = useUI();
-  const run = useMutation({ mutationFn: () => api.optimize({ budget_lakh: budget, crews, days, zone_cap_pct: zoneCap }) });
+  const { setHighlight, select, fly, role } = useUI();
+  const run = useMutation({ mutationFn: () => api.optimize({ budget_lakh: budget, crews, days, zone_cap_pct: zoneCap, actor_role: role }) });
+  const [ovFor, setOvFor] = useState<PackageJob | null>(null);
+  const [stale, setStale] = useState(false);
+  useEffect(() => { if (run.isSuccess) setStale(false); }, [run.data, run.isSuccess]);
+  const canOverride = role !== "citizen";
   const p = run.data;
   const pins = useMemo(() => p?.selected.map((j, i) => ({ id: j.asset_id, n: i + 1, lonlat: j.lonlat, rc: j.risk_class })), [p]);
   const silentZones = useMemo(() => [...new Set(p?.selected.filter((j) => j.silent_ward).map((j) => j.zone_name) ?? [])], [p]);
@@ -107,6 +136,11 @@ export function Planner() {
           </button>
         </form>
         <div className="border-t border-rule pt-5">
+          {p && (
+            <p className="text-xs text-ink-2 mb-3 num" data-testid="solver">
+              Solved by {p.method.startsWith("exact") ? "exact optimisation (CBC)" : "greedy fallback"} in {p.solve_seconds.toFixed(2)} s
+            </p>
+          )}
           {p ? <Compare p={p} /> : run.isPending ? <div className="flex flex-col gap-2"><Skel h={36} w={90} /><Skel h={40} /><Skel h={60} /></div> : null}
         </div>
         {p && (
@@ -115,13 +149,19 @@ export function Planner() {
               className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-sm border border-ink text-sm font-medium hover:bg-paper-2">
               <FileDown size={15} aria-hidden /> Export justification PDF
             </a>
-            <p className="text-2xs text-muted num">{p.id}, {p.method}, solved in {p.solve_seconds.toFixed(2)} s, weights v{p.weights_version}</p>
+            <p className="text-2xs text-muted num">{p.id}, policy v{p.policy_version ?? p.weights_version}</p>
           </div>
         )}
       </aside>
 
       <section className="min-h-0 flex flex-col" aria-label="Selected jobs">
         {run.isError && <div className="p-5"><ErrorNote error={run.error} onRetry={() => run.mutate()} /></div>}
+        {stale && (
+          <div role="status" className="px-4 py-2 border-b border-rule bg-accent-soft text-sm flex items-center justify-between gap-3">
+            <span>An override was recorded after this package was computed.</span>
+            <button onClick={() => run.mutate()} className="text-sm font-medium underline underline-offset-2">Recompute package</button>
+          </div>
+        )}
         {p && (
           <div className="grid grid-cols-4 border-b border-rule shrink-0">
             {[
@@ -169,6 +209,7 @@ export function Planner() {
                   <th className="font-medium px-3 py-2 w-28">Risk</th>
                   <th className="font-medium px-3 py-2 w-24 text-right">Cost</th>
                   <th className="font-medium px-3 py-2 w-20 text-right">Crew-days</th>
+                  {canOverride && <th className="px-2 py-2 w-20"><span className="sr-only">Actions</span></th>}
                 </tr>
               </thead>
               <tbody>
@@ -182,16 +223,24 @@ export function Planner() {
                       <div className="font-medium">{j.name}</div>
                       <div className="text-ink-2 text-xs mt-0.5">{j.reason_core}</div>
                       <ContribBar c={j.contributions} showPct={false} height={4} className="mt-1.5 max-w-80" />
-                      {(j.override || j.silent_ward) && (
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {(j.override || j.silent_ward || j.included_by) && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           {j.silent_ward && <SilentTag />}
                           {j.override && <OverrideTag o={j.override} />}
+                          {j.included_by && <span className="text-2xs text-ink-2">Included by override <span className="num">{j.included_by}</span></span>}
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5"><RiskBadge priority={j.priority} rc={j.risk_class} /></td>
+                    <td className="px-3 py-2.5"><RiskBadge index={j.index} rc={j.risk_class} /></td>
                     <td className="px-3 py-2.5 num text-right">{inr(j.cost_inr)}</td>
                     <td className="px-3 py-2.5 num text-right">{j.crew_days}</td>
+                    {canOverride && (
+                      <td className="px-2 py-2 text-right">
+                        <button onClick={(e) => { e.stopPropagation(); setOvFor(j); }} onKeyDown={(e) => e.stopPropagation()}
+                          aria-label={`Override rank of ${j.asset_id}`}
+                          className="text-xs px-2 py-1 border border-rule-2 rounded-sm hover:bg-paper-2 whitespace-nowrap">Override</button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -202,6 +251,7 @@ export function Planner() {
                   <td className="px-3 py-2.5 num text-xs text-ink-2">{p.totals.risk_removed.toFixed(1)} removed</td>
                   <td className="px-3 py-2.5 num text-right">{inr(p.totals.cost_inr)}</td>
                   <td className="px-3 py-2.5 num text-right">{p.totals.crew_days}</td>
+                  {canOverride && <td />}
                 </tr>
               </tfoot>
             </table>
@@ -209,6 +259,10 @@ export function Planner() {
         </div>
       </section>
 
+      {ovFor && p && (
+        <OverrideDialog packageId={p.id} onClose={() => setOvFor(null)} onDone={() => setStale(true)}
+          t={{ assetId: ovFor.asset_id, name: ovFor.name, rank: ovFor.rank, queueSize: p.queue_size, index: ovFor.index, riskClass: ovFor.risk_class }} />
+      )}
       <div className="relative border-l border-rule">
         <CityMap mode="planner" className="absolute inset-0" onAssetClick={(id) => select(id)} pins={pins} />
         {p && (
