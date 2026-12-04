@@ -2,54 +2,57 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
 
   /* paper and ink */
-  --color-paper: #FAF8F4;
-  --color-paper-2: #F3F0E8;      /* recessed surfaces: header strip, table heads */
+  --color-frame: #E9ECEF;          /* app frame around the sheet */
+  --color-paper: #F6F7F9;          /* recessed areas and hover inside the sheet */
+  --color-paper-2: #EDEFF2;      /* recessed surfaces: header strip, table heads */
   --color-card: #FFFFFF;
-  --color-ink: #1A1A17;
-  --color-ink-2: #4A4842;
-  --color-muted: #6F6C63;        /* AA on paper: 5.1:1 */
-  --color-rule: #E0DCD2;
-  --color-rule-2: #CBC6B9;
+  --color-ink: #111A24;
+  --color-ink-2: #3A4754;
+  --color-muted: #5F6C79;          /* AA on canvas */
+  --color-rule: #E3E6EA;
+  --color-rule-2: #CBD1D7;
 
-  /* the one accent: civic ink blue */
-  --color-accent: #1F4E6B;
-  --color-accent-2: #163A50;
-  --color-accent-soft: #E4ECF1;
+  /* the one accent: Arabian Sea teal-blue, for primary actions, active controls and links */
+  --color-accent: #125D78;
+  --color-accent-2: #0C4A60;
+  --color-accent-soft: #E3F0F4;
 
   /* sequential risk scale: sand -> amber -> deep red */
   --color-risk-0: #EFE6D2;
-  --color-risk-1: #E9C98B;
-  --color-risk-2: #DE9A4A;
-  --color-risk-3: #C2562A;
-  --color-risk-4: #8C1D18;
+  --color-risk-1: #E8C77E;
+  --color-risk-2: #E09A4F;
+  --color-risk-3: #C9552E;
+  --color-risk-4: #8E1F1F;
 
   /* contribution factors */
   --color-f-condition: #2E2C27;
   --color-f-consequence: #8A8375;
-  --color-f-evidence: #1F4E6B;
+  --color-f-evidence: #125D78;
   --color-f-monsoon: #7FA6BE;
   --color-f-equity: #9C8F6A;
 
   --color-ok: #2F6B4A;
-  --color-warn: #8C1D18;
+  --color-warn: #8E1F1F;
 
   --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sheet: 0 0 0 1px rgb(17 26 36 / 0.06), 0 1px 2px rgb(17 26 36 / 0.05), 0 8px 24px -12px rgb(17 26 36 / 0.10);
+  --shadow-raise: 0 0 0 1px rgb(17 26 36 / 0.07), 0 1px 2px rgb(17 26 36 / 0.08);
 
-  /* type scale (dense views 14px base) */
+  /* type scale (15px base) */
   --text-2xs: 11px;
   --text-2xs--line-height: 14px;
   --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-sm: 13px;
-  --text-sm--line-height: 18px;
-  --text-base: 14px;
-  --text-base--line-height: 20px;
-  --text-md: 16px;
+  --text-xs--line-height: 17px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-md: 17px;
   --text-md--line-height: 24px;
   --text-lg: 18px;
   --text-lg--line-height: 24px;

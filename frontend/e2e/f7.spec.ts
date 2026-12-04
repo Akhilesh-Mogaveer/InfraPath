@@ -2,6 +2,7 @@
  * F7 (override ledger, council justification PDF) and F5 (work package), end to end.
  * Writes screenshots and the exported PDF to /docs/screens/f7. Needs the backend and frontend running.
  */
+import { signIn } from "./session";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +23,7 @@ test.afterAll(async ({ request }) => {
 test("F7 override ledger and F5 package", async ({ browser, request }) => {
   test.setTimeout(180_000);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  await signIn(ctx);
   await ctx.addInitScript(() => localStorage.setItem("infrapath.role", "engineer"));
   const page = await ctx.newPage();
   const errors: string[] = [];
@@ -40,6 +42,7 @@ test("F7 override ledger and F5 package", async ({ browser, request }) => {
   await expect(rows.first()).toBeVisible();
   await rows.filter({ hasText: "D-14" }).first().click();
   const panel = page.getByRole("dialog", { name: /D-14/ });
+  await panel.getByRole("button", { name: "Override rank", exact: true }).click();
   const form = panel.getByRole("form", { name: "Override rank of D-14" });
   await form.scrollIntoViewIfNeeded();
   await expect(form).toContainText("Current rank");
@@ -83,6 +86,7 @@ test("F7 override ledger and F5 package", async ({ browser, request }) => {
 
   // Policy & ledger: integrity line, newest first, filters
   await page.getByRole("link", { name: "Policy & ledger" }).click();
+  await page.getByRole("tab", { name: /Override ledger/ }).click();
   await expect(page.getByTestId("ledger-check")).toHaveText("Ledger intact · 2 entries verified");
   const ledger = page.getByRole("table", { name: "Override ledger, newest first" });
   const entries = ledger.locator("tr[data-ledger]");
@@ -90,7 +94,7 @@ test("F7 override ledger and F5 package", async ({ browser, request }) => {
   await expect(entries.first()).toHaveAttribute("data-ledger", "OVR-0002");
   await expect(entries.first()).toContainText(REASON);
   await expect(entries.nth(1)).toContainText("Moved up for the Dasara procession route on Saturday");
-  await page.getByText("Ledger intact").scrollIntoViewIfNeeded();
+  await page.getByTestId("ledger-check").scrollIntoViewIfNeeded();
   await shot(page, "03-ledger");
   await page.getByLabel("Approver", { exact: true }).selectOption("Commissioner");
   await page.getByLabel("Asset", { exact: true }).fill("R-1890");
@@ -132,6 +136,22 @@ test("F7 override ledger and F5 package", async ({ browser, request }) => {
   fs.writeFileSync(path.join(SHOTS, "justification.pdf"), bytes);
   const summary = await request.get(`${href}&variant=summary`);
   fs.writeFileSync(path.join(SHOTS, "justification-summary.pdf"), await summary.body());
+
+  // Commissioner home: the package waits for sign-off, new overrides wait for review
+  await page.evaluate(() => localStorage.removeItem("infrapath.reviewedOverride"));
+  await page.getByRole("radio", { name: "Commissioner" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await expect(page.getByRole("heading", { name: /^Today, / })).toBeVisible();
+  await expect(page.getByText("Needs your sign-off")).toBeVisible();
+  await expect(page.getByText(/Rank overrides to review \(2\)/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Most urgent jobs" })).toBeVisible();
+  await shot(page, "06-commissioner-home");
+  await page.getByRole("button", { name: "Sign off for council" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /PK-\d{4} signed off for council\./ })).toBeVisible();
+  await expect(page.getByText("Signed off", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Mark as reviewed" }).click();
+  await expect(page.getByText("No new overrides since your last review.")).toBeVisible();
+  await shot(page, "07-commissioner-signed-off");
 
   expect(errors).toEqual([]);
   await ctx.close();

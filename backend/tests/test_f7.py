@@ -99,6 +99,10 @@ def test_hash_chain_verifies_and_detects_corruption(fresh, client):
         c.execute(text("UPDATE override_ledger SET reason = 'Edited after the fact' WHERE seq = 1"))
     bad = fresh.repo.verify_ledger()
     assert bad["valid"] is False and bad["first_bad"] == "OVR-0001" and bad["position"] == 1
+    # The step-by-step check behind "Check the chain live" agrees: entry 1's hash no longer matches.
+    steps = client.get("/api/overrides/verify/steps").json()["items"]
+    assert steps[0]["override_id"] == "OVR-0001" and steps[0]["link_ok"] and not steps[0]["hash_ok"]
+    assert steps[0]["recomputed_hash"] != steps[0]["stored_hash"]
     fresh.reset()
     assert fresh.repo.verify_ledger()["valid"]
 
@@ -211,3 +215,19 @@ def test_reset_seeds_exactly_one_override(fresh):
     assert (e["override_id"], e["asset_id"], e["approver"]) == ("OVR-0001", "R-1890", "Commissioner")
     assert e["reason"] == "Moved up for the Dasara procession route on Saturday" and e["new_rank"] == 1
     assert e["prev_hash"] == "0" * 64
+
+
+# ---------------------------------------------------------------- Commissioner home: sign-off
+def test_signoff_is_commissioner_only_and_once(client):
+    assert client.get("/api/packages/latest").json() == {"package": None}
+    p = client.post("/api/optimize", json={"budget_lakh": 15, "crews": 4, "days": 7}).json()
+    latest = client.get("/api/packages/latest").json()["package"]
+    assert latest["id"] == p["id"] and latest["signoff"] is None and latest["totals"]["jobs"] == p["totals"]["jobs"]
+    assert client.post(f"/api/packages/{p['id']}/signoff", json={"actor_role": "engineer"}).status_code == 403
+    assert client.post("/api/packages/PK-9999/signoff", json={"actor_role": "commissioner"}).status_code == 404
+    ok = client.post(f"/api/packages/{p['id']}/signoff", json={"actor_role": "commissioner"})
+    assert ok.status_code == 200 and ok.json()["message"] == f"{p['id']} signed off for council."
+    assert client.post(f"/api/packages/{p['id']}/signoff", json={"actor_role": "commissioner"}).status_code == 409
+    assert client.get("/api/packages/latest").json()["package"]["signoff"]["by"] == "Commissioner"
+    body, _ = _pdf_text(client.get(f"/api/export/justification.pdf?packageId={p['id']}").content)
+    assert "Signed off for council in InfraPath by the Commissioner" in body

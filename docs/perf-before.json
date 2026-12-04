@@ -1,0 +1,4 @@
+{"note": "First Briefing load, production build (vite preview), cache disabled, 1440x900, local API. Taken after fixing the MapLibre worker so the map draws at all in production.",
+ "queueMs": 1277, "mapMs": 1353, "appKB": 866, "basemapKB": 152,
+ "detail": {"js": "456 KB", "api map/assets": "270 KB", "fonts": "86 KB", "api map/scores": "25 KB", "css": "18 KB", "api map/layers": "6 KB"},
+ "bundleKB": {"CityMap": 1075, "index": 447, "maplibre-worker": 556, "Briefing": 25, "Policy": 15, "Planner": 13}}

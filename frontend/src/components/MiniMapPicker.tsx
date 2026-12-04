@@ -1,4 +1,4 @@
-import * as maplibregl from "maplibre-gl";
+import { maplibregl } from "../lib/maplibre";
 import type { Map as MLMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
@@ -21,7 +21,7 @@ export function MiniMapPicker({ lonlat, onMove, interactive = true, className = 
         dragRotate: false, interactive });
       m.touchZoomRotate.disableRotation();
       const pin = document.createElement("div");
-      pin.innerHTML = `<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 37C14 37 26 22 26 13A12 12 0 0 0 2 13C2 22 14 37 14 37Z" fill="#1A1A17"/><circle cx="14" cy="13" r="4.5" fill="#FAF8F4"/></svg>`;
+      pin.innerHTML = `<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 37C14 37 26 22 26 13A12 12 0 0 0 2 13C2 22 14 37 14 37Z" fill="#111A24"/><circle cx="14" cy="13" r="4.5" fill="#F6F7F9"/></svg>`;
       pin.style.cursor = interactive ? "grab" : "default";
       marker.current = new maplibregl.Marker({ element: pin, draggable: interactive, anchor: "bottom" }).setLngLat(lonlat).addTo(m);
       marker.current.on("dragend", () => {

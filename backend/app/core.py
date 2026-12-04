@@ -31,7 +31,7 @@ from .engine.equity import equity as equity_calc
 from .engine.geo import geom_to_m, m_to_geojson, to_ll, to_m
 from .engine.optimizer import Job, fcfs, solve
 from .engine.scoring import (
-    CASCADE_BONUS, CASCADE_POF, CASCADE_RADIUS_M, DEFAULT_WEIGHTS, Score, pof, reason, score,
+    CASCADE_BONUS, CASCADE_POF, CASCADE_RADIUS_M, DEFAULT_WEIGHTS, Score, pof, reason, score, tidy_name,
 )
 from .engine.severity import dhash, load_model
 from .engine.snapping import AssetIndex, find_case
@@ -115,7 +115,6 @@ class Engine:
             a["provisional"] = False
             self.static_assets[a["id"]] = a
         self.zones_fc = json.loads((SEED / "zones.geojson").read_text(encoding="utf-8"))
-        self.borders_fc = _internal_borders(self.zones_fc)
         self.zones = {f["properties"]["id"]: {**f["properties"], "_geom": geom_to_m(shape(f["geometry"]))}
                       for f in self.zones_fc["features"]}
         self.zone_tree = STRtree([z["_geom"] for z in self.zones.values()])
@@ -181,7 +180,7 @@ class Engine:
                 continue
             i = tree.nearest(g)
             out[f"near_{kind}_m"] = round(items[i][1].distance(g))
-            out[f"near_{kind}_name"] = items[i][0]["name"]
+            out[f"near_{kind}_name"] = tidy_name(items[i][0]["name"])
         fl = next((n for n, fg in self.flood_geoms if fg.intersects(g)), None)
         out["flood_zone"] = fl is not None
         out["flood_name"] = fl
@@ -558,6 +557,7 @@ class Engine:
                 zr = zrain[a["zone"]]
                 rs = reason(a, s, zr, self.zones[a["zone"]]["name"], n, n_strong, eff)
                 rs_core = reason(a, s, zr, self.zones[a["zone"]]["name"], n, n_strong, eff, with_equity=False)
+                rs_short = reason(a, s, zr, self.zones[a["zone"]]["name"], n, n_strong, eff, with_equity=False, short=True)
                 reasons[aid] = rs
                 open_ids = [c for c in asset_cases.get(aid, []) if case_info[c]["open"]]
                 first_ages = [(ts - case_info[c]["first_at"]).total_seconds() / 3600 for c in open_ids]
@@ -568,7 +568,7 @@ class Engine:
                     "zone_name": self.zones[a["zone"]]["name"], "priority": s.priority, "index": s.index,
                     "escalated": aid in escalated, "dry_rank": dry_rank[aid], "cascade_from": s.cascade_from,
                     "risk_class": s.risk_class, "pof": s.pof, "cof": s.cof, "E": s.E, "D": s.D, "Q": s.Q,
-                    "contributions": s.contributions, "reason": rs, "reason_core": rs_core,
+                    "contributions": s.contributions, "reason": rs, "reason_core": rs_core, "reason_short": rs_short,
                     "silent_ward": bool(zones[a["zone"]]["silent"]), "cost_inr": a["cost_inr"],
                     "crew_days": a["crew_days"], "risk_reduction": a["risk_reduction"], "job": a["job"],
                     "condition": a["condition"], "report_count": n,
@@ -811,7 +811,7 @@ class Engine:
             "selected": [{k: qby[i][k] for k in ("rank", "asset_id", "name", "type", "zone_name", "priority", "index",
                                                   "risk_class", "reason", "cost_inr", "crew_days", "risk_reduction",
                                                   "contributions", "pof", "cof", "E", "D", "Q", "override", "job",
-                                                  "report_count", "lonlat", "reason_core", "silent_ward", "zone")}
+                                                  "report_count", "lonlat", "reason_core", "reason_short", "silent_ward", "zone")}
                          | {"risk_removed": round(byid[i].risk_removed, 2), "computed_rank": qby[i]["base_rank"],
                             "included_by": must.get(i), "escalated": i in snap.escalated} for i in sel],
             "totals": opt_t, "fcfs": {**fc_t, "asset_ids": fc},
@@ -823,20 +823,6 @@ class Engine:
                                                          "zone_cap_pct": zone_cap * 100, "actor_role": actor_role},
                                    "result": result, "created_at": now()})
         return result
-
-
-def _internal_borders(fc: dict) -> dict:
-    """Edges shared by two zones, without the outer arcs, so the map shows where zones meet
-    rather than a ring of circles."""
-    from shapely.geometry import mapping, shape
-    from shapely.ops import linemerge, unary_union
-
-    polys = [shape(f["geometry"]) for f in fc["features"]]
-    outer = unary_union(polys).boundary.buffer(2e-6)
-    inner = unary_union([p.boundary for p in polys]).difference(outer)
-    if inner.geom_type == "MultiLineString":
-        inner = linemerge(inner)
-    return {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": mapping(inner)}]}
 
 
 def _centroid(g):

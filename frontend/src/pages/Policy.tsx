@@ -1,10 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Queue } from "../components/Queue";
+import { useSearchParams } from "react-router-dom";
+import { LedgerCalc } from "../components/Calcs";
+import { PageHeader } from "../components/Layout";
+import { HowButton } from "../components/LiveCalc";
+import { Queue, QueueHead } from "../components/Queue";
 import { ErrorNote, Skel } from "../components/States";
 import { api, APPROVERS, type LedgerItem, type PolicyPreview, type Weights } from "../lib/api";
 import { dateTime } from "../lib/format";
 import { roleLabel, useToast, useUI } from "../lib/store";
+
+type Tab = "weights" | "history" | "ledger";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "weights", label: "Weights" }, { id: "history", label: "Version history" }, { id: "ledger", label: "Override ledger" },
+];
 
 const W_ = (s: string) => <>w<sub>{s}</sub></>;
 const SLIDERS: { key: keyof Weights; label: string; help: React.ReactNode; max: number; step: number; min?: number; unit?: string }[] = [
@@ -26,9 +35,14 @@ export function PolicyPage() {
   const queue = useQuery({ queryKey: ["queue", 12], queryFn: () => api.queue(12) });
   const [fAsset, setFAsset] = useState("");
   const [fAppr, setFAppr] = useState("");
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = (TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : "weights") as Tab;
+  const setTab = (t: Tab) => setParams(t === "weights" ? {} : { tab: t }, { replace: true });
   const ledger = useQuery({ queryKey: ["overrides", fAsset, fAppr], queryFn: () => api.overrides({ asset: fAsset.trim(), approver: fAppr }),
                             placeholderData: (prev) => prev });
   const check = useQuery({ queryKey: ["overrides", "verify"], queryFn: api.verifyLedger });
+  const [howLedger, setHowLedger] = useState(false);
+  const ledgerCount = check.data?.checked;
   const [w, setW] = useState<Weights | null>(null);
   const [note, setNote] = useState("");
   useEffect(() => { if (policy.data && !w) setW(policy.data.weights); }, [policy.data, w]);
@@ -49,9 +63,27 @@ export function PolicyPage() {
   }, [w, dirty]);
 
   return (
-    <div className="h-full grid grid-cols-[340px_minmax(380px,1fr)_minmax(0,1.25fr)] min-h-0">
-      <aside className="border-r border-rule p-5 overflow-y-auto">
-        <h1 className="text-lg font-semibold">Policy weights</h1>
+    <div className="w-full max-w-7xl mx-auto px-8 py-8 flex flex-col gap-6">
+      <PageHeader title="Policy and ledger"
+        sub="Scoring weights are versioned, and every manual change to the ranking is recorded with its reason and approver" />
+      <div role="tablist" aria-label="Policy and ledger" className="shrink-0 flex items-stretch gap-7 border-b border-rule h-11">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`}
+            onClick={() => setTab(t.id)}
+            className={`text-sm border-b-2 -mb-px transition-colors duration-100 ${tab === t.id ? "border-accent text-ink font-medium" : "border-transparent text-muted hover:text-ink"}`}>
+            {t.label}
+            {t.id === "ledger" && ledgerCount != null && <span className="num text-muted"> {ledgerCount}</span>}
+          </button>
+        ))}
+        <span className="ml-auto self-center text-xs text-muted num">
+          Policy v{policy.data?.version ?? "…"}
+          {check.data && <> · {check.data.valid ? "ledger intact" : "ledger check failed"}</>}
+        </span>
+      </div>
+      {tab === "weights" && (
+    <div role="tabpanel" id="panel-weights" aria-labelledby="tab-weights" className="grid grid-cols-12 gap-6 items-start">
+      <aside className="col-span-5 border border-rule rounded-md bg-card p-5">
+        <h2 className="text-[15px] leading-[22px] font-medium">Policy weights</h2>
         <p className="text-sm text-ink-2 mt-1">
           Saving creates a new version. The queue re-ranks at once, and every package and PDF records the version it used.
         </p>
@@ -96,7 +128,7 @@ export function PolicyPage() {
             )}
             {save.isError && <p role="alert" className="text-sm text-warn">{(save.error as Error).message}</p>}
             <div className="flex items-center gap-3">
-              <button disabled={!dirty || save.isPending} className="px-3 py-2 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
+              <button disabled={!dirty || save.isPending} className="px-3 py-2 rounded-md bg-accent text-white hover:bg-accent-2 text-sm font-medium disabled:opacity-40">
                 {save.isPending ? "Saving…" : `Save as v${(policy.data?.version ?? 0) + 1}`}
               </button>
               {dirty && <button type="button" onClick={() => setW(policy.data!.weights)} className="text-sm text-ink-2 underline underline-offset-2">Discard changes</button>}
@@ -106,20 +138,22 @@ export function PolicyPage() {
         )}
       </aside>
 
-      <section className="border-r border-rule flex flex-col min-h-0" aria-labelledby="pq-h">
+      <section className="col-span-7 sticky top-6 border border-rule rounded-md bg-card overflow-hidden" aria-labelledby="pq-h">
         <div className="px-4 py-3 border-b border-rule flex items-baseline justify-between">
-          <h2 id="pq-h" className="text-md font-semibold">Queue under v{policy.data?.version ?? "…"}</h2>
-          <span className="text-xs text-muted">top 12</span>
+          <h2 id="pq-h" className="text-[15px] leading-[22px] font-medium">Queue under v{policy.data?.version ?? "…"}</h2>
+          <span className="text-[13px] text-muted">top {Math.min(4, queue.data?.items.length ?? 4)}; moves while you drag a weight</span>
         </div>
-        <div className="flex-1 overflow-y-auto">
-          {queue.isError ? <div className="p-4"><ErrorNote error={queue.error} /></div> :
-            <Queue items={queue.data?.items} loading={queue.isLoading} selected={null} onOpen={() => {}} />}
-        </div>
+        <QueueHead />
+        {queue.isError ? <div className="p-4"><ErrorNote error={queue.error} /></div> :
+          <Queue items={queue.data?.items.slice(0, 4)} loading={queue.isLoading} selected={null} onOpen={() => {}} />}
       </section>
+    </div>
+      )}
 
-      <section className="overflow-y-auto">
-        <div className="px-5 py-4">
-          <h2 className="text-md font-semibold">Version history</h2>
+      {tab === "history" && (
+      <div role="tabpanel" id="panel-history" aria-labelledby="tab-history">
+        <div className="border border-rule rounded-md bg-card px-5 py-4">
+          <h2 className="text-[15px] leading-[22px] font-medium">Version history</h2>
           <table className="w-full text-sm mt-2">
             <thead><tr className="text-xs text-muted text-left border-b border-ink">
               <th className="font-medium py-1.5 w-12">Ver.</th><th className="font-medium py-1.5 w-32">When</th>
@@ -138,12 +172,18 @@ export function PolicyPage() {
               ))}
             </tbody>
           </table>
+          <p className="text-xs text-muted mt-3">Versions are never overwritten. Saving new weights on the Weights tab adds the next one.</p>
         </div>
-        <div className="px-5 py-4 border-t border-rule">
+      </div>
+      )}
+
+      {tab === "ledger" && (
+      <div role="tabpanel" id="panel-ledger" aria-labelledby="tab-ledger">
+        <div className="border border-rule rounded-md bg-card px-5 py-4">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-md font-semibold">Override ledger</h2>
+            <h2 className="text-[15px] leading-[22px] font-medium">Override ledger</h2>
             <a href={`/api/overrides/export.csv?${new URLSearchParams(Object.entries({ asset: fAsset.trim(), approver: fAppr }).filter(([, v]) => v))}`}
-              className="text-sm underline underline-offset-2" download>Export CSV</a>
+              className="text-sm text-accent underline underline-offset-2" download>Export CSV</a>
           </div>
           <p className="text-xs mt-1 num" data-testid="ledger-check">
             {check.data ? (check.data.valid
@@ -152,6 +192,8 @@ export function PolicyPage() {
               : <span className="text-muted">Checking the ledger…</span>}
           </p>
           <p className="text-xs text-muted">Append-only. Each entry carries the SHA-256 hash of the one before; a reversal is a new entry.</p>
+          <HowButton label="Check the chain live" className="mt-2" onClick={() => setHowLedger(true)} />
+          <LedgerCalc open={howLedger} onClose={() => setHowLedger(false)} />
           <div className="flex gap-3 mt-3">
             <div className="flex-1">
               <label htmlFor="lf-asset" className="text-xs text-muted block mb-0.5">Asset</label>
@@ -186,7 +228,8 @@ export function PolicyPage() {
             </p>
           )}
         </div>
-      </section>
+      </div>
+      )}
     </div>
   );
 }
@@ -251,7 +294,7 @@ function RevertForm({ o, onClose }: { o: LedgerItem; onClose: () => void }) {
       </select>
       {m.isError && <p role="alert" className="text-sm text-warn">{(m.error as Error).message}</p>}
       <div className="flex gap-3 items-center">
-        <button disabled={!valid || m.isPending} className="px-3 py-1.5 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
+        <button disabled={!valid || m.isPending} className="px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-2 text-sm font-medium disabled:opacity-40">
           {m.isPending ? "Recording…" : `Revert ${o.override_id}`}
         </button>
         <button type="button" onClick={onClose} className="text-sm text-ink-2 underline underline-offset-2">Cancel</button>

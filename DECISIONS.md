@@ -90,3 +90,58 @@ Every judgment call made while building InfraPath, in the order it came up.
 64. **Overrides change the final order only.** The computed score, index and computed rank are never edited; the queue API returns both `computed_rank` and `final_rank`. The latest active entry per asset wins. Under the demo's simulated rain D-14 tops the computed order, and OVR-0001 holds R-1890 at final rank 1, so D-14 shows second until it is overridden itself. Tests that check the rain story read the computed rank.
 65. **Must-include rule (F5).** A job an override moved up into the top 20 final ranks is forced into the package, in final-rank order, while it still fits the budget and crew time; a forced job may take its zone past the cap. The Planner labels it "Included by override OVR-xxxx".
 66. **Who may override.** The request carries the acting role; the server returns 403 unless it is engineer or commissioner, and 422 for a reason under 15 characters, an approver outside Commissioner / Executive Engineer / Ward Engineer, or a rank outside 1 to queue length. The role is a demo switch, not authentication.
+67. **Commissioner home (`/today`).** One screen answers what needs a decision: the latest work package with a "Sign off for council" button, rank overrides recorded since the last review, the five most urgent jobs in plain words, and one line each on rain and silent wards. Choosing the Commissioner role opens it. The other screens are unchanged and one click away. "Reviewed" is remembered per browser (the last OVR id seen), not stored on the server.
+68. **Sign-off is an in-app record, not a signature.** `POST /api/packages/{id}/signoff` is commissioner-only and allowed once per package (403 / 409 otherwise). It is stored with the package's demo data and printed as one line under the blank wet-signature block in the PDF.
+69. **Policy & ledger is three tabs** (Weights, Version history, Override ledger) selected by `?tab=`, so each part has the full width and the header menu can link to it.
+70. **Less on screen by default.**
+    - Type moves up one step (15 px base, 14 px small text).
+    - The rain strip is a light band instead of a dark bar, and the key figures are one line.
+    - Queue and package rows drop the contribution bar; the asset panel keeps it.
+    - The asset panel puts the job, the estimate and an "Override rank" button at the top. The score working, citizen reports, the asset record and the override form start folded.
+    - Header menus are trimmed to the main entry points, and the footer is one line.
+    - Nothing was removed: every number and test-checked label is still in the page, one click away.
+
+71. **Declutter pass: same features, less noise.**
+    - Navigation is plain links. The council PDF export lives only on the Work package page.
+    - Queue rows show at most two tags (Overridden, then rain) and a one-line reason. The reason leaves out the rain total (the rain tag carries it) and shortens facilities to "near a hospital".
+    - Briefing filters are one row: a type select and an "Escalated by rain" toggle. The rain strip is one line, and its honesty note sits behind an info icon.
+    - The map drops the grey zone dividers and flood outlines, and the legend is two short rows that fold on small screens. Overlapping package pins are spread apart.
+    - Map geometry is simplified to about 5 m and rounded to 5 decimals; assets are still sent as one request so citywide recolouring keeps working. See docs/CLEANUP.md.
+
+72. **Layout follows the Stitch design (docs/stitch/).**
+    - Every staff page uses the same structure: a title row with its main action, three summary figures, then a list on the left and a sticky column on the right.
+    - The palette moves to the Stitch tokens: civic teal (#0F5E63) for primary buttons, active tabs and links, with slightly adjusted risk colours. IBM Plex Sans, hairline borders and no shadows stay.
+    - The Stitch screens have no map. InfraPath keeps its map in the right-hand column: on the Briefing it shrinks when a job is selected, and the inspection panel opens beneath it.
+    - Lists show 4 jobs by default, with "Show more jobs" (Briefing, up to 20) and "Show all N jobs" (Work package).
+    - The Stitch placeholder figures (₹ crore budgets, 60 wards, vouchers) were not copied; every number comes from the engine.
+
+73. **Redesign: a calm light frame with one raised sheet.**
+    - The pages sit on one white sheet inside a light grey frame; the sidebar is part of the frame, not a dark slab. Sections are divided by rules, and only tables and lists are boxed.
+    - The accent is Arabian Sea teal-blue (#125D78): cool, so it never competes with the warm risk scale. The type is Public Sans, the US government's civic typeface.
+    - Each decision page opens with a "Start with" lead. Its facts are labelled (Queue rank, Cost, Zone) rather than strung together with dots. A dial shows the job's Priority index in its risk colour.
+    - Motion only answers what the person does or marks one moment: the nav and role plates slide to the new choice, the page settles 4 px on route change, buttons give slightly on press, and the lead's dial draws once. All of it respects reduced-motion.
+    - Asset intelligence uses the shared header, figures and tables. CONSTANT_CASE statuses are shown as sentence-case pills (Confirmed, Needs check, Manual check).
+    - Screenshots: docs/screens/redesign/.
+
+74. **Show the calculations working, live, with real figures.**
+    - Five "how it works" views: the Priority index (Briefing, Today and any open job), the work package solver (Work package), report trust (Asset intelligence), silent wards (Equity), and the override ledger's hash chain (Policy & ledger).
+    - Each view fetches fresh figures from the server and shows the round-trip time. It then works through the engine's arithmetic one line at a time, and ends by checking its own answer against the server's. The work package view runs the real solver with the settings on screen.
+    - None of it is a canned animation. The replays were checked against the server on 60 queue jobs, 84 report trust scores and all 8 zones, with no mismatches. The first version missed the cascade bonus and the cap of 5 on PoF; the check caught that and it was fixed.
+    - New endpoint: GET /api/overrides/verify/steps returns each entry's link and recomputed SHA-256. test_f7 covers it detecting a tampered entry; e2e/live.spec.ts runs all five views.
+
+75. **Brought over the pages from feature/infrapath-ui-redesign, and added a loading screen.**
+    - That branch shares no git history with this one, and it is built on the older backend (api/ and frontend2/, before F3 to F7), so a merge would have replaced this work. Instead, its 41 source files that do not exist here were copied in unchanged, along with 5 images. Shared files (App, Header, api, format, store and the existing pages) keep this branch's versions.
+    - Routes: /welcome is the landing page, so / stays the Briefing. /login, /register, /authority-login, /forgot-password and /citizen/* are as on that branch. Decision center, Grievances, Emergency response and Inspection lab join the sidebar. Every staff page now needs an engineer or commissioner session; anyone signed out goes to /welcome, and a citizen goes to /citizen.
+    - Sign-in is the branch's demo sign-in: accounts are kept in this browser's localStorage, there are seeded demo accounts, and the server has no authentication. The new pages (grievances, emergency, inspection, decision center, citizen portal) run on browser-side demo data, not on the scoring API.
+    - Loading screen: shown once per browser session. It checks the server, loads the asset register, reads the forecast and ranks the queue, timing each step, and leaves the answers in the query cache.
+    - Tests: e2e/session.ts starts test browsers signed in and past the loading screen; e2e/app.spec.ts covers the loading screen, signing in and out, the role guard and each new page.
+
+76. **The pages from the redesign branch now run on the server, in this design.**
+    - Sign-in is server-side (backend/app/auth.py). Passwords are stored only as salted PBKDF2-SHA256 hashes (120,000 rounds). A session is a random bearer token held in a sessions table, so signing out ends it. The browser keeps the token and the public profile, never a password. Demo accounts (citizen, engineer, commissioner; password "password123") are seeded at start-up. Every API call sends the token, and a 401 signs the browser out. The existing read endpoints stay open. Every new write needs a staff session, and citizen endpoints need a citizen session.
+    - There is no second copy of the city (backend/app/ops.py). A grievance is an engine case. A Decision center job is a queue item, with its rank, reason and factor shares. An emergency is either an asset the forecast escalated that is already High risk or worse, or an incident staff register. What people do is appended to a workflow_events table, which is append-only like the override ledger, and the current state is read back from those events.
+    - Grievance SLA: a department meets it when a named officer is on the grievance within its hours (Roads 48, Drainage 36, Water 24, Streetlights 36, Public Safety 12). Resolving needs an after-repair photo. It closes the engine's case, so that evidence leaves the ranking, and reopening restores it.
+    - Seeded cases arrive with no handling, which made 368 of 380 look ignored. On reset they now get a repeatable history: most reviewed and assigned in time, some late, a few untouched, and some in progress. Every seeded event is marked and labelled "demo history" on screen, and it never changes the ranking.
+    - Inspections run the same severity model as citizen reports, plus a photo-quality check: edge variance for blur, mean brightness for exposure, and size.
+    - Emergency response score = 35% danger to life + 25% importance + 15% access + 25% people affected (log scale); forecast items use 70% Priority index + 30% forecast rain. 75 or more is Critical, 50 or more High; respond-by is 2, 6 or 12 hours. The recommended team is the nearest free team with the right skill. Lifecycle steps go one at a time, and only the commissioner verifies closure.
+    - Restyled the landing, sign-in pages and citizen portal into this design (tokens, Public Sans, the same pills and tables). The landing page shows the live map, the job ranked first and real totals instead of marketing copy, and the sign-in panel shows the live top of the queue. The ten browser-side mock stores, the mock "AI" files, the landing showcase sections and four unused images are deleted.
+    - Tests: backend/tests/test_ops.py (12 tests: hashing, portals, sessions, the grievance workflow and its guards, append-only events, analytics totals, citizen reports bound to the account, tasks, inspections and the emergency lifecycle). e2e/ops.spec.ts works each page through the real server. e2e/session.ts now signs in through /api/auth/login.

@@ -1,0 +1,448 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InfraPath — Ledger · Mangaluru Municipal Corporation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F5E63',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#004F54',
+        'surface': '#FAF8F4',
+        'surface-subtle': '#F2F0ED',
+        'surface-card': '#FEFCF8',
+        'on-surface': '#1A1A17',
+        'on-surface-muted': '#6B6860',
+        'outline': '#E4E0D8',
+        'outline-strong': '#C8C6C3',
+        'risk-low': '#EFE6D2',
+        'risk-moderate': '#E8C77E',
+        'risk-elevated': '#E09A4F',
+        'risk-high': '#C9552E',
+        'risk-severe': '#8E1F1F',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full border-b border-outline bg-surface">
+    <div class="max-w-7xl mx-auto px-xl h-16 grid grid-cols-12 items-center gap-lg">
+      <!-- Left: Logo -->
+      <div class="col-span-3 flex items-center">
+        <a href="../briefing/Briefing.html" class="inline-flex items-center gap-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+          <svg class="w-5 h-5 text-on-surface" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="15" height="15" rx="2"></rect>
+            <path d="M6.5 13.5V9.5M10 13.5V6.5M13.5 13.5V11"></path>
+          </svg>
+          <span data-design-text-token="title-md" class="font-headline text-title-md font-medium tracking-tight">InfraPath</span>
+        </a>
+      </div>
+
+      <!-- Center: Primary Tabs -->
+      <nav aria-label="Primary sections" class="col-span-6 flex items-center justify-center h-full">
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="h-full flex items-center">
+          <div role="tablist" aria-label="Primary sections" class="flex items-center gap-xl h-full">
+            <button role="tab" id="tab-briefing" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Briefing</span>
+            </button>
+            <button role="tab" id="tab-work-package" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Work package</span>
+            </button>
+            <button role="tab" id="tab-equity" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Equity</span>
+            </button>
+            <button role="tab" id="tab-ledger" aria-selected="true" tabindex="0" class="h-full inline-flex items-center border-b-2 border-primary text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Ledger</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Role Switch -->
+      <div class="col-span-3 flex items-center justify-end">
+        <div class="inline-flex items-center gap-sm" role="group" aria-label="Perspective role">
+          <button type="button" data-role="citizen" class="role-btn px-sm py-xs rounded text-label-sm font-label text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Citizen</span>
+          </button>
+          <span class="text-outline select-none" aria-hidden="true">|</span>
+          <button type="button" data-role="engineer" class="role-btn px-sm py-xs rounded text-label-sm font-label text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Engineer</span>
+          </button>
+          <span class="text-outline select-none" aria-hidden="true">|</span>
+          <button type="button" data-role="commissioner" aria-pressed="true" class="role-btn px-sm py-xs rounded text-label-sm font-label bg-surface-subtle text-on-surface font-medium whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Commissioner</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-xl flex flex-col gap-xl">
+
+    <!-- Page Title & Stage Filter -->
+    <section class="flex flex-wrap items-end justify-between gap-md">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          Municipal expenditure ledger
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+          Audit-ready record of sanctioned work orders, measurement book verifications, and contractor tranches
+        </p>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <label for="stage-filter" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Stage</label>
+        <select id="stage-filter" class="rounded border border-outline bg-surface-card text-on-surface font-label text-label-md py-xs pl-md pr-xl focus:border-primary focus:ring-0 transition-colors duration-state-change">
+          <option value="all">All entries (8)</option>
+          <option value="Pending sign-off">Pending sign-off (2)</option>
+          <option value="Disbursed">Disbursed (4)</option>
+          <option value="Sanctioned">Sanctioned (2)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Three Calm Summary Areas -->
+    <section aria-label="Ledger summary" class="grid grid-cols-3 border border-outline rounded bg-surface-card divide-x divide-outline">
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Sanctioned FY 2026–27</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹18.65 Cr</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">6 work orders</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface" style="width: 77.7%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Backed by State Finance Commission grant</span>
+      </div>
+
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Disbursed to date</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹7.42 Cr</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">39.8% released</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface-muted" style="width: 39.8%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">4 milestone tranches settled via RTGS</span>
+      </div>
+
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Awaiting sign-off</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹1.18 Cr</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">2 bills queued</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface" style="width: 15.9%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Measurement book verified by Zone Engineer</span>
+      </div>
+    </section>
+
+    <!-- Primary Content: Single-line Ledger Table + Click-to-Inspect Drawer -->
+    <section class="grid grid-cols-12 gap-lg items-start">
+
+      <!-- Left: Ledger Table (8 cols) -->
+      <div class="col-span-8 flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-md">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Voucher &amp; tranche register</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Select an entry to inspect audit trail</span>
+        </div>
+
+        <!-- COMPONENT: table-interactive -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full border border-outline rounded bg-surface-card overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline bg-surface">
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-24">
+                  <span data-design-text-token="label-sm">Voucher</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                  <span data-design-text-token="label-sm">Work order</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-40">
+                  <span data-design-text-token="label-sm">Contractor</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-28">
+                  <span data-design-text-token="label-sm">Stage</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-28">
+                  <span data-design-text-token="label-sm">Date</span>
+                </th>
+                <th scope="col" class="py-sm pl-sm pr-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right w-24">
+                  <span data-design-text-token="label-sm">Amount</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="ledger-rows" class="divide-y divide-outline"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Voucher Inspection Drawer (4 cols) -->
+      <aside data-component-id="drawer-right" data-component-type="drawer" data-component-variant="right" aria-labelledby="lg-detail-title" class="col-span-4 border border-outline rounded bg-surface-card p-lg flex flex-col gap-lg sticky top-lg">
+        <header class="flex items-start justify-between gap-md pb-md border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <span id="lg-detail-code" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider tabular-nums">Voucher #VCH-884 · Pending sign-off</span>
+            <h2 id="lg-detail-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Kottara Chowki culvert — Tranche 2</h2>
+          </div>
+        </header>
+
+        <div class="grid grid-cols-2 gap-md pb-md border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Voucher amount</span>
+            <span id="lg-detail-amount" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">₹68.0 L</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Cumulative paid</span>
+            <span id="lg-detail-paid" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">₹42.0 L / ₹1.42 Cr</span>
+          </div>
+        </div>
+
+        <dl class="flex flex-col gap-md text-body-sm">
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Contractor</dt>
+            <dd id="lg-detail-contractor" data-design-text-token="body-sm" class="text-on-surface font-medium">Karavali Infra Pvt Ltd</dd>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Measurement book</dt>
+            <dd id="lg-detail-mb" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">MB-2026-114 (Verified)</dd>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Voucher date</dt>
+            <dd id="lg-detail-date" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">02 Dec 2026</dd>
+          </div>
+          <div class="flex flex-col gap-xs pt-sm border-t border-outline">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Audit note</dt>
+            <dd id="lg-detail-note" data-design-text-token="body-sm" class="text-on-surface leading-relaxed">
+              Wing-wall concrete pour and desilting verified by Executive Engineer (North) with geo-tagged core test results.
+            </dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-sm pt-md border-t border-outline">
+          <button id="btn-approve-voucher" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center px-md py-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+            <span id="btn-approve-label" data-design-text-token="label-md">Approve disbursement</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center px-md py-sm rounded bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Hold for audit check</span>
+          </button>
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <script>
+    const VOUCHERS = [
+      {
+        id: 'VCH-884', title: 'Kottara Chowki culvert — Tranche 2', contractor: 'Karavali Infra Pvt Ltd',
+        stage: 'Pending sign-off', date: '02 Dec 2026', amount: '₹68.0 L', paid: '₹42.0 L / ₹1.42 Cr',
+        mb: 'MB-2026-114 (Verified)',
+        note: 'Wing-wall concrete pour and desilting verified by Executive Engineer (North) with geo-tagged core test results.',
+        approved: false
+      },
+      {
+        id: 'VCH-881', title: 'Bunder Wharf water main — Tranche 2', contractor: 'Netravati Civil Works',
+        stage: 'Pending sign-off', date: '29 Nov 2026', amount: '₹50.0 L', paid: '₹14.0 L / ₹64.0 L',
+        mb: 'MB-2026-109 (Verified)',
+        note: 'Hydrostatic pressure test passed at 6.5 bar across 480m replaced ductile iron section.',
+        approved: false
+      },
+      {
+        id: 'VCH-876', title: 'Bejai–Kapikad resurfacing — Tranche 1', contractor: 'Malabar Roadways',
+        stage: 'Disbursed', date: '21 Nov 2026', amount: '₹1.05 Cr', paid: '₹1.05 Cr / ₹2.10 Cr',
+        mb: 'MB-2026-098 (Settled)',
+        note: 'Milling and tack coat completed on 1.8 km eastern carriageway; RTGS settled on 23 Nov 2026.',
+        approved: true
+      },
+      {
+        id: 'VCH-870', title: 'Surathkal market truss — Tranche 1', contractor: 'Coastal Steel Fab',
+        stage: 'Disbursed', date: '14 Nov 2026', amount: '₹24.5 L', paid: '₹24.5 L / ₹48.5 L',
+        mb: 'MB-2026-091 (Settled)',
+        note: 'Primary purlin fabrication and marine-grade primer inspection cleared at Baikampady yard.',
+        approved: true
+      },
+      {
+        id: 'VCH-865', title: 'Kottara Chowki culvert — Tranche 1', contractor: 'Karavali Infra Pvt Ltd',
+        stage: 'Disbursed', date: '04 Nov 2026', amount: '₹42.0 L', paid: '₹42.0 L / ₹1.42 Cr',
+        mb: 'MB-2026-082 (Settled)',
+        note: 'Mobilisation and cofferdam dewatering completed ahead of schedule.',
+        approved: true
+      },
+      {
+        id: 'VCH-859', title: 'Bunder Wharf water main — Tranche 1', contractor: 'Netravati Civil Works',
+        stage: 'Disbursed', date: '28 Oct 2026', amount: '₹14.0 L', paid: '₹14.0 L / ₹64.0 L',
+        mb: 'MB-2026-074 (Settled)',
+        note: 'Pipe delivery and trench excavation along dockside service lane.',
+        approved: true
+      },
+      {
+        id: 'VCH-852', title: 'Padil underpass drainage — Work order', contractor: 'Dakshin Drainage Co',
+        stage: 'Sanctioned', date: '18 Oct 2026', amount: '₹1.15 Cr', paid: '₹0.0 L / ₹1.15 Cr',
+        mb: 'Awaiting Railway NOC',
+        note: 'Sanction order issued; first tranche held pending Southern Railway track-crossing clearance.',
+        approved: false
+      },
+      {
+        id: 'VCH-848', title: 'Pumpwell storm drain — Work order', contractor: 'Dakshin Drainage Co',
+        stage: 'Sanctioned', date: '12 Oct 2026', amount: '₹88.0 L', paid: '₹0.0 L / ₹88.0 L',
+        mb: 'Site handover complete',
+        note: 'Pre-work survey benchmarks logged; mobilisation bill due 15 Dec 2026.',
+        approved: false
+      }
+    ];
+
+    let selectedId = 'VCH-884';
+    let activeStage = 'all';
+    const tbody = document.getElementById('ledger-rows');
+    const stageFilter = document.getElementById('stage-filter');
+
+    function renderRows() {
+      const filtered = activeStage === 'all' ? VOUCHERS : VOUCHERS.filter(v => v.stage === activeStage);
+      if (filtered.length && !filtered.some(v => v.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const isSelected = v.id === selectedId;
+        return `
+          <tr
+            data-voucher-id="${v.id}"
+            aria-selected="${isSelected}"
+            class="${isSelected ? 'bg-surface-subtle' : 'hover:bg-surface-subtle'} cursor-pointer transition-colors duration-state-change"
+          >
+            <td class="py-sm px-md font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-sm">${v.id}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-md text-on-surface ${isSelected ? 'font-medium' : ''} whitespace-nowrap">
+              <span data-design-text-token="body-md">${v.title}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+              <span data-design-text-token="body-sm">${v.contractor}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+              <span data-design-text-token="body-sm">${v.stage}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-sm">${v.date}</span>
+            </td>
+            <td class="py-sm pl-sm pr-md font-body text-body-md text-on-surface text-right tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-md">${v.amount}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('tr').forEach(row => {
+        row.addEventListener('click', () => {
+          selectedId = row.dataset.voucherId;
+          renderRows();
+          renderDetail();
+        });
+      });
+    }
+
+    function renderDetail() {
+      const v = VOUCHERS.find(item => item.id === selectedId);
+      if (!v) return;
+      document.getElementById('lg-detail-code').textContent = `Voucher #${v.id} · ${v.stage}`;
+      document.getElementById('lg-detail-title').textContent = v.title;
+      document.getElementById('lg-detail-amount').textContent = v.amount;
+      document.getElementById('lg-detail-paid').textContent = v.paid;
+      document.getElementById('lg-detail-contractor').textContent = v.contractor;
+      document.getElementById('lg-detail-mb').textContent = v.mb;
+      document.getElementById('lg-detail-date').textContent = v.date;
+      document.getElementById('lg-detail-note').textContent = v.note;
+      document.getElementById('btn-approve-label').textContent = v.approved ? 'Disbursement approved' : 'Approve disbursement';
+    }
+
+    stageFilter.addEventListener('change', (e) => {
+      activeStage = e.target.value;
+      renderRows();
+      renderDetail();
+    });
+
+    document.getElementById('btn-approve-voucher').addEventListener('click', () => {
+      const v = VOUCHERS.find(item => item.id === selectedId);
+      if (v) {
+        v.approved = true;
+        v.stage = 'Disbursed';
+        renderRows();
+        renderDetail();
+      }
+    });
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(b => {
+          b.classList.remove('bg-surface-subtle', 'text-on-surface', 'font-medium');
+          b.classList.add('text-on-surface-muted');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('bg-surface-subtle', 'text-on-surface', 'font-medium');
+        btn.classList.remove('text-on-surface-muted');
+        btn.setAttribute('aria-pressed', 'true');
+      });
+    });
+
+    renderRows();
+    renderDetail();
+  </script>
+
+
+</body></html>

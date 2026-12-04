@@ -4,7 +4,7 @@ import { api, APPROVERS } from "../lib/api";
 import { roleLabel, useToast, useUI } from "../lib/store";
 import { RiskBadge } from "./RiskBadge";
 
-export const REASON_MIN = 15;
+const REASON_MIN = 15;
 
 export interface OverrideTarget {
   assetId: string;
@@ -103,7 +103,7 @@ export function OverrideForm({ t, packageId, onDone, idPrefix = "ov" }:
       {m.isError && <p role="alert" className="text-sm text-warn">{(m.error as Error).message}</p>}
       <div className="flex items-center gap-3">
         <button disabled={m.isPending}
-          className="px-3 py-1.5 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
+          className="px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-2 text-sm font-medium disabled:opacity-40">
           {m.isPending ? "Recording…" : "Record override"}
         </button>
         <span className="text-xs text-muted">Recorded as {roleLabel[role]}. The score is not changed.</span>
