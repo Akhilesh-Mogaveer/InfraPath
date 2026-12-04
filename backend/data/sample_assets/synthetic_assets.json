@@ -1,0 +1,22 @@
+{
+  "notice": "SYNTHETIC DEMO DATA ONLY - Coordinates are synthetic demonstration values.",
+  "assets": [
+    {"asset_id": "SYN-R-001", "asset_type": "road", "latitude": 12.9010, "longitude": 74.8510, "ward_id": "WARD-A", "infrastructure_condition": 45, "asset_status": "ACTIVE", "risk_score": 28.0, "complaint_count": 14},
+    {"asset_id": "SYN-D-001", "asset_type": "drain", "latitude": 12.9014, "longitude": 74.8515, "ward_id": "WARD-A", "infrastructure_condition": 52, "asset_status": "ACTIVE", "risk_score": 24.0, "complaint_count": 10},
+    {"asset_id": "SYN-L-001", "asset_type": "streetlight", "latitude": 12.9018, "longitude": 74.8520, "ward_id": "WARD-A", "infrastructure_condition": 70, "asset_status": "ACTIVE", "risk_score": 10.0, "complaint_count": 8},
+    {"asset_id": "SYN-R-002", "asset_type": "road", "latitude": 12.9022, "longitude": 74.8524, "ward_id": "WARD-A", "infrastructure_condition": 65, "asset_status": "ACTIVE", "risk_score": 16.0, "complaint_count": 9},
+    {"asset_id": "SYN-W-001", "asset_type": "water", "latitude": 12.9026, "longitude": 74.8528, "ward_id": "WARD-A", "infrastructure_condition": 68, "asset_status": "ACTIVE", "risk_score": 14.0, "complaint_count": 7},
+
+    {"asset_id": "SYN-D-010", "asset_type": "drain", "latitude": 12.9110, "longitude": 74.8610, "ward_id": "WARD-B", "infrastructure_condition": 14, "asset_status": "ACTIVE", "risk_score": 82.0, "complaint_count": 0},
+    {"asset_id": "SYN-D-011", "asset_type": "drain", "latitude": 12.9115, "longitude": 74.8614, "ward_id": "WARD-B", "infrastructure_condition": 18, "asset_status": "ACTIVE", "risk_score": 76.0, "complaint_count": 1},
+    {"asset_id": "SYN-R-010", "asset_type": "road", "latitude": 12.9120, "longitude": 74.8618, "ward_id": "WARD-B", "infrastructure_condition": 22, "asset_status": "ACTIVE", "risk_score": 68.0, "complaint_count": 0},
+    {"asset_id": "SYN-W-010", "asset_type": "water", "latitude": 12.9125, "longitude": 74.8622, "ward_id": "WARD-B", "infrastructure_condition": 25, "asset_status": "ACTIVE", "risk_score": 61.0, "complaint_count": 0},
+    {"asset_id": "SYN-L-010", "asset_type": "streetlight", "latitude": 12.9130, "longitude": 74.8626, "ward_id": "WARD-B", "infrastructure_condition": 30, "asset_status": "ACTIVE", "risk_score": 38.0, "complaint_count": 0},
+
+    {"asset_id": "SYN-R-020", "asset_type": "road", "latitude": 12.9210, "longitude": 74.8710, "ward_id": "WARD-C", "infrastructure_condition": 42, "asset_status": "ACTIVE", "risk_score": 35.0, "complaint_count": 3},
+    {"asset_id": "SYN-D-020", "asset_type": "drain", "latitude": 12.9214, "longitude": 74.8714, "ward_id": "WARD-C", "infrastructure_condition": 44, "asset_status": "ACTIVE", "risk_score": 32.0, "complaint_count": 2},
+    {"asset_id": "SYN-L-020", "asset_type": "streetlight", "latitude": 12.9218, "longitude": 74.8718, "ward_id": "WARD-C", "infrastructure_condition": 50, "asset_status": "ACTIVE", "risk_score": 21.0, "complaint_count": 2},
+    {"asset_id": "SYN-W-020", "asset_type": "water", "latitude": 12.9222, "longitude": 74.8722, "ward_id": "WARD-C", "infrastructure_condition": 48, "asset_status": "ACTIVE", "risk_score": 26.0, "complaint_count": 2},
+    {"asset_id": "SYN-B-020", "asset_type": "building", "latitude": 12.9226, "longitude": 74.8726, "ward_id": "WARD-C", "infrastructure_condition": 55, "asset_status": "ACTIVE", "risk_score": 22.0, "complaint_count": 2}
+  ]
+}

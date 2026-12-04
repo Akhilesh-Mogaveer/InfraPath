@@ -13,5 +13,10 @@ data/*.db
 data/*.db-journal
 data/cache/
 data/uploads/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/weights/
+*.onnx
+*.pt
 *.log
 .env

@@ -93,6 +93,7 @@ function niceTicks(lo: number, hi: number, n: number) {
 
 export function EquityPage() {
   const eq = useQuery({ queryKey: ["equity"], queryFn: api.equity });
+  const wardAnalysis = useQuery({ queryKey: ["m1-wards"], queryFn: api.wardEquityAnalysis });
   const { fly } = useUI();
   const silent = eq.data?.zones.filter((z) => z.silent) ?? [];
   return (
@@ -157,6 +158,25 @@ export function EquityPage() {
               </tbody>
             </table>
             <p className="text-xs text-muted mt-3">{eq.data.method}. Percentiles rank the eight demo zones against each other.</p>
+            {wardAnalysis.data && (
+              <div className="mt-5 pt-4 border-t border-rule">
+                <h2 className="text-sm font-semibold">Field inspection recommendations</h2>
+                <p className="text-xs text-muted mt-0.5">{wardAnalysis.data.disclaimer}</p>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {wardAnalysis.data.wards
+                    .filter((w) => w.classification === "POTENTIAL_SILENT_WARD" || w.classification === "MONITOR")
+                    .map((w) => (
+                      <li key={w.ward_id} className="border border-rule rounded-sm p-2.5 bg-card text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold">{w.ward_name}</span>
+                          <span className="num">Gap {w.silent_ward_gap > 0 ? `+${w.silent_ward_gap.toFixed(1)}` : w.silent_ward_gap.toFixed(1)} · {w.classification}</span>
+                        </div>
+                        <p className="text-ink-2 mt-1">{w.inspection_recommendation}</p>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </section>

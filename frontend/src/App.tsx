@@ -10,6 +10,7 @@ const Briefing = lazy(() => import("./pages/Briefing").then((m) => ({ default: m
 const Planner = lazy(() => import("./pages/Planner").then((m) => ({ default: m.Planner })));
 const EquityPage = lazy(() => import("./pages/Equity").then((m) => ({ default: m.EquityPage })));
 const PolicyPage = lazy(() => import("./pages/Policy").then((m) => ({ default: m.PolicyPage })));
+const IntelligencePage = lazy(() => import("./pages/Intelligence").then((m) => ({ default: m.IntelligencePage })));
 const ReportPage = lazy(() => import("./pages/Report").then((m) => ({ default: m.ReportPage })));
 const TrackPage = lazy(() => import("./pages/Track").then((m) => ({ default: m.TrackPage })));
 
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/" element={<Briefing />} />
           <Route path="/planner" element={<Planner />} />
           <Route path="/equity" element={<EquityPage />} />
+          <Route path="/intelligence" element={<IntelligencePage />} />
           <Route path="/policy" element={<PolicyPage />} />
           <Route path="*" element={<p className="p-8">This page does not exist. Use the navigation above.</p>} />
         </Routes></Suspense>

@@ -12,7 +12,13 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
+from .api.assets import router as m1_assets_router
+from .api.cases import router as m1_cases_router
+from .api.evidence import router as m1_evidence_router
+from .api.reports import router as m1_reports_router
+from .api.ward_equity import router as m1_ward_equity_router
 from .core import ACTOR_ROLES, DEMO_MODE, UPLOADS, Engine
+from .database.repositories import Member1Repository
 from .engine.constants import APPROVERS, CATEGORIES, RISK_BREAKS, RISK_LABELS, TYPE_LABEL
 from .engine.equity import SILENT_THRESHOLD
 from .engine import monsoon
@@ -257,13 +263,17 @@ def simulate(aid: str, days: int = Query(60, ge=0, le=60)):
 @api.post("/reports")
 async def post_report(lat: float = Form(...), lon: float = Form(...), category: str = Form(...),
                       gps_accuracy_m: float | None = Form(None), note: str = Form(""),
+                      description: str | None = Form(None), infrastructure_type: str | None = Form(None),
                       reporter: str = Form("anon"), photo: UploadFile | None = File(None)):
     data = await photo.read() if photo is not None else None
-    if data is not None and len(data) > 12 * 1024 * 1024:
-        raise HTTPException(413, "Photo is larger than 12 MB")
+    max_bytes = E().m1.settings.max_upload_bytes
+    if data is not None and len(data) > max_bytes:
+        raise HTTPException(413, f"Photo is larger than {max_bytes // (1024 * 1024)} MB")
+    text_note = description if (description is not None and description.strip()) else note
     try:
         return E().submit_report(lon=lon, lat=lat, category=category, accuracy_m=gps_accuracy_m,
-                                 photo=data or None, note=note, reporter=reporter[:64] or "anon")
+                                 photo=data, note=text_note, reporter=reporter[:64] or "anon",
+                                 infrastructure_type=infrastructure_type)
     except ValueError as ex:
         raise HTTPException(422, str(ex)) from ex
 
@@ -277,6 +287,26 @@ def _case(cid: str, public: bool):
     a = e.assets[c["asset_id"]]
     reps = [r for r in e.reports_for(c["asset_id"]) if r["case_id"] == cid]
     status = "Scheduled" if c["status"] == "scheduled" else ("Closed" if not c["open"] else "Open · in queue")
+    m1_case_extra = {}
+    if not public:
+        with e.m1_db.session_scope() as session:
+            m1c = Member1Repository(session).get_case(cid)
+            if m1c is not None:
+                m1_case_extra = {
+                    "ward_id": m1c.ward_id,
+                    "issue_category": m1c.issue_category,
+                    "linked_report_ids": [r["id"] for r in sorted(reps, key=lambda r: r["created_at"])],
+                    "number_of_reports": m1c.number_of_reports,
+                    "independent_report_count": m1c.independent_report_count,
+                    "duplicate_report_count": m1c.duplicate_report_count,
+                    "evidence_trust_score": m1c.evidence_trust_score,
+                    "ai_severity": m1c.ai_severity,
+                    "asset_matching_status": m1c.asset_matching_status,
+                    "created_timestamp": _iso(m1c.created_at),
+                    "updated_timestamp": _iso(m1c.updated_at),
+                    "verification_status": m1c.verification_status,
+                    "maintenance_status": m1c.maintenance_status,
+                }
     return {
         "case_id": cid, "category": c["category"], "category_label": CATEGORIES[c["category"]]["label"],
         "status": status, "asset_id": a["id"], "asset_name": e.asset_name(a), "zone_name": e.zones[a["zone"]]["name"],
@@ -288,6 +318,7 @@ def _case(cid: str, public: bool):
         "first_at": _iso(c["first_at"]), "last_at": _iso(c["last_at"]),
         "reports": [_report_view(e, r, public=True) for r in sorted(reps, key=lambda r: r["created_at"], reverse=True)],
         "geometry": a["_geojson"],
+        **m1_case_extra,
     }
 
 
@@ -573,3 +604,8 @@ def health():
 
 
 app.include_router(api)
+app.include_router(m1_reports_router)
+app.include_router(m1_assets_router)
+app.include_router(m1_cases_router)
+app.include_router(m1_evidence_router)
+app.include_router(m1_ward_equity_router)
