@@ -13,7 +13,7 @@ You need Python 3.11+ and Node 20+.
 ```bash
 # one-time setup
 python -m venv api/.venv
-api/.venv/Scripts/pip install -r api/requirements.txt   # macOS/Linux: api/.venv/bin/pip
+api/.venv/Scripts/pip install -r api/requirements.lock  # exact versions; requirements.txt has ranges. macOS/Linux: api/.venv/bin/pip
 npm install && npm --prefix web install
 
 # start the API (port 8000) and web (port 5173)
