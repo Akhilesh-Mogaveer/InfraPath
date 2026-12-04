@@ -5,9 +5,9 @@ __pycache__/
 .pytest_cache/
 # Node
 node_modules/
-web/dist/
-web/test-results/
-web/playwright-report/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
 # Runtime state (rebuilt from data/seed by `make reset`)
 data/*.db
 data/*.db-journal

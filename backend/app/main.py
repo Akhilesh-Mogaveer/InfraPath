@@ -1,4 +1,4 @@
-"""InfraPath API. All routes live under /api (the web app proxies /api to this server)."""
+"""InfraPath backend API. All routes live under /api (the frontend dev server proxies /api to this server)."""
 from __future__ import annotations
 
 import json

@@ -12,11 +12,11 @@ You need Python 3.11+ and Node 20+.
 
 ```bash
 # one-time setup
-python -m venv api/.venv
-api/.venv/Scripts/pip install -r api/requirements.lock  # exact versions; requirements.txt has ranges. macOS/Linux: api/.venv/bin/pip
-npm install && npm --prefix web install
+python -m venv backend/.venv
+backend/.venv/Scripts/pip install -r backend/requirements.lock  # exact versions; requirements.txt has ranges. macOS/Linux: backend/.venv/bin/pip
+npm install && npm --prefix frontend install
 
-# start the API (port 8000) and web (port 5173)
+# start the backend API (port 8000) and the frontend (port 5173)
 npm run dev          # or: make dev
 ```
 
@@ -24,12 +24,12 @@ Open <http://localhost:5173>. The app opens straight into the Briefing. The data
 
 | Command | What it does |
 |---|---|
-| `npm run dev` / `make dev` | API + web, with hot reload |
+| `npm run dev` / `make dev` | Backend + frontend, with hot reload |
 | `make test` / `npm test` | Engine and API tests (pytest) |
 | `npm run e2e` | Playwright: the full demo script, and screenshots written to `docs/screens/` |
 | `make seed` | Rebuild `data/seed/` from OSM + the synthetic layer (seed 42) |
 | `make fetch` | Re-download OSM geography (needs network; the output is committed) |
-| `docker compose up` | PostGIS + API + web in containers |
+| `docker compose up` | PostGIS + backend + frontend in containers |
 
 **Database.** SQLite by default (`data/infrapath.db`, no install). Set `DATABASE_URL=postgresql+psycopg://…` to use PostGIS; Docker Compose does this for you.
 
@@ -43,13 +43,13 @@ flowchart LR
     R["/report<br/>photo, pin, category"]
     T["/track/:caseId"]
   end
-  subgraph Web["Web: React, MapLibre, TanStack Query"]
+  subgraph Web["Frontend: React, MapLibre, TanStack Query"]
     B[Briefing<br/>map + ranked queue]
     P[Work package]
     Q[Equity]
     L[Policy and ledger]
   end
-  subgraph API["API: FastAPI"]
+  subgraph API["Backend: FastAPI"]
     S[Snapping +<br/>clustering]
     TR[Trust engine]
     SC[Risk score +<br/>reasons]
@@ -70,7 +70,7 @@ flowchart LR
   API <--> DB
 ```
 
-The engine (`api/app/engine/`) is pure Python with no web dependencies: `snapping.py`, `trust.py`, `scoring.py`, `equity.py`, `delay.py`, `optimizer.py` and `severity.py`. `api/app/core.py` holds the state and recomputes the whole city (about 7,900 assets) in about 150 ms whenever a report, policy, override or forecast changes. `/api/queue` is served from that snapshot in a few milliseconds.
+The engine (`backend/app/engine/`) is pure Python with no web dependencies: `snapping.py`, `trust.py`, `scoring.py`, `equity.py`, `delay.py`, `optimizer.py` and `severity.py`. `backend/app/core.py` holds the state and recomputes the whole city (about 7,900 assets) in about 150 ms whenever a report, policy, override or forecast changes. `/api/queue` is served from that snapshot in a few milliseconds.
 
 ## The formula
 
@@ -113,15 +113,20 @@ In the queue, `↑` and `↓` move between items, `Enter` opens the panel, and `
 ## Repository
 
 ```
-api/            FastAPI app, engine, ReportLab PDF, pytest suite
-  app/engine/   pure scoring modules
-  app/seed/     build.py: OSM + synthetic layer -> data/seed
-data/seed/      committed GeoJSON and reports (the app never calls Overpass at runtime)
-data/scripts/   fetch_osm.py
-web/            React + TypeScript + Vite + Tailwind + MapLibre
-  e2e/          Playwright demo script
-docs/screens/   screenshots for the pitch deck
-DECISIONS.md    every assumption made while building
+backend/          FastAPI app, scoring engine, ReportLab PDF, pytest suite
+  app/engine/     pure scoring modules
+  app/seed/       build.py: OSM + synthetic layer -> data/seed
+  tests/          engine, story and API tests
+  requirements.txt / requirements.lock
+frontend/         React + TypeScript + Vite + Tailwind + MapLibre
+  src/pages/      Briefing, Work package, Equity, Policy, citizen Report and Track
+  src/components/ map, queue, asset panel, charts
+  e2e/            Playwright demo script
+data/seed/        committed GeoJSON and reports (the app never calls Overpass at runtime)
+data/scripts/     fetch_osm.py
+docs/screens/     screenshots for the pitch deck
+scripts/          run-backend.mjs (cross-platform launcher used by npm run dev)
+DECISIONS.md      every assumption made while building
 ```
 
 Map data © OpenStreetMap contributors (ODbL). Basemap © OpenFreeMap / OpenMapTiles.

@@ -2,11 +2,11 @@
   "name": "infrapath",
   "private": true,
   "scripts": {
-    "dev": "concurrently -k -n api,web -c blue,green \"npm:api\" \"npm:web\"",
-    "api": "node scripts/run-api.mjs",
-    "web": "npm --prefix web run dev",
-    "test": "node scripts/run-api.mjs test",
-    "e2e": "npm --prefix web run e2e"
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"npm:backend\" \"npm:frontend\"",
+    "backend": "node scripts/run-backend.mjs",
+    "frontend": "npm --prefix frontend run dev",
+    "test": "node scripts/run-backend.mjs test",
+    "e2e": "npm --prefix frontend run e2e"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

@@ -1,6 +1,6 @@
 /**
  * The 3-minute demo script, end to end. Also writes the pitch screenshots to /docs/screens.
- * Needs the API (port 8000) and web (port 5173) running: `npm run dev` at the repo root.
+ * Needs the backend (port 8000) and frontend (port 5173) running: `npm run dev` at the repo root.
  */
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";

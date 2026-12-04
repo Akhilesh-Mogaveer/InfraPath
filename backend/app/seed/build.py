@@ -1,6 +1,6 @@
 """Build the committed seed layer from OSM geography + a deterministic synthetic layer.
 
-    cd api && python -m app.seed.build
+    cd backend && python -m app.seed.build
 
 Inputs : data/seed/osm/*.geojson (from data/scripts/fetch_osm.py)
 Outputs: data/seed/{zones,assets,pois,flood}.geojson, data/seed/reports.json, data/seed/meta.json

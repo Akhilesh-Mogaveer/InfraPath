@@ -4,12 +4,12 @@ Every judgment call made while building InfraPath, in the order it came up.
 
 ## Environment and tooling
 
-1. **No Docker on the build machine.** The SQLite + Shapely fallback is the default (`DATABASE_URL` unset). `docker-compose.yml` runs the same API against the PostGIS image (`DATABASE_URL=postgresql+psycopg://…`). Both backends run through one SQLAlchemy repository (`api/app/repository.py`).
+1. **No Docker on the build machine.** The SQLite + Shapely fallback is the default (`DATABASE_URL` unset). `docker-compose.yml` runs the same API against the PostGIS image (`DATABASE_URL=postgresql+psycopg://…`). Both backends run through one SQLAlchemy repository (`backend/app/repository.py`).
 2. **Spatial work runs in Shapely in both backends.** Snapping, proximity and zone membership use in-process STRtree indexes on a local metric projection, not PostGIS SQL. With about 8,000 assets this takes milliseconds, and the two backends then give identical results. PostGIS holds the mutable records only.
-3. **`make` is not installed on Windows.** `make dev` exists for macOS and Linux. The cross-platform equivalent is `npm run dev` at the repo root, which runs the API and web together through `concurrently` and `scripts/run-api.mjs`.
+3. **`make` is not installed on Windows.** `make dev` exists for macOS and Linux. The cross-platform equivalent is `npm run dev` at the repo root, which runs the backend and frontend together through `concurrently` and `scripts/run-backend.mjs`.
 4. **Python 3.13 locally, 3.11 in Docker.** The code is compatible with both.
 5. **PuLP is pinned to 2.9.0.** PuLP 4 replaced its modelling API (no `LpVariable(cat=…)`, no `LpStatus`). 2.9 ships the CBC binary the brief asks for. HiGHS is used if CBC is missing; greedy value-per-rupee is used if both fail or the solve exceeds 3 s.
-6. **The justification PDF uses ReportLab, not WeasyPrint.** WeasyPrint needs GTK and Pango native libraries, which are unreliable on Windows venue laptops. The PDF embeds IBM Plex Sans and Plex Mono (SIL OFL, in `api/app/fonts/`).
+6. **The justification PDF uses ReportLab, not WeasyPrint.** WeasyPrint needs GTK and Pango native libraries, which are unreliable on Windows venue laptops. The PDF embeds IBM Plex Sans and Plex Mono (SIL OFL, in `backend/app/fonts/`).
 7. **All API routes are under `/api`** (for example `GET /api/queue`). The web dev server proxies `/api` to port 8000. The brief's endpoint list is implemented exactly, with this prefix.
 8. **Overpass was unreachable from this network** (`overpass-api.de` timed out; both mirrors returned a server error). `data/scripts/fetch_osm.py` tries Overpass first, then falls back to the official OSM editing API (`/api/0.6/map`) in 0.01° tiles, filtering for the same tags locally. The output is committed in `data/seed/osm/`.
 
@@ -28,7 +28,7 @@ Every judgment call made while building InfraPath, in the order it came up.
 16. **Seed 42 with numpy's PCG64.** The build is byte-identical on every run.
 17. **Report timestamps are stored as ages** (hours before now) and rebased to the current time on every reset, so "last 60 days" always holds.
 18. **Seeded reports carry no images**, to avoid stock or fake imagery. They hold a perceptual-hash value and a "photo on file" flag. Uploaded photos are stored and shown.
-19. **Seeded stories and how they are engineered** (all checked in `api/tests/test_stories.py`):
+19. **Seeded stories and how they are engineered** (all checked in `backend/tests/test_stories.py`):
     - **D-14** is the Pumpwell drain reach inside the flood pocket with a hospital-tagged facility within 200 m: condition 15/100, 11 corroborating reports. It starts at **#2** and becomes **#1** under heavy rain.
     - A **Kottara Chowki road segment** (`R-1890`) is #1 before rain. Its rain sensitivity is 0.7 against 1.0 for drains, so rain lifts D-14 above it. This makes the rain moment visible in the demo.
     - **Kudroli**: condition is biased low (drains mean 24/100) and complaint propensity is 0.08×. It comes out at risk percentile 1.0 and complaint percentile 0.0, so Q = 1.0.

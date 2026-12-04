@@ -1,4 +1,4 @@
-# Full stack: PostGIS + API + web.  `docker compose up`
+# Full stack: PostGIS + backend API + frontend.  `docker compose up`
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -11,19 +11,19 @@ services:
       test: ["CMD-SHELL", "pg_isready -U infrapath"]
       interval: 3s
       retries: 20
-  api:
-    build: { context: ., dockerfile: api/Dockerfile }
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
     environment:
       DATABASE_URL: postgresql+psycopg://infrapath:infrapath@db:5432/infrapath
     depends_on:
       db: { condition: service_healthy }
     ports: ["8000:8000"]
-  web:
+  frontend:
     image: node:22-alpine
-    working_dir: /web
-    volumes: ["./web:/web"]
+    working_dir: /frontend
+    volumes: ["./frontend:/frontend"]
     environment:
-      API_URL: http://api:8000
+      API_URL: http://backend:8000
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
-    depends_on: [api]
+    depends_on: [backend]
     ports: ["5173:5173"]
