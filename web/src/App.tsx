@@ -3,40 +3,138 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { DemoPanel } from "./components/DemoPanel";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
-// One chunk per screen; MapLibre ends up in a shared chunk loaded with the first map.
+const LandingPage = lazy(() => import("./pages/Landing").then((m) => ({ default: m.LandingPage })));
+const LoginPage = lazy(() => import("./pages/auth/LoginPage").then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import("./pages/auth/RegisterPage").then((m) => ({ default: m.RegisterPage })));
+const AuthorityLoginPage = lazy(() => import("./pages/auth/AuthorityLoginPage").then((m) => ({ default: m.AuthorityLoginPage })));
+const ForgotPasswordPage = lazy(() => import("./pages/auth/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
+const CitizenPortalPage = lazy(() => import("./pages/CitizenPortal").then((m) => ({ default: m.CitizenPortalPage })));
+
 const Briefing = lazy(() => import("./pages/Briefing").then((m) => ({ default: m.Briefing })));
 const Planner = lazy(() => import("./pages/Planner").then((m) => ({ default: m.Planner })));
 const EquityPage = lazy(() => import("./pages/Equity").then((m) => ({ default: m.EquityPage })));
 const PolicyPage = lazy(() => import("./pages/Policy").then((m) => ({ default: m.PolicyPage })));
 const ReportPage = lazy(() => import("./pages/Report").then((m) => ({ default: m.ReportPage })));
 const TrackPage = lazy(() => import("./pages/Track").then((m) => ({ default: m.TrackPage })));
+const GrievancesPage = lazy(() => import("./pages/Grievances").then((m) => ({ default: m.GrievancesPage })));
+const GrievanceSubmitPage = lazy(() => import("./pages/GrievanceSubmit").then((m) => ({ default: m.GrievanceSubmitPage })));
+const GrievanceDetailPage = lazy(() => import("./pages/GrievanceDetail").then((m) => ({ default: m.GrievanceDetailPage })));
+const GrievanceAnalyticsPage = lazy(() => import("./pages/GrievanceAnalytics").then((m) => ({ default: m.GrievanceAnalyticsPage })));
+const DecisionCenterPage = lazy(() => import("./pages/DecisionCenter").then((m) => ({ default: m.DecisionCenterPage })));
+const InspectionLabPage = lazy(() => import("./pages/InspectionLab").then((m) => ({ default: m.InspectionLabPage })));
+
+const STANDALONE_PATHS = ["/", "/login", "/register", "/authority-login", "/forgot-password", "/citizen", "/report", "/track"];
 
 export function App() {
   const loc = useLocation();
-  const citizen = loc.pathname.startsWith("/report") || loc.pathname.startsWith("/track");
-  if (citizen) {
+  const isStandalone = STANDALONE_PATHS.some((p) =>
+    p === "/" ? loc.pathname === "/" : loc.pathname.startsWith(p),
+  );
+
+  if (isStandalone) {
     return (
       <>
-        <Suspense fallback={null}><Routes>
-          <Route path="/report" element={<ReportPage />} />
-          <Route path="/track/:caseId" element={<TrackPage />} />
-        </Routes></Suspense>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/authority-login" element={<AuthorityLoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route
+              path="/citizen"
+              element={
+                <ProtectedRoute redirectTo="/login">
+                  <CitizenPortalPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/report" element={<ReportPage />} />
+            <Route path="/track/:caseId" element={<TrackPage />} />
+          </Routes>
+        </Suspense>
         <DemoPanel />
       </>
     );
   }
+
   return (
-    <div className="h-full flex flex-col min-w-[1100px]">
+    <div className="h-full flex flex-col lg:min-w-[1100px]">
       <Header />
       <main className="flex-1 min-h-0">
-        <Suspense fallback={null}><Routes>
-          <Route path="/" element={<Briefing />} />
-          <Route path="/planner" element={<Planner />} />
-          <Route path="/equity" element={<EquityPage />} />
-          <Route path="/policy" element={<PolicyPage />} />
-          <Route path="*" element={<p className="p-8">This page does not exist. Use the navigation above.</p>} />
-        </Routes></Suspense>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/grievances/submit" element={<GrievanceSubmitPage />} />
+            <Route path="/grievances/:id" element={<GrievanceDetailPage />} />
+            <Route
+              path="/briefing"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <Briefing />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/planner"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <Planner />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/equity"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <EquityPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/policy"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <PolicyPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/grievances"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <GrievancesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/grievances/analytics"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <GrievanceAnalyticsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/decision"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <DecisionCenterPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/inspection"
+              element={
+                <ProtectedRoute allowedRoles={["engineer", "commissioner"]} redirectTo="/authority-login">
+                  <InspectionLabPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<p className="p-8">This page does not exist. Use the navigation above.</p>} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       <DemoPanel />
