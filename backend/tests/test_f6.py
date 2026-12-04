@@ -24,7 +24,7 @@ def test_drain_escalates_and_streetlight_does_not(fresh):
     fresh.recompute()
     s = fresh.snapshot
     assert s.rain["active"] and s.rain["source"] == "simulated" and s.rain["max_mm"] == 41
-    assert "D-14" in s.escalated and s.rank_of["D-14"] == 1
+    assert "D-14" in s.escalated and next(q["base_rank"] for q in s.queue if q["asset_id"] == "D-14") == 1  # computed order; OVR-0001 holds R-1890 at final rank 1
     assert all(fresh.assets[a]["type"] in ("drain", "road") for a in s.escalated)
     lights = [q["asset_id"] for q in s.queue if q["type"] == "streetlight"]
     assert lights and not any(a in s.escalated for a in lights)
@@ -113,7 +113,7 @@ def test_api_contract(fresh):
         assert len(w["zones"]) == 8 and [d["mm"] for d in w["days"]] == [18, 41, 33]
         q = c.get("/api/queue?escalated=true&limit=2000").json()
         assert q["total"] == s["escalated"] and all(i["escalated"] for i in q["items"])
-        assert q["items"][0]["asset_id"] == "D-14"
+        assert min(q["items"], key=lambda i: i["computed_rank"])["asset_id"] == "D-14"  # computed order; OVR-0001 holds R-1890 at final rank 1
         d = c.get("/api/queue?type=drain_reach&limit=50").json()
         assert d["items"] and all(i["type"] == "drain" for i in d["items"])
         assert c.get("/api/queue?type=water_line").json()["items"][0]["type"] == "water"

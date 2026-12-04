@@ -1,21 +1,24 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import type { QueueItem } from "../lib/api";
-import { crewDays, inr } from "../lib/format";
+import { crewDays, dateTime, inr } from "../lib/format";
 import { ContribBar } from "./ContribBar";
 import { RiskBadge } from "./RiskBadge";
 import { Skel } from "./States";
 
+/** Hover or focus shows the ledger entry: reason, approver, who recorded it and when. */
 export function OverrideTag({ o }: { o: NonNullable<QueueItem["override"]> }) {
   return (
     <span className="group relative inline-flex">
-      <span tabIndex={0} className="text-2xs px-1.5 py-px rounded-sm border border-accent text-accent bg-accent-soft whitespace-nowrap">
-        Overridden {o.from_rank} → {o.to_rank}
+      <span tabIndex={0} aria-describedby={`tip-${o.id}`}
+        className="text-2xs px-1.5 py-px rounded-sm border border-accent text-accent bg-accent-soft whitespace-nowrap">
+        Overridden <span className="num">{o.from_rank} → {o.to_rank}</span>
       </span>
-      <span role="tooltip"
-        className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute z-30 left-0 top-5 w-64 bg-ink text-paper text-xs p-2.5 rounded-md">
+      <span role="tooltip" id={`tip-${o.id}`}
+        className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute z-30 left-0 top-5 w-72 bg-ink text-paper text-xs p-2.5 rounded-md">
         <span className="block font-medium">“{o.reason}”</span>
-        <span className="block mt-1 opacity-75">{o.author}, approved by {o.approver}</span>
+        <span className="block mt-1 opacity-80">Approved by {o.approver}, recorded by {o.author}</span>
+        <span className="block opacity-80 num">{dateTime(o.created_at)} · {o.id} · policy v{o.policy_version}</span>
       </span>
     </span>
   );

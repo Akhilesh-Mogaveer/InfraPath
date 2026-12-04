@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { DemoPanel } from "./components/DemoPanel";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
+import { Toaster } from "./components/Toast";
 
 // One chunk per screen; MapLibre ends up in a shared chunk loaded with the first map.
 const Briefing = lazy(() => import("./pages/Briefing").then((m) => ({ default: m.Briefing })));
@@ -40,6 +41,7 @@ export function App() {
       </main>
       <Footer />
       <DemoPanel />
+      <Toaster />
     </div>
   );
 }

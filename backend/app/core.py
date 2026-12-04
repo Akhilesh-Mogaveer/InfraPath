@@ -31,14 +31,19 @@ from .engine.severity import dhash, load_model
 from .engine.snapping import AssetIndex, find_case
 from .engine.trust import case_evidence, is_duplicate, trust_score
 from .repository import (
-    ROOT, Repository, cases as cases_t, now, overrides as overrides_t, packages as packages_t,
-    policy_versions as policy_t, provisional as provisional_t, reports as reports_t,
+    ROOT, Repository, cases as cases_t, now, packages as packages_t,
+    provisional as provisional_t, reports as reports_t,
 )
 
 SEED = ROOT / "data" / "seed"
 CACHE = ROOT / "data" / "cache"
 UPLOADS = ROOT / "data" / "uploads"
 OPEN_CASE_DAYS = 60
+# F5/F7: an override that lifts a job into the top of the queue makes it must-include in the package.
+MUST_INCLUDE_TOP = 20
+ACTOR_ROLES = ("engineer", "commissioner")
+SEED_OVERRIDE = {"asset_id": "R-1890", "to_rank": 1, "reason": "Moved up for the Dasara procession route on Saturday",
+                 "approver": "Commissioner", "actor_role": "commissioner"}
 DEMO_MODE = os.environ.get("INFRAPATH_DEMO", "1") not in ("0", "false", "no")
 WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
                "&daily=precipitation_sum&timezone=Asia%2FKolkata&forecast_days={days}")
@@ -172,8 +177,8 @@ class Engine:
         with self.lock:
             self.repo.wipe()
             ts = now()
-            self.repo.add(policy_t, {"version": 1, "weights": dict(DEFAULT_WEIGHTS), "author": "System default",
-                                     "note": "Initial policy", "created_at": ts})
+            self.repo.add_policy_version(weights=dict(DEFAULT_WEIGHTS), updated_by="System default",
+                                         note="Initial policy", created_at=ts)
             # Demo mode opens on the monsoon scenario so the rain banner and escalated drains
             # show on first load; turn it off from the demo panel to see the dry-weather queue.
             self.repo.set("rain_simulated", DEMO_MODE)
@@ -211,18 +216,62 @@ class Engine:
         return round(time.perf_counter() - t0, 3)
 
     def _seed_override(self, ts) -> None:
-        """One recorded override in the demo data, so the ledger and the queue tag are never empty:
-        a central road segment moved up for the Dasara procession route."""
-        snap = self.snapshot
-        central = {z for z, zz in self.zones.items() if zz["name"] in ("Hampankatta", "Kodialbail")}
-        pick = next((q for q in snap.queue if q["type"] == "road" and q["zone"] in central and 10 <= q["rank"] <= 40), None)
-        if pick is None:
+        """Exactly one ledger entry after every reset, so the ledger and the queue tag are never
+        empty on stage: R-1890 at Kottara Chowki moved to rank 1 for the Dasara procession."""
+        o = SEED_OVERRIDE
+        if o["asset_id"] not in self.snapshot.rank_of:
             return
-        self.repo.add(overrides_t, {"asset_id": pick["asset_id"], "from_rank": pick["rank"], "to_rank": 4,
-                                    "reason": "Moved up for Dasara procession route", "approver": "Commissioner",
-                                    "author": "Commissioner", "weights_version": snap.weights_version,
-                                    "created_at": ts - timedelta(hours=26)})
+        self._append_override(o["asset_id"], o["to_rank"], o["reason"], o["approver"], o["actor_role"],
+                              created_at=ts - timedelta(hours=26), check_rank=False)
+
+    # ------------------------------------------------------------ F7 override ledger
+    def _append_override(self, asset_id: str, to_rank: int, reason: str, approver: str, actor_role: str,
+                         package_id: str | None = None, created_at=None, check_rank: bool = True) -> dict:
+        snap = self.snapshot
+        if asset_id not in snap.rank_of:
+            raise ValueError("Only assets in the queue can be moved.")
+        fr = snap.rank_of[asset_id]
+        if check_rank and not 1 <= int(to_rank) <= len(snap.queue):
+            raise ValueError(f"New rank must be between 1 and {len(snap.queue)}.")
+        to = max(1, min(int(to_rank), len(snap.queue)))
+        if check_rank and to == fr:
+            raise ValueError("The asset is already at that rank.")
+        sc = snap.scores[asset_id]
+        row = self.repo.append_ledger({
+            "kind": "override", "asset_id": asset_id, "original_rank": fr, "new_rank": to,
+            "original_priority": sc.priority, "original_index_100": sc.index, "policy_version": snap.weights_version,
+            "reason": reason.strip(), "approver": approver, "actor_role": actor_role, "package_id": package_id,
+            "created_at": created_at or now(),
+        })
         self.recompute()
+        return row
+
+    def record_override(self, **kw) -> dict:
+        with self.lock:
+            return self._append_override(**kw)
+
+    def revert_override(self, override_id: str, reason: str, approver: str, actor_role: str) -> dict:
+        """Reverting writes a new entry; the original stays in the ledger untouched."""
+        with self.lock:
+            target = next((r for r in self.repo.ledger() if r["override_id"] == override_id), None)
+            if target is None or target["kind"] != "override":
+                raise LookupError(f"No override {override_id}")
+            active = self.snapshot.overrides_by_asset.get(target["asset_id"])
+            if not active or active["override_id"] != override_id:
+                raise ValueError(f"{override_id} is not the active override for {target['asset_id']}.")
+            snap = self.snapshot
+            aid = target["asset_id"]
+            sc = snap.scores[aid]
+            row = self.repo.append_ledger({
+                "kind": "revert", "reverts": override_id, "asset_id": aid,
+                "original_rank": snap.rank_of.get(aid, target["new_rank"]),
+                "new_rank": next((q["base_rank"] for q in snap.queue if q["asset_id"] == aid), target["original_rank"]),
+                "original_priority": sc.priority, "original_index_100": sc.index, "policy_version": snap.weights_version,
+                "reason": f"Reverted {override_id}: {reason.strip()}", "approver": approver, "actor_role": actor_role,
+                "created_at": now(),
+            })
+            self.recompute()
+            return row
 
     def preview_ranks(self, weights: dict) -> dict:
         """How the queue would move under these weights, without saving them."""
@@ -461,15 +510,18 @@ class Engine:
                        if a["condition"] < QUEUE_CONDITION_THRESHOLD or Ecache[aid][1] > 0]
             members.sort(key=lambda aid: (-scores[aid].priority, aid))
             base_rank = {aid: i + 1 for i, aid in enumerate(members)}
-            ovs = self.repo.overrides()
+            # Overrides change the final order only; scores above are never touched.
             latest: dict[str, dict] = {}
-            for o in ovs:
-                latest[o["asset_id"]] = o
+            for o in self.repo.ledger():
+                if o["kind"] == "override":
+                    latest[o["asset_id"]] = o
+                elif latest.get(o["asset_id"], {}).get("override_id") == o["reverts"]:
+                    del latest[o["asset_id"]]
             order = list(members)
-            for o in sorted(latest.values(), key=lambda o: o["id"]):
+            for o in sorted(latest.values(), key=lambda o: o["seq"]):
                 if o["asset_id"] in order:
                     order.remove(o["asset_id"])
-                    order.insert(max(0, min(len(order), o["to_rank"] - 1)), o["asset_id"])
+                    order.insert(max(0, min(len(order), o["new_rank"] - 1)), o["asset_id"])
             rank_of = {aid: i + 1 for i, aid in enumerate(order)}
 
             # --- F6 escalation: queued drains and low-lying roads in a zone whose forecast crosses the
@@ -494,6 +546,7 @@ class Engine:
                 first_ages = [(ts - case_info[c]["first_at"]).total_seconds() / 3600 for c in open_ids]
                 queue.append({
                     "rank": rank_of[aid], "base_rank": base_rank[aid], "asset_id": aid,
+                    "computed_rank": base_rank[aid], "final_rank": rank_of[aid], "policy_version": wv,
                     "name": self.asset_name(a), "type": a["type"], "zone": a["zone"],
                     "zone_name": self.zones[a["zone"]]["name"], "priority": s.priority, "index": s.index,
                     "escalated": aid in escalated, "dry_rank": dry_rank[aid], "cascade_from": s.cascade_from,
@@ -634,13 +687,24 @@ class Engine:
             }
 
     # ------------------------------------------------------------ optimizer
-    def optimize(self, budget_lakh: float, crews: int, days: int, zone_cap_pct: float = 40.0) -> dict:
+    def optimize(self, budget_lakh: float, crews: int, days: int, zone_cap_pct: float = 40.0,
+                 actor_role: str = "commissioner") -> dict:
         snap = self.snapshot
         budget = int(round(budget_lakh * 100000))
         crew_cap = float(crews * days)
+        # Must-include: jobs an override lifted into the top ranks, taken in final-rank order while
+        # they fit the budget and crew time. The rest are left to the optimizer.
+        must: dict[str, str] = {}
+        spent, crew = 0, 0.0
+        for q in snap.queue:
+            o = q["override"]
+            if o and o["to_rank"] < o["from_rank"] and q["rank"] <= MUST_INCLUDE_TOP:
+                if spent + q["cost_inr"] <= budget and crew + q["crew_days"] <= crew_cap:
+                    must[q["asset_id"]] = o["id"]
+                    spent += q["cost_inr"]
+                    crew += q["crew_days"]
         jobs = [Job(q["asset_id"], q["priority"], q["risk_reduction"], q["cost_inr"], q["crew_days"],
-                    q["first_report_age_h"], forced=bool(q["override"] and q["override"]["to_rank"] < q["override"]["from_rank"]),
-                    zone=q["zone"])
+                    q["first_report_age_h"], forced=q["asset_id"] in must, zone=q["zone"])
                 for q in snap.queue]
         zone_cap = max(0.05, min(1.0, zone_cap_pct / 100))
         chosen, method, secs = solve(jobs, budget, crew_cap, snap.weights.get("cost_efficiency", 0.0), zone_cap=zone_cap)
@@ -660,25 +724,41 @@ class Engine:
         by_zone = sorted(({"zone": z, "cost_inr": c, "share": round(c / budget, 4) if budget else 0}
                           for z, c in zone_spend.items()), key=lambda r: -r["cost_inr"])
         sel = sorted(chosen, key=lambda i: qby[i]["rank"])
+        type_spend: dict[str, int] = defaultdict(int)
+        for i in chosen:
+            type_spend[qby[i]["type"]] += byid[i].cost
+        by_type = sorted(({"type": t, "cost_inr": c, "share": round(c / budget, 4) if budget else 0}
+                          for t, c in type_spend.items()), key=lambda r: -r["cost_inr"])
+        # Computed vs final order for the council record: the top 25 by either, plus every moved job.
+        chosen_set = set(chosen)
+        ranking = [{"asset_id": q["asset_id"], "name": q["name"], "computed_rank": q["base_rank"],
+                    "final_rank": q["rank"], "index": q["index"], "override_id": q["override"]["id"] if q["override"] else None,
+                    "in_package": q["asset_id"] in chosen_set}
+                   for q in snap.queue if q["rank"] <= 25 or q["base_rank"] <= 25 or q["override"]]
         pid = self.repo.next_id(packages_t, "PK-", 4)
         total_risk = sum(j.priority for j in jobs)
         result = {
             "id": pid, "budget_inr": budget, "crews": crews, "days": days, "crew_capacity": crew_cap,
             "zone_cap_pct": round(zone_cap * 100, 1), "by_zone": by_zone,
             "method": method, "solve_seconds": secs, "weights_version": snap.weights_version,
-            "weights": snap.weights, "rain": {k: snap.rain[k] for k in ("active", "max_mm", "max_day", "source")},
+            "weights": snap.weights, "policy_version": snap.weights_version, "actor_role": actor_role,
+            "rain": {k: snap.rain[k] for k in ("active", "max_mm", "max_day", "source", "threshold", "days", "note")},
+            "escalated_total": len(snap.escalated),
+            "escalated_selected": [i for i in sel if i in snap.escalated],
+            "must_include": must, "by_type": by_type, "ranking": ranking,
             "selected": [{k: qby[i][k] for k in ("rank", "asset_id", "name", "type", "zone_name", "priority", "index",
                                                   "risk_class", "reason", "cost_inr", "crew_days", "risk_reduction",
                                                   "contributions", "pof", "cof", "E", "D", "Q", "override", "job",
                                                   "report_count", "lonlat", "reason_core", "silent_ward", "zone")}
-                         | {"risk_removed": round(byid[i].risk_removed, 2)} for i in sel],
+                         | {"risk_removed": round(byid[i].risk_removed, 2), "computed_rank": qby[i]["base_rank"],
+                            "included_by": must.get(i), "escalated": i in snap.escalated} for i in sel],
             "totals": opt_t, "fcfs": {**fc_t, "asset_ids": fc},
             "multiplier": round(opt_t["risk_removed"] / fc_t["risk_removed"], 2) if fc_t["risk_removed"] else None,
             "queue_risk_total": round(total_risk, 1), "queue_size": len(jobs),
             "generated_at": now().isoformat(),
         }
         self.repo.add(packages_t, {"id": pid, "params": {"budget_lakh": budget_lakh, "crews": crews, "days": days,
-                                                         "zone_cap_pct": zone_cap * 100},
+                                                         "zone_cap_pct": zone_cap * 100, "actor_role": actor_role},
                                    "result": result, "created_at": now()})
         return result
 
@@ -705,8 +785,9 @@ def _centroid(g):
 def _ov(o: dict | None) -> dict | None:
     if not o:
         return None
-    return {"id": o["id"], "from_rank": o["from_rank"], "to_rank": o["to_rank"], "reason": o["reason"],
-            "approver": o["approver"], "author": o["author"], "created_at": o["created_at"].isoformat()}
+    return {"id": o["override_id"], "from_rank": o["original_rank"], "to_rank": o["new_rank"], "reason": o["reason"],
+            "approver": o["approver"], "author": o["actor_role"].capitalize(), "actor_role": o["actor_role"],
+            "policy_version": o["policy_version"], "created_at": o["created_at"].isoformat()}
 
 
 __all__ = ["Engine", "APPROVERS", "RISK_LABELS", "m_to_geojson"]

@@ -12,13 +12,13 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from .core import DEMO_MODE, UPLOADS, Engine
+from .core import ACTOR_ROLES, DEMO_MODE, UPLOADS, Engine
 from .engine.constants import APPROVERS, CATEGORIES, RISK_BREAKS, RISK_LABELS, TYPE_LABEL
 from .engine.equity import SILENT_THRESHOLD
 from .engine import monsoon
 from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, max_priority
 from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
-from .repository import now, overrides as overrides_t, policy_versions as policy_t
+from .repository import now
 
 engine: Engine | None = None
 
@@ -316,12 +316,20 @@ class OptimizeIn(BaseModel):
     crews: int = Field(4, ge=1, le=200)
     days: int = Field(7, ge=1, le=365)
     zone_cap_pct: float = Field(40, ge=5, le=100)
+    actor_role: str = Field("commissioner", max_length=32)
 
 
 @api.post("/optimize")
 def optimize(body: OptimizeIn):
     with E().lock:
-        return E().optimize(body.budget_lakh, body.crews, body.days, body.zone_cap_pct)
+        return E().optimize(body.budget_lakh, body.crews, body.days, body.zone_cap_pct, body.actor_role)
+
+
+@api.get("/packages")
+def list_packages():
+    """Recent work packages, for the override form's optional "affected work package" link."""
+    return {"items": [{"id": p["id"], "params": p["params"], "created_at": _iso(p["created_at"])}
+                      for p in E().repo.packages()[:20]]}
 
 
 # ---------------------------------------------------------------- equity
@@ -345,15 +353,22 @@ class PolicyIn(BaseModel):
     note: str = Field("", max_length=300)
 
 
+WEIGHT_LABEL = {"safety": "Safety", "flood": "Flood risk", "evidence": "Citizen evidence", "equity": "Equity",
+                "cost_efficiency": "Cost-efficiency", "rain_threshold_mm": "Rain threshold (mm)"}
+
+
 def _versions():
-    vs = E().repo.policy_versions()
     out = []
-    prev = None
-    for v in vs:
-        diff = {k: [prev[k], v["weights"][k]] for k in v["weights"] if prev and prev.get(k) != v["weights"][k]} if prev else {}
-        out.append({"version": v["version"], "weights": v["weights"], "author": v["author"], "note": v["note"],
-                    "created_at": _iso(v["created_at"]), "diff": diff})
-        prev = v["weights"]
+    for v in E().repo.policy_versions():
+        prev = v["previous_weights_json"]
+        cur = {**DEFAULT_WEIGHTS, **v["weights"]}
+        diff = ({k: [{**DEFAULT_WEIGHTS, **prev}[k], cur[k]] for k in DEFAULT_WEIGHTS
+                 if {**DEFAULT_WEIGHTS, **prev}[k] != cur[k]} if prev else {})
+        out.append({"version": v["version"], "label": f"v{v['version']}", "weights": cur,
+                    "previous_weights": prev, "rain_threshold_mm": v["rain_threshold_mm"],
+                    "author": v["updated_by"], "updated_by": v["updated_by"], "note": v["note"],
+                    "created_at": _iso(v["created_at"]), "diff": diff,
+                    "diff_text": ", ".join(f"{WEIGHT_LABEL.get(k, k)} {a:.2f} → {b:.2f}" for k, (a, b) in diff.items())})
     return out
 
 
@@ -387,51 +402,116 @@ def put_policy(body: PolicyIn):
         new = {k: round(getattr(body, k), 3) for k in DEFAULT_WEIGHTS}
         if new == {k: round(w[k], 3) for k in DEFAULT_WEIGHTS}:
             return get_policy()
-        e.repo.add(policy_t, {"version": v + 1, "weights": new, "author": body.author or "Commissioner",
-                              "note": body.note, "created_at": now()})
+        e.repo.add_policy_version(weights=new, updated_by=body.author or "Commissioner", note=body.note,
+                                  created_at=now())
         e.recompute()
     return get_policy()
 
 
-# ---------------------------------------------------------------- overrides
+# ---------------------------------------------------------------- F7 overrides and ledger
 class OverrideIn(BaseModel):
     asset_id: str
     to_rank: int = Field(ge=1)
-    reason: str = Field(min_length=15, max_length=500)
-    approver: str
-    author: str = Field("Engineer", max_length=64)
+    reason: str = Field(max_length=500)
+    approver: str = ""
+    actor_role: str = ""
+    package_id: str | None = None
+
+
+class RevertIn(BaseModel):
+    reason: str = Field(max_length=500)
+    approver: str = ""
+    actor_role: str = ""
+
+
+def _check_actor(reason: str, approver: str, actor_role: str) -> None:
+    """The client disables the button until these hold; the server never relies on that."""
+    if actor_role not in ACTOR_ROLES:
+        raise HTTPException(403, "Only an Engineer or the Commissioner can override the queue.")
+    if len(reason.strip()) < 15:
+        raise HTTPException(422, "Give a reason of at least 15 characters.")
+    if approver not in APPROVERS:
+        raise HTTPException(422, f"Choose an approver: {', '.join(APPROVERS)}.")
+
+
+def _ledger_view(e: Engine, o: dict) -> dict:
+    return {
+        **{k: v for k, v in o.items() if k != "seq"}, "id": o["override_id"], "created_at": _iso(o["created_at"]),
+        "asset_name": e.asset_name(e.assets[o["asset_id"]]) if o["asset_id"] in e.assets else o["asset_id"],
+        "current_rank": e.snapshot.rank_of.get(o["asset_id"]),
+        "active": e.snapshot.overrides_by_asset.get(o["asset_id"], {}).get("override_id") == o["override_id"],
+        "hash_prefix": o["entry_hash"][:12],
+    }
 
 
 @api.post("/overrides")
 def post_override(body: OverrideIn):
     e = E()
-    if body.approver not in APPROVERS:
-        raise HTTPException(422, "Choose an approver from the list.")
-    if len(body.reason.strip()) < 15:
-        raise HTTPException(422, "Give a reason of at least 15 characters.")
-    with e.lock:
-        s = e.snapshot
-        if body.asset_id not in s.rank_of:
-            raise HTTPException(422, "Only assets in the queue can be moved.")
-        fr = s.rank_of[body.asset_id]
-        to = min(body.to_rank, len(s.queue))
-        if to == fr:
-            raise HTTPException(422, "The asset is already at that rank.")
-        row = e.repo.add(overrides_t, {"asset_id": body.asset_id, "from_rank": fr, "to_rank": to,
-                                       "reason": body.reason.strip(), "approver": body.approver,
-                                       "author": body.author, "weights_version": s.weights_version,
-                                       "created_at": now()})
-        e.recompute()
-    return {"ok": True, "override": {**row, "created_at": _iso(row["created_at"])}, "rank": e.snapshot.rank_of[body.asset_id]}
+    _check_actor(body.reason, body.approver, body.actor_role)
+    if body.package_id and not e.repo.package(body.package_id):
+        raise HTTPException(422, f"No work package {body.package_id}.")
+    try:
+        row = e.record_override(asset_id=body.asset_id, to_rank=body.to_rank, reason=body.reason,
+                                approver=body.approver, actor_role=body.actor_role, package_id=body.package_id)
+    except ValueError as ex:
+        raise HTTPException(422, str(ex)) from ex
+    return {"ok": True, "override": _ledger_view(e, row), "rank": e.snapshot.rank_of[body.asset_id],
+            "message": f"Audit record {row['override_id']} created."}
+
+
+@api.post("/overrides/{oid}/revert")
+def revert_override(oid: str, body: RevertIn):
+    e = E()
+    _check_actor(body.reason, body.approver, body.actor_role)
+    try:
+        row = e.revert_override(oid, body.reason, body.approver, body.actor_role)
+    except LookupError as ex:
+        raise HTTPException(404, str(ex)) from ex
+    except ValueError as ex:
+        raise HTTPException(409, str(ex)) from ex
+    return {"ok": True, "override": _ledger_view(e, row), "message": f"Audit record {row['override_id']} created."}
+
+
+def _ledger_rows(asset: str | None, approver: str | None) -> list[dict]:
+    e = E()
+    rows = [_ledger_view(e, o) for o in reversed(e.repo.ledger())]  # newest first
+    if asset:
+        rows = [r for r in rows if asset.lower() in r["asset_id"].lower() or asset.lower() in r["asset_name"].lower()]
+    if approver:
+        rows = [r for r in rows if r["approver"] == approver]
+    return rows
 
 
 @api.get("/overrides")
-def get_overrides():
-    e = E()
-    rows = e.repo.overrides()
-    return {"items": [{**o, "created_at": _iso(o["created_at"]),
-                       "asset_name": e.asset_name(e.assets[o["asset_id"]]) if o["asset_id"] in e.assets else o["asset_id"],
-                       "current_rank": e.snapshot.rank_of.get(o["asset_id"])} for o in reversed(rows)]}
+def get_overrides(asset: str | None = None, approver: str | None = None):
+    return {"items": _ledger_rows(asset, approver), "approvers": APPROVERS}
+
+
+@api.get("/overrides/verify")
+def verify_overrides():
+    """Recomputes every entry's SHA-256 and checks each links to the one before."""
+    return E().repo.verify_ledger()
+
+
+@api.get("/overrides/export.csv")
+def export_overrides(asset: str | None = None, approver: str | None = None):
+    import csv
+    import io
+
+    from .pdf import IST
+
+    cols = ["override_id", "kind", "reverts", "created_at_ist", "asset_id", "asset_name", "original_rank", "new_rank",
+            "original_priority", "original_index_100", "policy_version", "reason", "approver", "actor_role",
+            "package_id", "prev_hash", "entry_hash"]
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(cols)
+    for r in _ledger_rows(asset, approver):
+        from datetime import datetime as _dt
+        ist = _dt.fromisoformat(r["created_at"]).astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+        w.writerow([ist if c == "created_at_ist" else r.get(c, "") for c in cols])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="infrapath-override-ledger.csv"'})
 
 
 # ---------------------------------------------------------------- weather + demo
@@ -472,15 +552,16 @@ def demo_scripted():
 
 # ---------------------------------------------------------------- export
 @api.get("/export/justification.pdf")
-def export_pdf(packageId: str | None = None):
+def export_pdf(packageId: str | None = None, variant: Literal["full", "summary"] = "full"):
     from .pdf import build_pdf
 
     e = E()
     pkg = e.repo.package(packageId) if packageId else e.repo.latest_package()
     if not pkg:
         raise HTTPException(404, "Compute a work package first.")
-    data = build_pdf(pkg["result"], e.repo.overrides(), e, _versions())
-    fname = f"InfraPath-justification-{pkg['id']}.pdf"
+    data = build_pdf(pkg["result"], e.repo.ledger(), e, _versions(), variant=variant, verify=e.repo.verify_ledger())
+    kind = "report" if variant == "summary" else "justification"
+    fname = f"InfraPath-{kind}-{pkg['id']}.pdf"
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{fname}"'})
 
 

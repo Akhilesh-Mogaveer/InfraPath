@@ -58,9 +58,9 @@ test("F3 and F6", async ({ browser }) => {
   await expect(banner).toContainText(/\d+ assets escalated \(\d+ drains, \d+ low-lying roads\)/);
   await expect(banner).toContainText("Rainfall forecast, not a flood prediction.");
   await expect(banner).toContainText("18 / 41 / 33");
-  await expect(rows.first()).toContainText("D-14");
-  await expect(rows.first()).toContainText("rain");
-  console.log(`D-14 rank ${dryRank} with the live forecast, 1 with simulated rain`);
+  await expect(rows.nth(1)).toContainText("D-14"); // R-1890 holds rank 1 by the seeded OVR-0001
+  await expect(rows.nth(1)).toContainText("rain");
+  console.log(`D-14 rank ${dryRank} with the live forecast, computed rank 1 with simulated rain`);
   await page.keyboard.press("d");
   await page.waitForTimeout(400);
   await mapIdle(page);
@@ -71,7 +71,7 @@ test("F3 and F6", async ({ browser }) => {
   await expect(page.getByRole("button", { name: /^Escalated by rain/ })).toHaveAttribute("aria-pressed", "true");
   await expect(rows.filter({ hasNotText: "rain" })).toHaveCount(0);
   await expect(rows.filter({ hasText: "Streetlight" })).toHaveCount(0);
-  await expect(rows.first()).toContainText("D-14");
+  await expect(rows.nth(1)).toContainText("D-14");
   await shot(page, "03-view-escalated");
   await banner.getByRole("button", { name: "Show full queue" }).click();
 
@@ -82,7 +82,7 @@ test("F3 and F6", async ({ browser }) => {
   await chips.getByRole("button", { name: /^All \d/ }).click();
 
   // D-14: headline index, formula line, sub-factors
-  await rows.first().click();
+  await rows.filter({ hasText: "D-14" }).first().click();
   const panel = page.getByRole("dialog", { name: /D-14.*why this, why now/ });
   await expect(panel).toContainText("/ 100");
   await expect(panel).toContainText("of a possible 100");

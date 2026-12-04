@@ -1,12 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { ImageOff, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { api, type ReportView, type SubFactor } from "../lib/api";
 import { CATEGORY_LABEL, TRUST_LABEL, ago, crewDays, dateTime, inr, int } from "../lib/format";
 import { useUI } from "../lib/store";
 import { ContribBar, ContribLegend } from "./ContribBar";
 import { DelaySimulator } from "./DelaySimulator";
+import { OverrideForm } from "./OverrideForm";
 import { OverrideTag, RainTag } from "./Queue";
 import { RiskBadge } from "./RiskBadge";
 import { ErrorNote, Skel } from "./States";
@@ -96,52 +97,6 @@ function ReportRow({ r }: { r: ReportView }) {
         {r.note && <p className="text-xs mt-1 italic text-ink-2">“{r.note}”</p>}
       </div>
     </li>
-  );
-}
-
-function OverrideForm({ assetId, rank, queueSize }: { assetId: string; rank: number; queueSize: number }) {
-  const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity });
-  const role = useUI((s) => s.role);
-  const qc = useQueryClient();
-  const [to, setTo] = useState(Math.max(1, rank - 5));
-  const [reason, setReason] = useState("");
-  const [approver, setApprover] = useState("");
-  const m = useMutation({
-    mutationFn: () => api.addOverride({ asset_id: assetId, to_rank: to, reason, approver, author: role === "commissioner" ? "Commissioner" : "Engineer" }),
-    onSuccess: () => { setReason(""); qc.invalidateQueries(); },
-  });
-  const valid = reason.trim().length >= 15 && approver && to !== rank && to >= 1;
-  return (
-    <form onSubmit={(e) => { e.preventDefault(); if (valid) m.mutate(); }} className="flex flex-col gap-3">
-      <div className="grid grid-cols-[auto_1fr] gap-3 items-center">
-        <label htmlFor="ov-rank" className="text-sm">Move from rank <span className="num font-medium">{rank}</span> to</label>
-        <input id="ov-rank" type="number" min={1} max={queueSize} value={to} onChange={(e) => setTo(+e.target.value)}
-          className="num w-24 px-2 py-1 border border-rule-2 rounded-sm bg-card" />
-      </div>
-      <div>
-        <label htmlFor="ov-reason" className="text-sm block mb-1">Reason, recorded in the ledger</label>
-        <textarea id="ov-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500}
-          placeholder="For example: on the Dasara procession route"
-          className="w-full px-2 py-1.5 border border-rule-2 rounded-sm bg-card text-sm" aria-describedby="ov-count" />
-        <span id="ov-count" className={`text-xs num ${reason.trim().length >= 15 ? "text-muted" : "text-ink-2"}`}>
-          {reason.trim().length < 15 ? `${15 - reason.trim().length} more characters needed` : `${reason.trim().length} characters`}
-        </span>
-      </div>
-      <div>
-        <label htmlFor="ov-appr" className="text-sm block mb-1">Approver</label>
-        <select id="ov-appr" value={approver} onChange={(e) => setApprover(e.target.value)}
-          className="w-full px-2 py-1.5 border border-rule-2 rounded-sm bg-card text-sm">
-          <option value="">Choose who approves this change</option>
-          {meta.data?.approvers.map((a) => <option key={a}>{a}</option>)}
-        </select>
-      </div>
-      {m.isError && <p role="alert" className="text-sm text-warn">{(m.error as Error).message}</p>}
-      {m.isSuccess && <p role="status" className="text-sm text-ok">Override recorded. Now at rank <span className="num">{m.data.rank}</span>.</p>}
-      <button disabled={!valid || m.isPending}
-        className="self-start px-3 py-1.5 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
-        {m.isPending ? "Recording…" : "Record override"}
-      </button>
-    </form>
   );
 }
 
@@ -272,7 +227,7 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
 
             {role !== "citizen" && d.rank && (
               <Section title="Override rank">
-                <OverrideForm assetId={id} rank={d.rank} queueSize={d.queue_size} />
+                <OverrideForm t={{ assetId: id, name: d.name, rank: d.rank, queueSize: d.queue_size, index: d.index, riskClass: d.risk_class }} />
               </Section>
             )}
             <div className="h-6" />

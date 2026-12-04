@@ -68,10 +68,4 @@ def risk_class(priority: float) -> int:
     return len(RISK_BREAKS)
 
 
-APPROVERS = [
-    "Commissioner",
-    "Superintending Engineer",
-    "Executive Engineer (Roads)",
-    "Executive Engineer (Drains & SWD)",
-    "Assistant Executive Engineer (Ward)",
-]
+APPROVERS = ["Commissioner", "Executive Engineer", "Ward Engineer"]

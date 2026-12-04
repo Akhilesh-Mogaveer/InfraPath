@@ -42,3 +42,15 @@ export const roleLabel: Record<Role, string> = {
   engineer: "Engineer",
   commissioner: "Commissioner",
 };
+
+/** One short-lived confirmation at a time, announced politely to screen readers. */
+interface ToastState {
+  toast: { text: string; key: number } | null;
+  show: (text: string) => void;
+  clear: () => void;
+}
+export const useToast = create<ToastState>((set) => ({
+  toast: null,
+  show: (text) => set({ toast: { text, key: Date.now() } }),
+  clear: () => set({ toast: null }),
+}));
