@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import inspect
 import json
+import os
 import time
 from contextlib import asynccontextmanager
 from datetime import timedelta
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, FastAPI, File, Form, HTTPException, Query, UploadFile
@@ -1042,3 +1044,22 @@ app.include_router(m1_assets_router)
 app.include_router(m1_cases_router)
 app.include_router(m1_evidence_router)
 app.include_router(m1_ward_equity_router)
+
+
+# ------------------------------------------------------------ the website, for single-server hosting
+# When INFRAPATH_WEB_DIST names a built frontend (the Docker image sets it), this server also serves the
+# website, so one address runs the whole app. Local development keeps Vite in front and leaves it unset.
+_WEB_DIST = os.environ.get("INFRAPATH_WEB_DIST")
+if _WEB_DIST and Path(_WEB_DIST, "index.html").is_file():
+    _web_root = Path(_WEB_DIST).resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        f = (_web_root / path).resolve()
+        if path and f.is_file() and f.is_relative_to(_web_root):
+            # Vite fingerprints everything under assets/, so it can be cached for good
+            cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
+            return FileResponse(f, headers={"Cache-Control": cache})
+        return FileResponse(_web_root / "index.html", headers={"Cache-Control": "no-cache"})
