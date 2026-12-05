@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { BookOpen, CalendarCheck, ClipboardList, Gauge, Map, MessageSquareWarning, Microscope, ScanSearch, Scale, ScrollText, Siren } from "lucide-react";
+import { BookOpen, CalendarCheck, ClipboardList, Database, Gauge, Map, MessageSquareWarning, Microscope, ScanSearch, Scale, ScrollText, Siren } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 type Item = { to: string; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; end?: boolean };
@@ -25,6 +25,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: "Records", items: [
     { to: "/policy", label: "Policy & ledger", icon: ScrollText },
+    { to: "/municipal", label: "Municipal data", icon: Database },
   ] },
 ];
 

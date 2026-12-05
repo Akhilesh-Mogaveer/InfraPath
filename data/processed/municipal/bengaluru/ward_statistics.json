@@ -1,0 +1,2735 @@
+{
+  "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+  "generated_at": "2026-12-04T23:26:03.475980+00:00",
+  "total_records": 1230890,
+  "unique_ward_count": 485,
+  "missing_ward_count": 0,
+  "top_wards": [
+    {
+      "ward": "Jnanabharathi Ward",
+      "count": 27979,
+      "share_pct": 2.273
+    },
+    {
+      "ward": "Horamavu",
+      "count": 27213,
+      "share_pct": 2.211
+    },
+    {
+      "ward": "Rajarajeshwari Nagar",
+      "count": 24779,
+      "share_pct": 2.013
+    },
+    {
+      "ward": "Begur",
+      "count": 24682,
+      "share_pct": 2.005
+    },
+    {
+      "ward": "Bellandur",
+      "count": 21986,
+      "share_pct": 1.786
+    },
+    {
+      "ward": "Hemmigepura",
+      "count": 21505,
+      "share_pct": 1.747
+    },
+    {
+      "ward": "Thanisandra",
+      "count": 21267,
+      "share_pct": 1.728
+    },
+    {
+      "ward": "Jakkur",
+      "count": 20749,
+      "share_pct": 1.686
+    },
+    {
+      "ward": "Hoodi",
+      "count": 18400,
+      "share_pct": 1.495
+    },
+    {
+      "ward": "Uttarahalli",
+      "count": 17835,
+      "share_pct": 1.449
+    },
+    {
+      "ward": "Ullalu",
+      "count": 16622,
+      "share_pct": 1.35
+    },
+    {
+      "ward": "Ramamurthy Nagar",
+      "count": 16262,
+      "share_pct": 1.321
+    },
+    {
+      "ward": "Someshwara",
+      "count": 16182,
+      "share_pct": 1.315
+    },
+    {
+      "ward": "Doddanekkundi",
+      "count": 15940,
+      "share_pct": 1.295
+    },
+    {
+      "ward": "Vidyaranyapura",
+      "count": 15855,
+      "share_pct": 1.288
+    },
+    {
+      "ward": "HSR Layout",
+      "count": 15002,
+      "share_pct": 1.219
+    },
+    {
+      "ward": "Banaswadi",
+      "count": 14873,
+      "share_pct": 1.208
+    },
+    {
+      "ward": "Varthur",
+      "count": 14804,
+      "share_pct": 1.203
+    },
+    {
+      "ward": "Dodda Bidarkallu",
+      "count": 14681,
+      "share_pct": 1.193
+    },
+    {
+      "ward": "Gottigere",
+      "count": 14640,
+      "share_pct": 1.189
+    },
+    {
+      "ward": "Vasanthapura",
+      "count": 14039,
+      "share_pct": 1.141
+    },
+    {
+      "ward": "Singasandra",
+      "count": 13918,
+      "share_pct": 1.131
+    },
+    {
+      "ward": "Kottigepalya",
+      "count": 13735,
+      "share_pct": 1.116
+    },
+    {
+      "ward": "HBR Layout",
+      "count": 12719,
+      "share_pct": 1.033
+    },
+    {
+      "ward": "Herohalli",
+      "count": 12455,
+      "share_pct": 1.012
+    },
+    {
+      "ward": "Byatarayanapura",
+      "count": 12050,
+      "share_pct": 0.979
+    },
+    {
+      "ward": "Basavanapura",
+      "count": 11463,
+      "share_pct": 0.931
+    },
+    {
+      "ward": "Shettyhalli",
+      "count": 11170,
+      "share_pct": 0.907
+    },
+    {
+      "ward": "Kavalbyrasandra",
+      "count": 11062,
+      "share_pct": 0.899
+    },
+    {
+      "ward": "Hagadooru",
+      "count": 10915,
+      "share_pct": 0.887
+    },
+    {
+      "ward": "Vignana Nagar",
+      "count": 10717,
+      "share_pct": 0.871
+    },
+    {
+      "ward": "Arakere",
+      "count": 10542,
+      "share_pct": 0.856
+    },
+    {
+      "ward": "Konanakunte",
+      "count": 10038,
+      "share_pct": 0.816
+    },
+    {
+      "ward": "Benniganahalli",
+      "count": 9894,
+      "share_pct": 0.804
+    },
+    {
+      "ward": "BTM Layout",
+      "count": 9792,
+      "share_pct": 0.796
+    },
+    {
+      "ward": "Kodigehalli",
+      "count": 9233,
+      "share_pct": 0.75
+    },
+    {
+      "ward": "Kumaraswamy Layout",
+      "count": 9039,
+      "share_pct": 0.734
+    },
+    {
+      "ward": "K.R.Puram",
+      "count": 8712,
+      "share_pct": 0.708
+    },
+    {
+      "ward": "Vishwanathnagenahalli",
+      "count": 8496,
+      "share_pct": 0.69
+    },
+    {
+      "ward": "Bagalagunte",
+      "count": 8434,
+      "share_pct": 0.685
+    },
+    {
+      "ward": "Chikpete",
+      "count": 8376,
+      "share_pct": 0.68
+    },
+    {
+      "ward": "J.P.Nagar",
+      "count": 8349,
+      "share_pct": 0.678
+    },
+    {
+      "ward": "Anjanapur",
+      "count": 8317,
+      "share_pct": 0.676
+    },
+    {
+      "ward": "Bilekahalli",
+      "count": 8308,
+      "share_pct": 0.675
+    },
+    {
+      "ward": "Giri Nagar",
+      "count": 8267,
+      "share_pct": 0.672
+    },
+    {
+      "ward": "Yelachenahalli",
+      "count": 8250,
+      "share_pct": 0.67
+    },
+    {
+      "ward": "Kengeri",
+      "count": 8207,
+      "share_pct": 0.667
+    },
+    {
+      "ward": "Padmanabha Nagar",
+      "count": 8051,
+      "share_pct": 0.654
+    },
+    {
+      "ward": "Hoysala Nagar",
+      "count": 7879,
+      "share_pct": 0.64
+    },
+    {
+      "ward": "Jayangar",
+      "count": 7637,
+      "share_pct": 0.62
+    }
+  ],
+  "all_wards": [
+    {
+      "ward": "Jnanabharathi Ward",
+      "count": 27979
+    },
+    {
+      "ward": "Horamavu",
+      "count": 27213
+    },
+    {
+      "ward": "Rajarajeshwari Nagar",
+      "count": 24779
+    },
+    {
+      "ward": "Begur",
+      "count": 24682
+    },
+    {
+      "ward": "Bellandur",
+      "count": 21986
+    },
+    {
+      "ward": "Hemmigepura",
+      "count": 21505
+    },
+    {
+      "ward": "Thanisandra",
+      "count": 21267
+    },
+    {
+      "ward": "Jakkur",
+      "count": 20749
+    },
+    {
+      "ward": "Hoodi",
+      "count": 18400
+    },
+    {
+      "ward": "Uttarahalli",
+      "count": 17835
+    },
+    {
+      "ward": "Ullalu",
+      "count": 16622
+    },
+    {
+      "ward": "Ramamurthy Nagar",
+      "count": 16262
+    },
+    {
+      "ward": "Someshwara",
+      "count": 16182
+    },
+    {
+      "ward": "Doddanekkundi",
+      "count": 15940
+    },
+    {
+      "ward": "Vidyaranyapura",
+      "count": 15855
+    },
+    {
+      "ward": "HSR Layout",
+      "count": 15002
+    },
+    {
+      "ward": "Banaswadi",
+      "count": 14873
+    },
+    {
+      "ward": "Varthur",
+      "count": 14804
+    },
+    {
+      "ward": "Dodda Bidarkallu",
+      "count": 14681
+    },
+    {
+      "ward": "Gottigere",
+      "count": 14640
+    },
+    {
+      "ward": "Vasanthapura",
+      "count": 14039
+    },
+    {
+      "ward": "Singasandra",
+      "count": 13918
+    },
+    {
+      "ward": "Kottigepalya",
+      "count": 13735
+    },
+    {
+      "ward": "HBR Layout",
+      "count": 12719
+    },
+    {
+      "ward": "Herohalli",
+      "count": 12455
+    },
+    {
+      "ward": "Byatarayanapura",
+      "count": 12050
+    },
+    {
+      "ward": "Basavanapura",
+      "count": 11463
+    },
+    {
+      "ward": "Shettyhalli",
+      "count": 11170
+    },
+    {
+      "ward": "Kavalbyrasandra",
+      "count": 11062
+    },
+    {
+      "ward": "Hagadooru",
+      "count": 10915
+    },
+    {
+      "ward": "Vignana Nagar",
+      "count": 10717
+    },
+    {
+      "ward": "Arakere",
+      "count": 10542
+    },
+    {
+      "ward": "Konanakunte",
+      "count": 10038
+    },
+    {
+      "ward": "Benniganahalli",
+      "count": 9894
+    },
+    {
+      "ward": "BTM Layout",
+      "count": 9792
+    },
+    {
+      "ward": "Kodigehalli",
+      "count": 9233
+    },
+    {
+      "ward": "Kumaraswamy Layout",
+      "count": 9039
+    },
+    {
+      "ward": "K.R.Puram",
+      "count": 8712
+    },
+    {
+      "ward": "Vishwanathnagenahalli",
+      "count": 8496
+    },
+    {
+      "ward": "Bagalagunte",
+      "count": 8434
+    },
+    {
+      "ward": "Chikpete",
+      "count": 8376
+    },
+    {
+      "ward": "J.P.Nagar",
+      "count": 8349
+    },
+    {
+      "ward": "Anjanapur",
+      "count": 8317
+    },
+    {
+      "ward": "Bilekahalli",
+      "count": 8308
+    },
+    {
+      "ward": "Giri Nagar",
+      "count": 8267
+    },
+    {
+      "ward": "Yelachenahalli",
+      "count": 8250
+    },
+    {
+      "ward": "Kengeri",
+      "count": 8207
+    },
+    {
+      "ward": "Padmanabha Nagar",
+      "count": 8051
+    },
+    {
+      "ward": "Hoysala Nagar",
+      "count": 7879
+    },
+    {
+      "ward": "Jayangar",
+      "count": 7637
+    },
+    {
+      "ward": "Kuvempu Nagar",
+      "count": 7630
+    },
+    {
+      "ward": "Kadugodi",
+      "count": 7613
+    },
+    {
+      "ward": "Shanthala Nagar",
+      "count": 7493
+    },
+    {
+      "ward": "Pattabhiram Nagar",
+      "count": 7463
+    },
+    {
+      "ward": "Newthippasandra",
+      "count": 7102
+    },
+    {
+      "ward": "Attiguppe",
+      "count": 6613
+    },
+    {
+      "ward": "Koramangala",
+      "count": 6544
+    },
+    {
+      "ward": "Jeevanbhima Nagar",
+      "count": 6392
+    },
+    {
+      "ward": "Maruthi Seva Nagar",
+      "count": 6371
+    },
+    {
+      "ward": "Yelahanka old Satellite Town",
+      "count": 6322
+    },
+    {
+      "ward": "Mangammanapalya",
+      "count": 6312
+    },
+    {
+      "ward": "Manorayanapalya",
+      "count": 6134
+    },
+    {
+      "ward": "Sarakki",
+      "count": 6055
+    },
+    {
+      "ward": "Malleshwaram",
+      "count": 6017
+    },
+    {
+      "ward": "Sampangiram Nagar",
+      "count": 5946
+    },
+    {
+      "ward": "Visvesvarapuram",
+      "count": 5926
+    },
+    {
+      "ward": "Sunkenahalli",
+      "count": 5921
+    },
+    {
+      "ward": "Kempegowda Ward",
+      "count": 5849
+    },
+    {
+      "ward": "Basavanagudi",
+      "count": 5809
+    },
+    {
+      "ward": "Sanjay Nagar",
+      "count": 5738
+    },
+    {
+      "ward": "Vidyapeetha",
+      "count": 5703
+    },
+    {
+      "ward": "Bommanahalli",
+      "count": 5651
+    },
+    {
+      "ward": "Puttenahalli",
+      "count": 5605
+    },
+    {
+      "ward": "Shakambari Nagar",
+      "count": 5497
+    },
+    {
+      "ward": "C.V.Raman Nagar",
+      "count": 5448
+    },
+    {
+      "ward": "Gandhi Nagar",
+      "count": 5381
+    },
+    {
+      "ward": "Radhakrishna Temple",
+      "count": 5269
+    },
+    {
+      "ward": "Dharmarayaswamy Temple Ward",
+      "count": 5201
+    },
+    {
+      "ward": "Hombegowda Nagar",
+      "count": 5143
+    },
+    {
+      "ward": "Aramane Nagar",
+      "count": 5102
+    },
+    {
+      "ward": "Garudacharpalya",
+      "count": 5043
+    },
+    {
+      "ward": "Nagapura",
+      "count": 4883
+    },
+    {
+      "ward": "Hampi Nagar",
+      "count": 4865
+    },
+    {
+      "ward": "Kacharakanahalli",
+      "count": 4833
+    },
+    {
+      "ward": "Ganeshmandira Ward",
+      "count": 4796
+    },
+    {
+      "ward": "Katriguppe",
+      "count": 4734
+    },
+    {
+      "ward": "Laggere",
+      "count": 4711
+    },
+    {
+      "ward": "Konena Agrahara",
+      "count": 4681
+    },
+    {
+      "ward": "Hebbal",
+      "count": 4674
+    },
+    {
+      "ward": "Nagavara",
+      "count": 4596
+    },
+    {
+      "ward": "Chokkasandra",
+      "count": 4571
+    },
+    {
+      "ward": "Marathalli",
+      "count": 4518
+    },
+    {
+      "ward": "Byrasandra",
+      "count": 4460
+    },
+    {
+      "ward": "Vijanapura",
+      "count": 4373
+    },
+    {
+      "ward": "Hongasandra",
+      "count": 4333
+    },
+    {
+      "ward": "Madiwala",
+      "count": 4331
+    },
+    {
+      "ward": "Pulikeshi Nagar",
+      "count": 4331
+    },
+    {
+      "ward": "Gayathri Nagar",
+      "count": 4245
+    },
+    {
+      "ward": "Rajamahal",
+      "count": 4177
+    },
+    {
+      "ward": "Subedarapalya",
+      "count": 4166
+    },
+    {
+      "ward": "A.Narayanapura",
+      "count": 4163
+    },
+    {
+      "ward": "Sri Rammandira",
+      "count": 4114
+    },
+    {
+      "ward": "Peenya Industrial Area",
+      "count": 4028
+    },
+    {
+      "ward": "Ejipura",
+      "count": 4025
+    },
+    {
+      "ward": "Jayanagar East",
+      "count": 3955
+    },
+    {
+      "ward": "Hosakerehalli",
+      "count": 3947
+    },
+    {
+      "ward": "Nandini Layout",
+      "count": 3916
+    },
+    {
+      "ward": "Chamrajpet",
+      "count": 3880
+    },
+    {
+      "ward": "Chikkalasandra",
+      "count": 3828
+    },
+    {
+      "ward": "Shanthi Nagar",
+      "count": 3796
+    },
+    {
+      "ward": "Sri Nagar",
+      "count": 3736
+    },
+    {
+      "ward": "Domlur",
+      "count": 3714
+    },
+    {
+      "ward": "Jogupalya",
+      "count": 3695
+    },
+    {
+      "ward": "Mathikere",
+      "count": 3657
+    },
+    {
+      "ward": "Vijay Nagar",
+      "count": 3629
+    },
+    {
+      "ward": "Hegganahalli",
+      "count": 3599
+    },
+    {
+      "ward": "Jayachamarajendra Nagar",
+      "count": 3517
+    },
+    {
+      "ward": "Nagarabhavi",
+      "count": 3494
+    },
+    {
+      "ward": "Shankaramata",
+      "count": 3453
+    },
+    {
+      "ward": "Kammanahalli",
+      "count": 3412
+    },
+    {
+      "ward": "Vannarpet",
+      "count": 3370
+    },
+    {
+      "ward": "Gurappanapalya",
+      "count": 3341
+    },
+    {
+      "ward": "Subramanya Nagar",
+      "count": 3340
+    },
+    {
+      "ward": "Rajaji Nagar",
+      "count": 3324
+    },
+    {
+      "ward": "HAL Airport",
+      "count": 3295
+    },
+    {
+      "ward": "Maruthi Mandira Ward",
+      "count": 3252
+    },
+    {
+      "ward": "Banashankari Temple Ward",
+      "count": 3233
+    },
+    {
+      "ward": "J.P.Park",
+      "count": 3219
+    },
+    {
+      "ward": "Mahalakshmipuram",
+      "count": 3197
+    },
+    {
+      "ward": "H.M.T",
+      "count": 3175
+    },
+    {
+      "ward": "Rajagopala Nagar",
+      "count": 3172
+    },
+    {
+      "ward": "Vasanth Nagar",
+      "count": 3163
+    },
+    {
+      "ward": "Hosahalli",
+      "count": 3138
+    },
+    {
+      "ward": "Dayananda Nagar",
+      "count": 3138
+    },
+    {
+      "ward": "Doddabommasandra",
+      "count": 3103
+    },
+    {
+      "ward": "Okalipuram",
+      "count": 3055
+    },
+    {
+      "ward": "Kadugondanahalli",
+      "count": 3029
+    },
+    {
+      "ward": "Govindraja Nagara",
+      "count": 3014
+    },
+    {
+      "ward": "Shakthiganapathi Nagar",
+      "count": 3000
+    },
+    {
+      "ward": "Hanumantha Nagar",
+      "count": 2981
+    },
+    {
+      "ward": "Sudduguntepalya",
+      "count": 2973
+    },
+    {
+      "ward": "Dattathreya Temple",
+      "count": 2902
+    },
+    {
+      "ward": "Cottonpet",
+      "count": 2884
+    },
+    {
+      "ward": "Sudam Nagar",
+      "count": 2875
+    },
+    {
+      "ward": "Marenahalli",
+      "count": 2859
+    },
+    {
+      "ward": "Ganga Nagar",
+      "count": 2852
+    },
+    {
+      "ward": "Dr.Rajkumar Ward",
+      "count": 2847
+    },
+    {
+      "ward": "Ulsoor",
+      "count": 2847
+    },
+    {
+      "ward": "Basaveshwara Nagar",
+      "count": 2840
+    },
+    {
+      "ward": "Sarvagna Nagar",
+      "count": 2805
+    },
+    {
+      "ward": "Bharathi Nagar",
+      "count": 2791
+    },
+    {
+      "ward": "Lingarajapuram",
+      "count": 2768
+    },
+    {
+      "ward": "Bapuji Nagar",
+      "count": 2756
+    },
+    {
+      "ward": "Deepanjali Nagar",
+      "count": 2755
+    },
+    {
+      "ward": "Sagayapuram",
+      "count": 2703
+    },
+    {
+      "ward": "Devasandra",
+      "count": 2688
+    },
+    {
+      "ward": "Chowdeshwari Ward",
+      "count": 2630
+    },
+    {
+      "ward": "Shiva Nagar",
+      "count": 2623
+    },
+    {
+      "ward": "Shivaji Nagar",
+      "count": 2594
+    },
+    {
+      "ward": "Jaraganahalli",
+      "count": 2580
+    },
+    {
+      "ward": "Azad Nagar",
+      "count": 2565
+    },
+    {
+      "ward": "Kaveripura",
+      "count": 2523
+    },
+    {
+      "ward": "T-Dasarahalli",
+      "count": 2508
+    },
+    {
+      "ward": "Jalahalli",
+      "count": 2491
+    },
+    {
+      "ward": "Jayamahal",
+      "count": 2477
+    },
+    {
+      "ward": "Jakkasandra",
+      "count": 2474
+    },
+    {
+      "ward": "Yadiyuru",
+      "count": 2398
+    },
+    {
+      "ward": "Moodalapalya",
+      "count": 2383
+    },
+    {
+      "ward": "K.R.Market",
+      "count": 2286
+    },
+    {
+      "ward": "Subhash Nagar",
+      "count": 2284
+    },
+    {
+      "ward": "Kamakshipalya",
+      "count": 2274
+    },
+    {
+      "ward": "Marappana Palya",
+      "count": 2253
+    },
+    {
+      "ward": "Gali Anjaneya Swamy Temple Ward",
+      "count": 2190
+    },
+    {
+      "ward": "Karisandra",
+      "count": 2182
+    },
+    {
+      "ward": "Ramaswamy Palya",
+      "count": 2120
+    },
+    {
+      "ward": "Nayandanahalli",
+      "count": 2098
+    },
+    {
+      "ward": "Jagajeevanram Nagar",
+      "count": 2076
+    },
+    {
+      "ward": "Mallasandra",
+      "count": 2060
+    },
+    {
+      "ward": "Agrahara Dasarahalli",
+      "count": 2038
+    },
+    {
+      "ward": "Kushal Nagar",
+      "count": 2029
+    },
+    {
+      "ward": "Siddapura",
+      "count": 2007
+    },
+    {
+      "ward": "Yeshwanthpur",
+      "count": 1998
+    },
+    {
+      "ward": "Adugodi",
+      "count": 1856
+    },
+    {
+      "ward": "Agaram",
+      "count": 1803
+    },
+    {
+      "ward": "Gangenahalli",
+      "count": 1744
+    },
+    {
+      "ward": "Lakkasandra",
+      "count": 1743
+    },
+    {
+      "ward": "Prakash Nagar",
+      "count": 1727
+    },
+    {
+      "ward": "Binnipet",
+      "count": 1695
+    },
+    {
+      "ward": "Padarayanapura",
+      "count": 1663
+    },
+    {
+      "ward": "S.K.Garden",
+      "count": 1521
+    },
+    {
+      "ward": "Kempapura Agrahara",
+      "count": 1469
+    },
+    {
+      "ward": "Chalavadipalya",
+      "count": 1431
+    },
+    {
+      "ward": "Vrushabhavati Nagar",
+      "count": 1374
+    },
+    {
+      "ward": "Rayapuram",
+      "count": 1250
+    },
+    {
+      "ward": "Neelasandra",
+      "count": 1247
+    },
+    {
+      "ward": "NON Ward",
+      "count": 1205
+    },
+    {
+      "ward": "Lakshmidevi Nagar",
+      "count": 1134
+    },
+    {
+      "ward": "Devarajeevanahalli",
+      "count": 1129
+    },
+    {
+      "ward": "Muneshwara Nagar",
+      "count": 1127
+    },
+    {
+      "ward": "Babusab Palya",
+      "count": 118
+    },
+    {
+      "ward": "Rajarajeshwari Nagara",
+      "count": 109
+    },
+    {
+      "ward": "Kogilu",
+      "count": 93
+    },
+    {
+      "ward": "Mallathahalli",
+      "count": 88
+    },
+    {
+      "ward": "Talagattapura",
+      "count": 88
+    },
+    {
+      "ward": "Jnana Bharathi Ward",
+      "count": 73
+    },
+    {
+      "ward": "Bangarappa Nagara",
+      "count": 72
+    },
+    {
+      "ward": "Anjanapura",
+      "count": 68
+    },
+    {
+      "ward": "Kothanur",
+      "count": 61
+    },
+    {
+      "ward": "Vinayaka Layout",
+      "count": 57
+    },
+    {
+      "ward": "Kempapura",
+      "count": 57
+    },
+    {
+      "ward": "Sampigehalli",
+      "count": 55
+    },
+    {
+      "ward": "Ullal",
+      "count": 53
+    },
+    {
+      "ward": "Thindlu",
+      "count": 53
+    },
+    {
+      "ward": "Kasavanahalli",
+      "count": 52
+    },
+    {
+      "ward": "Kathriguppe",
+      "count": 49
+    },
+    {
+      "ward": "Kottegepalya",
+      "count": 49
+    },
+    {
+      "ward": "Attur",
+      "count": 49
+    },
+    {
+      "ward": "Subramanyapura",
+      "count": 48
+    },
+    {
+      "ward": "Viswamanava Kuvempu Ward",
+      "count": 47
+    },
+    {
+      "ward": "Byrathi",
+      "count": 46
+    },
+    {
+      "ward": "Dharmaraya Swamy Temple Ward",
+      "count": 46
+    },
+    {
+      "ward": "Munnenkolalu",
+      "count": 45
+    },
+    {
+      "ward": "Panathur",
+      "count": 44
+    },
+    {
+      "ward": "Kane Muneshwara Ward",
+      "count": 44
+    },
+    {
+      "ward": "R.T Nagar",
+      "count": 42
+    },
+    {
+      "ward": "Chickpete",
+      "count": 41
+    },
+    {
+      "ward": "Agara",
+      "count": 41
+    },
+    {
+      "ward": "Vishwanatha Nagenahalli",
+      "count": 39
+    },
+    {
+      "ward": "Singapura",
+      "count": 39
+    },
+    {
+      "ward": "Mahadevapura",
+      "count": 38
+    },
+    {
+      "ward": "Gunjur",
+      "count": 38
+    },
+    {
+      "ward": "Vijaya Bank Layout",
+      "count": 37
+    },
+    {
+      "ward": "Andrahalli",
+      "count": 36
+    },
+    {
+      "ward": "Aerocity",
+      "count": 36
+    },
+    {
+      "ward": "Doddabettahalli",
+      "count": 35
+    },
+    {
+      "ward": "J.P Nagar",
+      "count": 34
+    },
+    {
+      "ward": "Tilak Nagara",
+      "count": 34
+    },
+    {
+      "ward": "Ashokanagar",
+      "count": 34
+    },
+    {
+      "ward": "Pulakeshi Nagar",
+      "count": 34
+    },
+    {
+      "ward": "Hennur",
+      "count": 34
+    },
+    {
+      "ward": "Sampangirama Nagar",
+      "count": 33
+    },
+    {
+      "ward": "Kundalahalli",
+      "count": 33
+    },
+    {
+      "ward": "Belathur",
+      "count": 33
+    },
+    {
+      "ward": "Attigupe",
+      "count": 32
+    },
+    {
+      "ward": "Kasturi Nagar",
+      "count": 32
+    },
+    {
+      "ward": "Pattabhirama Nagara",
+      "count": 32
+    },
+    {
+      "ward": "Shettihalli",
+      "count": 30
+    },
+    {
+      "ward": "Yelenahalli",
+      "count": 30
+    },
+    {
+      "ward": "Indiranagar",
+      "count": 29
+    },
+    {
+      "ward": "Swamy Vivekananda Ward",
+      "count": 29
+    },
+    {
+      "ward": "Whitefield",
+      "count": 29
+    },
+    {
+      "ward": "Kalkere",
+      "count": 29
+    },
+    {
+      "ward": "Maruthi Seva Nagara",
+      "count": 29
+    },
+    {
+      "ward": "Kudlu",
+      "count": 29
+    },
+    {
+      "ward": "Basaveshwara Nagara",
+      "count": 29
+    },
+    {
+      "ward": "Vishwapriya Nagara",
+      "count": 29
+    },
+    {
+      "ward": "Abbigere",
+      "count": 28
+    },
+    {
+      "ward": "Peenya",
+      "count": 28
+    },
+    {
+      "ward": "Ganesh Mandira Ward",
+      "count": 28
+    },
+    {
+      "ward": "Priyadarshini Ward",
+      "count": 28
+    },
+    {
+      "ward": "Hagaduru",
+      "count": 28
+    },
+    {
+      "ward": "New Thippasandra",
+      "count": 27
+    },
+    {
+      "ward": "Kalyan Nagar",
+      "count": 27
+    },
+    {
+      "ward": "Kengeri Kote ward",
+      "count": 26
+    },
+    {
+      "ward": "K Narayanapura",
+      "count": 26
+    },
+    {
+      "ward": "V.V Puram",
+      "count": 26
+    },
+    {
+      "ward": "Garvebavi Palya",
+      "count": 26
+    },
+    {
+      "ward": "Ramamurthy Nagara",
+      "count": 26
+    },
+    {
+      "ward": "RBI Layout",
+      "count": 26
+    },
+    {
+      "ward": "Kaval Byrasandra",
+      "count": 26
+    },
+    {
+      "ward": "Beguru",
+      "count": 25
+    },
+    {
+      "ward": "K.R Market",
+      "count": 25
+    },
+    {
+      "ward": "Kengal Hanumanthaiah West",
+      "count": 25
+    },
+    {
+      "ward": "Naganathapura",
+      "count": 25
+    },
+    {
+      "ward": "Doresanipalya",
+      "count": 25
+    },
+    {
+      "ward": "Nagasandra",
+      "count": 24
+    },
+    {
+      "ward": "Bhattarahalli",
+      "count": 24
+    },
+    {
+      "ward": "Srigandada Kaval",
+      "count": 23
+    },
+    {
+      "ward": "Bandepalya",
+      "count": 23
+    },
+    {
+      "ward": "Shampura",
+      "count": 23
+    },
+    {
+      "ward": "Kodihalli",
+      "count": 23
+    },
+    {
+      "ward": "Hoysala Nagara East",
+      "count": 23
+    },
+    {
+      "ward": "RAJIV GANDHI NAGAR",
+      "count": 23
+    },
+    {
+      "ward": "N.R Colony",
+      "count": 22
+    },
+    {
+      "ward": "Hombegowda Nagara",
+      "count": 22
+    },
+    {
+      "ward": "Gowdanapalya",
+      "count": 21
+    },
+    {
+      "ward": "HRBR Layout",
+      "count": 21
+    },
+    {
+      "ward": "Domluru",
+      "count": 21
+    },
+    {
+      "ward": "Nagadevanahalli",
+      "count": 21
+    },
+    {
+      "ward": "Chikkathoguru",
+      "count": 21
+    },
+    {
+      "ward": "K Chennasandra",
+      "count": 21
+    },
+    {
+      "ward": "Sadashiva Nagara",
+      "count": 20
+    },
+    {
+      "ward": "Yelahanka Satellite Town",
+      "count": 20
+    },
+    {
+      "ward": "Kammagondanahalli",
+      "count": 20
+    },
+    {
+      "ward": "Byadarahalli",
+      "count": 20
+    },
+    {
+      "ward": "Dodda Nekkundi",
+      "count": 20
+    },
+    {
+      "ward": "Nada prabhu Kempegowda Nagara",
+      "count": 20
+    },
+    {
+      "ward": "Dodda Bidarakallu",
+      "count": 20
+    },
+    {
+      "ward": "HMT Ward",
+      "count": 19
+    },
+    {
+      "ward": "Hoysala Nagara Central",
+      "count": 19
+    },
+    {
+      "ward": "Doddakammanahalli",
+      "count": 19
+    },
+    {
+      "ward": "D.V Gundappa Ward",
+      "count": 19
+    },
+    {
+      "ward": "Ashoka Nagara",
+      "count": 19
+    },
+    {
+      "ward": "Kadirenahalli",
+      "count": 19
+    },
+    {
+      "ward": "Shanthinagar",
+      "count": 19
+    },
+    {
+      "ward": "Kengal Hanumanthaiah South",
+      "count": 18
+    },
+    {
+      "ward": "Kaveri Nagara",
+      "count": 18
+    },
+    {
+      "ward": "Shivapura",
+      "count": 18
+    },
+    {
+      "ward": "Dr Rajkumar Ward",
+      "count": 18
+    },
+    {
+      "ward": "Thimmenahalli",
+      "count": 18
+    },
+    {
+      "ward": "Devarachikkanahalli",
+      "count": 18
+    },
+    {
+      "ward": "Gali Anjaneya Temple Ward",
+      "count": 18
+    },
+    {
+      "ward": "Shivajinagar",
+      "count": 18
+    },
+    {
+      "ward": "Krishnadevaraya ward",
+      "count": 17
+    },
+    {
+      "ward": "Chandranagara",
+      "count": 17
+    },
+    {
+      "ward": "Raja Kempegowda ward",
+      "count": 17
+    },
+    {
+      "ward": "Chowdeshwari Nagar",
+      "count": 17
+    },
+    {
+      "ward": "New Tavarekere",
+      "count": 17
+    },
+    {
+      "ward": "Amruthahalli",
+      "count": 16
+    },
+    {
+      "ward": "Geddalahalli",
+      "count": 16
+    },
+    {
+      "ward": "Srinivasa Nagara",
+      "count": 16
+    },
+    {
+      "ward": "BHEL Ward",
+      "count": 16
+    },
+    {
+      "ward": "K.S. Nissar Ahmed Ward",
+      "count": 16
+    },
+    {
+      "ward": "Kodandarampura",
+      "count": 16
+    },
+    {
+      "ward": "Chellakere",
+      "count": 16
+    },
+    {
+      "ward": "Ashoka Pillar",
+      "count": 16
+    },
+    {
+      "ward": "Freedom Fighter Ward",
+      "count": 16
+    },
+    {
+      "ward": "Shivanasamudra Ward",
+      "count": 16
+    },
+    {
+      "ward": "Kotthur",
+      "count": 16
+    },
+    {
+      "ward": "Chamarajpet",
+      "count": 15
+    },
+    {
+      "ward": "K Kamaraj Ward",
+      "count": 15
+    },
+    {
+      "ward": "Sarvabhouma Nagar",
+      "count": 15
+    },
+    {
+      "ward": "Harinagar",
+      "count": 15
+    },
+    {
+      "ward": "Vignananagara",
+      "count": 15
+    },
+    {
+      "ward": "Parvathi Nagar",
+      "count": 15
+    },
+    {
+      "ward": "Marathahalli",
+      "count": 15
+    },
+    {
+      "ward": "Nagashettyhalli",
+      "count": 15
+    },
+    {
+      "ward": "Shivanapalya",
+      "count": 15
+    },
+    {
+      "ward": "Rama Mandira",
+      "count": 15
+    },
+    {
+      "ward": "Hulimavu",
+      "count": 15
+    },
+    {
+      "ward": "Rajajinagara",
+      "count": 15
+    },
+    {
+      "ward": "Iblur",
+      "count": 15
+    },
+    {
+      "ward": "Cottonpete",
+      "count": 14
+    },
+    {
+      "ward": "Nagarbhavi",
+      "count": 14
+    },
+    {
+      "ward": "Marenahalli South",
+      "count": 14
+    },
+    {
+      "ward": "Padmanabhanagara",
+      "count": 14
+    },
+    {
+      "ward": "Nehru Nagar",
+      "count": 14
+    },
+    {
+      "ward": "Bharath Aikya Ward",
+      "count": 14
+    },
+    {
+      "ward": "A Adugodi",
+      "count": 14
+    },
+    {
+      "ward": "Nayanda Halli",
+      "count": 14
+    },
+    {
+      "ward": "Ganganagar",
+      "count": 14
+    },
+    {
+      "ward": "Sri Lakshmi Devi Ward",
+      "count": 14
+    },
+    {
+      "ward": "Lingarajpura",
+      "count": 14
+    },
+    {
+      "ward": "Kethamaranahalli",
+      "count": 14
+    },
+    {
+      "ward": "Nyayanga Badavane",
+      "count": 13
+    },
+    {
+      "ward": "N.A.L Layout",
+      "count": 13
+    },
+    {
+      "ward": "Dinnur",
+      "count": 13
+    },
+    {
+      "ward": "Jaya Chamarajendra Nagara",
+      "count": 13
+    },
+    {
+      "ward": "Shakambarinagara",
+      "count": 13
+    },
+    {
+      "ward": "Anubhava Nagara",
+      "count": 13
+    },
+    {
+      "ward": "Cox Town",
+      "count": 13
+    },
+    {
+      "ward": "Kempegowda Layout",
+      "count": 13
+    },
+    {
+      "ward": "Channasandra",
+      "count": 12
+    },
+    {
+      "ward": "Jogpalya",
+      "count": 12
+    },
+    {
+      "ward": "Kormangala West",
+      "count": 12
+    },
+    {
+      "ward": "Jeevan Bhimanagar",
+      "count": 12
+    },
+    {
+      "ward": "J.P PARK",
+      "count": 12
+    },
+    {
+      "ward": "Varalakshmi Nagar",
+      "count": 12
+    },
+    {
+      "ward": "Kormangala East",
+      "count": 12
+    },
+    {
+      "ward": "Thyagarajnagar",
+      "count": 12
+    },
+    {
+      "ward": "Uday Nagar",
+      "count": 11
+    },
+    {
+      "ward": "Avalahalli",
+      "count": 11
+    },
+    {
+      "ward": "Sangama Ward",
+      "count": 11
+    },
+    {
+      "ward": "Chandra Layout",
+      "count": 11
+    },
+    {
+      "ward": "Rajagopala Nagara",
+      "count": 11
+    },
+    {
+      "ward": "Chikka Adugodi",
+      "count": 11
+    },
+    {
+      "ward": "Manjunatha Nagar",
+      "count": 10
+    },
+    {
+      "ward": "Jagadish Nagar",
+      "count": 10
+    },
+    {
+      "ward": "Deepanjali Nagara",
+      "count": 10
+    },
+    {
+      "ward": "S.K Garden",
+      "count": 10
+    },
+    {
+      "ward": "Krishnaiahnapalya",
+      "count": 10
+    },
+    {
+      "ward": "Bellanduru",
+      "count": 10
+    },
+    {
+      "ward": "A Narayanapura",
+      "count": 10
+    },
+    {
+      "ward": "Srinagar",
+      "count": 10
+    },
+    {
+      "ward": "N.S Palya",
+      "count": 10
+    },
+    {
+      "ward": "Subbayanapalya",
+      "count": 10
+    },
+    {
+      "ward": "G.M Palya",
+      "count": 10
+    },
+    {
+      "ward": "Manjunath Nagara",
+      "count": 10
+    },
+    {
+      "ward": "S.G Palya",
+      "count": 10
+    },
+    {
+      "ward": "Yamalur",
+      "count": 10
+    },
+    {
+      "ward": "Vibhootipura",
+      "count": 10
+    },
+    {
+      "ward": "Chowdeshwari ward",
+      "count": 10
+    },
+    {
+      "ward": "Kuvempunagara",
+      "count": 10
+    },
+    {
+      "ward": "Nalwadi Krishnaraja Wadiyar Ward",
+      "count": 10
+    },
+    {
+      "ward": "SilverJubilee Park Ward",
+      "count": 10
+    },
+    {
+      "ward": "Bheereshwara Nagar",
+      "count": 10
+    },
+    {
+      "ward": "Sunkadakatte",
+      "count": 10
+    },
+    {
+      "ward": "Shakthi Ganapathi Nagara",
+      "count": 10
+    },
+    {
+      "ward": "Seshadripuram",
+      "count": 9
+    },
+    {
+      "ward": "Bhoopasandra",
+      "count": 9
+    },
+    {
+      "ward": "Hanumanthanagar",
+      "count": 9
+    },
+    {
+      "ward": "Halasuru",
+      "count": 9
+    },
+    {
+      "ward": "Venkateshpuram",
+      "count": 9
+    },
+    {
+      "ward": "Raja Mayura Varma Ward",
+      "count": 9
+    },
+    {
+      "ward": "Anandapura",
+      "count": 9
+    },
+    {
+      "ward": "Pattegar Palya",
+      "count": 8
+    },
+    {
+      "ward": "Ashwath Nagar",
+      "count": 8
+    },
+    {
+      "ward": "Dattatreya Ward",
+      "count": 8
+    },
+    {
+      "ward": "Marenahalli West",
+      "count": 8
+    },
+    {
+      "ward": "Dasarahalli",
+      "count": 8
+    },
+    {
+      "ward": "Garudachar Palya",
+      "count": 8
+    },
+    {
+      "ward": "Nele Maheshwaramma Temple Ward",
+      "count": 8
+    },
+    {
+      "ward": "Venkat Reddy Nagara",
+      "count": 7
+    },
+    {
+      "ward": "Bapuji Nagara",
+      "count": 7
+    },
+    {
+      "ward": "Binnypete",
+      "count": 7
+    },
+    {
+      "ward": "Nagavarapalya",
+      "count": 7
+    },
+    {
+      "ward": "Gopalpura",
+      "count": 7
+    },
+    {
+      "ward": "Kamalanagara",
+      "count": 7
+    },
+    {
+      "ward": "Subramanyanagara",
+      "count": 7
+    },
+    {
+      "ward": "Dr. Vishnuvardhan Ward",
+      "count": 7
+    },
+    {
+      "ward": "Vinayakanagar",
+      "count": 7
+    },
+    {
+      "ward": "Jai Maruthi Nagar",
+      "count": 7
+    },
+    {
+      "ward": "Vidyaranyanagara",
+      "count": 7
+    },
+    {
+      "ward": "Brundavana Nagara",
+      "count": 7
+    },
+    {
+      "ward": "Kodi Chikkanahalli",
+      "count": 7
+    },
+    {
+      "ward": "Prakash Nagara",
+      "count": 7
+    },
+    {
+      "ward": "K.G.Halli",
+      "count": 6
+    },
+    {
+      "ward": "Dayanand Nagara",
+      "count": 6
+    },
+    {
+      "ward": "Austin Town",
+      "count": 6
+    },
+    {
+      "ward": "Yarab nagar",
+      "count": 6
+    },
+    {
+      "ward": "S.M Krishna Ward",
+      "count": 6
+    },
+    {
+      "ward": "Adi Chunchanagiri Ward",
+      "count": 6
+    },
+    {
+      "ward": "Doddanna Nagar",
+      "count": 6
+    },
+    {
+      "ward": "Aramane Nagara",
+      "count": 6
+    },
+    {
+      "ward": "Kaggadasapura",
+      "count": 6
+    },
+    {
+      "ward": "Bandi Reddy Circle Ward",
+      "count": 6
+    },
+    {
+      "ward": "JJR Nagara",
+      "count": 6
+    },
+    {
+      "ward": "Kuvempu Ward",
+      "count": 6
+    },
+    {
+      "ward": "Nelagadaranahalli",
+      "count": 6
+    },
+    {
+      "ward": "Mangammana Palya",
+      "count": 6
+    },
+    {
+      "ward": "Jeevanahalli",
+      "count": 6
+    },
+    {
+      "ward": "Da.Ra. Bendre Ward",
+      "count": 6
+    },
+    {
+      "ward": "Shakthi Nagar",
+      "count": 6
+    },
+    {
+      "ward": "Someshwara Nagara",
+      "count": 5
+    },
+    {
+      "ward": "T.R Shamanna Nagar",
+      "count": 5
+    },
+    {
+      "ward": "K.R Pura",
+      "count": 5
+    },
+    {
+      "ward": "Krishnanagar",
+      "count": 5
+    },
+    {
+      "ward": "Gayathri Nagara",
+      "count": 5
+    },
+    {
+      "ward": "Dooravaninagar",
+      "count": 5
+    },
+    {
+      "ward": "L.B Shastri Nagar",
+      "count": 5
+    },
+    {
+      "ward": "IPD Salappa Ward",
+      "count": 5
+    },
+    {
+      "ward": "Kasturbha Nagar",
+      "count": 5
+    },
+    {
+      "ward": "Srigandhanagar",
+      "count": 5
+    },
+    {
+      "ward": "Vijinapura",
+      "count": 5
+    },
+    {
+      "ward": "Shankar Mutt",
+      "count": 5
+    },
+    {
+      "ward": "Yeshwanthpura",
+      "count": 5
+    },
+    {
+      "ward": "Kanakanapalya",
+      "count": 5
+    },
+    {
+      "ward": "Lakshmi Devi Nagar",
+      "count": 4
+    },
+    {
+      "ward": "Samadhana Nagar",
+      "count": 4
+    },
+    {
+      "ward": "Hosapalya",
+      "count": 4
+    },
+    {
+      "ward": "Subedarpalya",
+      "count": 4
+    },
+    {
+      "ward": "Rajeshwarinagar",
+      "count": 4
+    },
+    {
+      "ward": "Old Guddadahalli",
+      "count": 4
+    },
+    {
+      "ward": "Abdul Kalam Nagar",
+      "count": 4
+    },
+    {
+      "ward": "National Games Village",
+      "count": 4
+    },
+    {
+      "ward": "Devagiri Temple Ward",
+      "count": 4
+    },
+    {
+      "ward": "Devaraj Urs Ward",
+      "count": 4
+    },
+    {
+      "ward": "Govindapura",
+      "count": 3
+    },
+    {
+      "ward": "K.P Agrahara",
+      "count": 3
+    },
+    {
+      "ward": "Kamakya Layout",
+      "count": 3
+    },
+    {
+      "ward": "Periyar Nagar",
+      "count": 3
+    },
+    {
+      "ward": "Bhuvaneshwari Nagar",
+      "count": 3
+    },
+    {
+      "ward": "Muneshwara Block",
+      "count": 3
+    },
+    {
+      "ward": "Shivanagara",
+      "count": 3
+    },
+    {
+      "ward": "Goraguntepalya",
+      "count": 3
+    },
+    {
+      "ward": "Cheluvadi Palya",
+      "count": 3
+    },
+    {
+      "ward": "Vrishabhavathi Nagar",
+      "count": 2
+    },
+    {
+      "ward": "Old Baiyappanahalli",
+      "count": 2
+    },
+    {
+      "ward": "Sangolli Rayanna Ward",
+      "count": 2
+    },
+    {
+      "ward": "Ambedkarnagar",
+      "count": 2
+    },
+    {
+      "ward": "Dr. Puneeth Rajkumar Ward",
+      "count": 2
+    },
+    {
+      "ward": "Sane Guruvana Halli",
+      "count": 2
+    },
+    {
+      "ward": "Aruna Asif Ali Ward",
+      "count": 1
+    },
+    {
+      "ward": "Swatantra Palya Ward",
+      "count": 1
+    },
+    {
+      "ward": "Rajarajeshwari Temple ward",
+      "count": 1
+    }
+  ],
+  "punctuation_casing_collisions": [
+    [
+      {
+        "ward": "Jnanabharathi Ward",
+        "count": 27979
+      },
+      {
+        "ward": "Jnana Bharathi Ward",
+        "count": 73
+      }
+    ],
+    [
+      {
+        "ward": "Doddanekkundi",
+        "count": 15940
+      },
+      {
+        "ward": "Dodda Nekkundi",
+        "count": 20
+      }
+    ],
+    [
+      {
+        "ward": "Kavalbyrasandra",
+        "count": 11062
+      },
+      {
+        "ward": "Kaval Byrasandra",
+        "count": 26
+      }
+    ],
+    [
+      {
+        "ward": "J.P.Nagar",
+        "count": 8349
+      },
+      {
+        "ward": "J.P Nagar",
+        "count": 34
+      }
+    ],
+    [
+      {
+        "ward": "Newthippasandra",
+        "count": 7102
+      },
+      {
+        "ward": "New Thippasandra",
+        "count": 27
+      }
+    ],
+    [
+      {
+        "ward": "Jeevanbhima Nagar",
+        "count": 6392
+      },
+      {
+        "ward": "Jeevan Bhimanagar",
+        "count": 12
+      }
+    ],
+    [
+      {
+        "ward": "Mangammanapalya",
+        "count": 6312
+      },
+      {
+        "ward": "Mangammana Palya",
+        "count": 6
+      }
+    ],
+    [
+      {
+        "ward": "Dharmarayaswamy Temple Ward",
+        "count": 5201
+      },
+      {
+        "ward": "Dharmaraya Swamy Temple Ward",
+        "count": 46
+      }
+    ],
+    [
+      {
+        "ward": "Garudacharpalya",
+        "count": 5043
+      },
+      {
+        "ward": "Garudachar Palya",
+        "count": 8
+      }
+    ],
+    [
+      {
+        "ward": "Ganeshmandira Ward",
+        "count": 4796
+      },
+      {
+        "ward": "Ganesh Mandira Ward",
+        "count": 28
+      }
+    ],
+    [
+      {
+        "ward": "A.Narayanapura",
+        "count": 4163
+      },
+      {
+        "ward": "A Narayanapura",
+        "count": 10
+      }
+    ],
+    [
+      {
+        "ward": "Shanthi Nagar",
+        "count": 3796
+      },
+      {
+        "ward": "Shanthinagar",
+        "count": 19
+      }
+    ],
+    [
+      {
+        "ward": "Sri Nagar",
+        "count": 3736
+      },
+      {
+        "ward": "Srinagar",
+        "count": 10
+      }
+    ],
+    [
+      {
+        "ward": "J.P.Park",
+        "count": 3219
+      },
+      {
+        "ward": "J.P PARK",
+        "count": 12
+      }
+    ],
+    [
+      {
+        "ward": "Hanumantha Nagar",
+        "count": 2981
+      },
+      {
+        "ward": "Hanumanthanagar",
+        "count": 9
+      }
+    ],
+    [
+      {
+        "ward": "Ganga Nagar",
+        "count": 2852
+      },
+      {
+        "ward": "Ganganagar",
+        "count": 14
+      }
+    ],
+    [
+      {
+        "ward": "Dr.Rajkumar Ward",
+        "count": 2847
+      },
+      {
+        "ward": "Dr Rajkumar Ward",
+        "count": 18
+      }
+    ],
+    [
+      {
+        "ward": "Chowdeshwari Ward",
+        "count": 2630
+      },
+      {
+        "ward": "Chowdeshwari ward",
+        "count": 10
+      }
+    ],
+    [
+      {
+        "ward": "Shivaji Nagar",
+        "count": 2594
+      },
+      {
+        "ward": "Shivajinagar",
+        "count": 18
+      }
+    ],
+    [
+      {
+        "ward": "K.R.Market",
+        "count": 2286
+      },
+      {
+        "ward": "K.R Market",
+        "count": 25
+      }
+    ],
+    [
+      {
+        "ward": "S.K.Garden",
+        "count": 1521
+      },
+      {
+        "ward": "S.K Garden",
+        "count": 10
+      }
+    ],
+    [
+      {
+        "ward": "Lakshmidevi Nagar",
+        "count": 1134
+      },
+      {
+        "ward": "Lakshmi Devi Nagar",
+        "count": 4
+      }
+    ]
+  ],
+  "proposed_canonical_mapping_for_review": [
+    {
+      "variant_a": "J.P.Nagar",
+      "count_a": 8349,
+      "variant_b": "J.P Nagar",
+      "count_b": 34,
+      "proposed_canonical": "J.P. Nagar",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Punctuation/whitespace difference only"
+    },
+    {
+      "variant_a": "K.R.Market",
+      "count_a": 2286,
+      "variant_b": "K.R Market",
+      "count_b": 25,
+      "proposed_canonical": "K.R. Market",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Punctuation/whitespace difference only"
+    },
+    {
+      "variant_a": "S.K.Garden",
+      "count_a": 1521,
+      "variant_b": "S.K Garden",
+      "count_b": 10,
+      "proposed_canonical": "S.K. Garden",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Punctuation/whitespace difference only"
+    },
+    {
+      "variant_a": "A.Narayanapura",
+      "count_a": 4163,
+      "variant_b": "A Narayanapura",
+      "count_b": 10,
+      "proposed_canonical": "A. Narayanapura",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Punctuation/whitespace difference only"
+    },
+    {
+      "variant_a": "Dr.Rajkumar Ward",
+      "count_a": 2847,
+      "variant_b": "Dr Rajkumar Ward",
+      "count_b": 18,
+      "proposed_canonical": "Dr. Rajkumar Ward",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Punctuation/whitespace difference only"
+    },
+    {
+      "variant_a": "J.P.Park",
+      "count_a": 3219,
+      "variant_b": "J.P PARK",
+      "count_b": 12,
+      "proposed_canonical": "J.P. Park",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Punctuation/casing difference only"
+    },
+    {
+      "variant_a": "Chowdeshwari Ward",
+      "count_a": 2630,
+      "variant_b": "Chowdeshwari ward",
+      "count_b": 10,
+      "proposed_canonical": "Chowdeshwari Ward",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Casing difference only"
+    },
+    {
+      "variant_a": "Jnanabharathi Ward",
+      "count_a": 27979,
+      "variant_b": "Jnana Bharathi Ward",
+      "count_b": 73,
+      "proposed_canonical": "Jnanabharathi Ward",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Word spacing variant"
+    },
+    {
+      "variant_a": "Rajarajeshwari Nagar",
+      "count_a": 24779,
+      "variant_b": "Rajarajeshwari Nagara",
+      "count_b": 109,
+      "proposed_canonical": "Rajarajeshwari Nagar",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Trailing transliteration vowel (-a)"
+    },
+    {
+      "variant_a": "Begur",
+      "count_a": 24682,
+      "variant_b": "Beguru",
+      "count_b": 25,
+      "proposed_canonical": "Begur",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Trailing transliteration vowel (-u)"
+    },
+    {
+      "variant_a": "Bellandur",
+      "count_a": 21986,
+      "variant_b": "Bellanduru",
+      "count_b": 10,
+      "proposed_canonical": "Bellandur",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Trailing transliteration vowel (-u)"
+    },
+    {
+      "variant_a": "Ullalu",
+      "count_a": 16622,
+      "variant_b": "Ullal",
+      "count_b": 53,
+      "proposed_canonical": "Ullalu",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Trailing transliteration vowel (-u)"
+    },
+    {
+      "variant_a": "Doddanekkundi",
+      "count_a": 15940,
+      "variant_b": "Dodda Nekkundi",
+      "count_b": 20,
+      "proposed_canonical": "Doddanekkundi",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Word spacing variant"
+    },
+    {
+      "variant_a": "Kottigepalya",
+      "count_a": 13735,
+      "variant_b": "Kottegepalya",
+      "count_b": 49,
+      "proposed_canonical": "Kottigepalya",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Vowel transliteration variant"
+    },
+    {
+      "variant_a": "Chikpete",
+      "count_a": 8376,
+      "variant_b": "Chickpete",
+      "count_b": 41,
+      "proposed_canonical": "Chikpete",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Spelling variant"
+    },
+    {
+      "variant_a": "Anjanapur",
+      "count_a": 8317,
+      "variant_b": "Anjanapura",
+      "count_b": 68,
+      "proposed_canonical": "Anjanapur",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Trailing transliteration vowel (-a)"
+    },
+    {
+      "variant_a": "Attiguppe",
+      "count_a": 6613,
+      "variant_b": "Attigupe",
+      "count_b": 32,
+      "proposed_canonical": "Attiguppe",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Single/double consonant variant"
+    },
+    {
+      "variant_a": "Katriguppe",
+      "count_a": 4734,
+      "variant_b": "Kathriguppe",
+      "count_b": 49,
+      "proposed_canonical": "Katriguppe",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "t/th transliteration variant"
+    },
+    {
+      "variant_a": "Marathalli",
+      "count_a": 4518,
+      "variant_b": "Marathahalli",
+      "count_b": 15,
+      "proposed_canonical": "Marathahalli",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Missing -ha syllable"
+    },
+    {
+      "variant_a": "Chamrajpet",
+      "count_a": 3880,
+      "variant_b": "Chamarajpet",
+      "count_b": 15,
+      "proposed_canonical": "Chamrajpet",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Medial vowel omission"
+    },
+    {
+      "variant_a": "Domlur",
+      "count_a": 3714,
+      "variant_b": "Domluru",
+      "count_b": 21,
+      "proposed_canonical": "Domlur",
+      "action": "merge_candidate",
+      "confidence": "high",
+      "reason": "Trailing transliteration vowel (-u)"
+    },
+    {
+      "variant_a": "Nagapura",
+      "count_a": 4883,
+      "variant_b": "Nagavara",
+      "count_b": 4596,
+      "proposed_canonical": "DO_NOT_MERGE",
+      "action": "keep_separate",
+      "confidence": "distinct_wards",
+      "reason": "False positive: distinct BBMP wards"
+    },
+    {
+      "variant_a": "Shiva Nagar",
+      "count_a": 2623,
+      "variant_b": "Shivaji Nagar",
+      "count_b": 2594,
+      "proposed_canonical": "DO_NOT_MERGE",
+      "action": "keep_separate",
+      "confidence": "distinct_wards",
+      "reason": "False positive: distinct BBMP wards"
+    },
+    {
+      "variant_a": "Kodigehalli",
+      "count_a": 9233,
+      "variant_b": "Kodihalli",
+      "count_b": 23,
+      "proposed_canonical": "DO_NOT_MERGE",
+      "action": "keep_separate",
+      "confidence": "distinct_wards",
+      "reason": "False positive: distinct Bengaluru localities"
+    }
+  ],
+  "zones": [
+    {
+      "zone": "East",
+      "count": 205686
+    },
+    {
+      "zone": "South",
+      "count": 203421
+    },
+    {
+      "zone": "Mahadevapura",
+      "count": 188384
+    },
+    {
+      "zone": "Bommanahalli",
+      "count": 170358
+    },
+    {
+      "zone": "RRNagar",
+      "count": 156564
+    },
+    {
+      "zone": "West",
+      "count": 138897
+    },
+    {
+      "zone": "Yelahanka",
+      "count": 121095
+    },
+    {
+      "zone": "Dasarahalli",
+      "count": 39423
+    },
+    {
+      "zone": "BBMP HO",
+      "count": 1335
+    },
+    {
+      "zone": "Rajarajeshwarinagar",
+      "count": 1077
+    },
+    {
+      "zone": "Byatarayanapura",
+      "count": 1049
+    },
+    {
+      "zone": "Jayanagar",
+      "count": 921
+    },
+    {
+      "zone": "Malleshwaram",
+      "count": 667
+    },
+    {
+      "zone": "[EMPTY]",
+      "count": 587
+    },
+    {
+      "zone": "K.R. PURA",
+      "count": 540
+    },
+    {
+      "zone": "Gandhinagara",
+      "count": 525
+    },
+    {
+      "zone": "C.V. Raman Nagar",
+      "count": 361
+    }
+  ]
+}

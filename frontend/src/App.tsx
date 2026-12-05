@@ -14,6 +14,7 @@ const Briefing = lazy(() => import("./pages/Briefing").then((m) => ({ default: m
 const Planner = lazy(() => import("./pages/Planner").then((m) => ({ default: m.Planner })));
 const EquityPage = lazy(() => import("./pages/Equity").then((m) => ({ default: m.EquityPage })));
 const PolicyPage = lazy(() => import("./pages/Policy").then((m) => ({ default: m.PolicyPage })));
+const MunicipalData = lazy(() => import("./pages/MunicipalData").then((m) => ({ default: m.MunicipalData })));
 const IntelligencePage = lazy(() => import("./pages/Intelligence").then((m) => ({ default: m.IntelligencePage })));
 const ReportPage = lazy(() => import("./pages/Report").then((m) => ({ default: m.ReportPage })));
 const TrackPage = lazy(() => import("./pages/Track").then((m) => ({ default: m.TrackPage })));
@@ -83,6 +84,7 @@ export function App() {
                   <Route path="/equity" element={<EquityPage />} />
                   <Route path="/intelligence" element={<IntelligencePage />} />
                   <Route path="/policy" element={<PolicyPage />} />
+                  <Route path="/municipal" element={<MunicipalData />} />
                   <Route path="/guide" element={<GuidePage />} />
                   <Route path="/decision" element={<DecisionCenterPage />} />
                   <Route path="/grievances" element={<GrievancesPage />} />

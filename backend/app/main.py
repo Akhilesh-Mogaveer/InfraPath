@@ -1,6 +1,7 @@
 """InfraPath backend API. All routes live under /api (the frontend dev server proxies /api to this server)."""
 from __future__ import annotations
 
+import inspect
 import json
 import time
 from contextlib import asynccontextmanager
@@ -24,7 +25,26 @@ from .engine.equity import SILENT_THRESHOLD
 from .engine import monsoon
 from .engine.scoring import DEFAULT_WEIGHTS, EQUITY_CAP, max_priority
 from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
-from .repository import HASHED_FIELDS, now
+from .ingestion import (
+    build_analytics as municipal_analytics,
+    build_profiling_analytics as municipal_profiling_analytics,
+    build_risk_intelligence as municipal_risk_intelligence,
+    build_summary as municipal_summary,
+    export_profiling_artifact as municipal_export_profiling_artifact,
+    export_records_csv as municipal_export_csv,
+    export_work_package_csv as municipal_export_work_package_csv,
+    fetch_reference_data as municipal_fetch_reference_data,
+    ingest_source as municipal_ingest_source,
+    list_merged_sources as municipal_list_sources,
+    load_reference_data as municipal_load_reference_data,
+    optimize_municipal_work_package as municipal_optimize_work_package,
+    query_records as municipal_query_records,
+    save_repair_estimate as municipal_save_repair_estimate,
+    save_risk_review as municipal_save_risk_review,
+    upsert_override as municipal_upsert_override,
+    validate_source as municipal_validate_source,
+)
+from .repository import HASHED_FIELDS, now, overrides as overrides_t, policy_versions as policy_t
 from .auth import router as auth_router
 from .ops import router as ops_router
 
@@ -43,8 +63,16 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="InfraPath API", version="1.0.0", lifespan=lifespan,
-              description="Explainable maintenance prioritisation for Mangaluru demo zones.")
+_app_kwargs: dict = {
+    "title": "InfraPath API",
+    "version": "1.0.0",
+    "lifespan": lifespan,
+    "description": "Explainable maintenance prioritisation for Mangaluru demo zones.",
+}
+if "telemetry" in inspect.signature(FastAPI.__init__).parameters:
+    _app_kwargs["telemetry"] = {"logs": False, "tracing": False, "metrics": False}
+
+app = FastAPI(**_app_kwargs)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 api = APIRouter(prefix="/api")
 
@@ -668,6 +696,321 @@ def export_pdf(packageId: str | None = None, variant: Literal["full", "summary"]
     kind = "report" if variant == "summary" else "justification"
     fname = f"InfraPath-{kind}-{pkg['id']}.pdf"
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{fname}"'})
+
+
+# ---------------------------------------------------------------- municipal data intelligence
+class MunicipalOverrideIn(BaseModel):
+    scraping_permitted: bool | None = None
+    reason: str | None = Field(default=None, max_length=500)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class MunicipalRiskReviewIn(BaseModel):
+    decision: Literal["pending_municipal_verification", "approved", "deferred", "rejected"]
+    reason: str = Field(..., min_length=5, max_length=500)
+    reviewer_role: str = Field(default="Municipal Official", min_length=2, max_length=120)
+    adjusted_tier: Literal["Critical", "High", "Moderate", "Low"] | None = None
+
+
+class MunicipalOptimizeIn(BaseModel):
+    city: str = Field(default="Bengaluru", min_length=1, max_length=80)
+    budget_inr: int = Field(default=500000, ge=0, le=500000000)
+    crews: int = Field(default=4, ge=0, le=500)
+    working_days: int = Field(default=7, ge=0, le=365)
+    ward_budget_cap_pct: float | None = Field(default=None, gt=0, le=100)
+    max_repairs_per_ward: int | None = Field(default=None, ge=1, le=500)
+    include_non_infrastructure: bool = False
+    require_verified_costs: bool = False
+
+
+class MunicipalRepairEstimateIn(BaseModel):
+    estimated_cost_inr: int = Field(..., ge=1, le=500000000)
+    estimated_crew_days: float = Field(..., gt=0, le=3650)
+    estimator_role: str = Field(default="Municipal Engineer", min_length=2, max_length=120)
+    notes: str = Field(default="", max_length=500)
+
+
+@api.get("/municipal/sources")
+def municipal_sources(city: str | None = None):
+    items = municipal_list_sources()
+    if city:
+        items = [s for s in items if s["city"].lower() == city.strip().lower()]
+    groups = {
+        "official_connection": sum(1 for s in items if s.get("source_category") == "official_connection"),
+        "official_reference": sum(1 for s in items if s.get("source_category") == "official_reference"),
+        "external_dataset": sum(1 for s in items if s.get("source_category") == "external_dataset"),
+    }
+    return {"items": items, "total": len(items), "groups": groups}
+
+
+@api.get("/municipal/reference-data")
+def municipal_reference_data(city: str = "Bengaluru", refresh: bool = False):
+    if refresh:
+        return municipal_fetch_reference_data(city=city)
+    return municipal_load_reference_data(city=city)
+
+
+@api.post("/municipal/reference-data/refresh")
+def municipal_reference_data_refresh(city: str = "Bengaluru"):
+    return municipal_fetch_reference_data(city=city)
+
+
+@api.post("/municipal/sources/{source_id}/validate")
+def municipal_validate(source_id: str):
+    try:
+        return municipal_validate_source(source_id).to_dict()
+    except KeyError as ex:
+        raise HTTPException(404, str(ex)) from ex
+
+
+@api.post("/municipal/sources/{source_id}/ingest")
+def municipal_ingest(source_id: str, validate_first: bool = True):
+    try:
+        return municipal_ingest_source(source_id, validate_first=validate_first)
+    except KeyError as ex:
+        raise HTTPException(404, str(ex)) from ex
+    except PermissionError as ex:
+        raise HTTPException(403, str(ex)) from ex
+    except ValueError as ex:
+        raise HTTPException(422, str(ex)) from ex
+
+
+@api.put("/municipal/sources/{source_id}/override")
+def municipal_override(source_id: str, body: MunicipalOverrideIn):
+    try:
+        updated = municipal_upsert_override(source_id, body.model_dump(exclude_none=True))
+        return {"ok": True, "source_id": source_id, "override": updated}
+    except KeyError as ex:
+        raise HTTPException(404, str(ex)) from ex
+    except PermissionError as ex:
+        raise HTTPException(403, str(ex)) from ex
+
+
+@api.get("/municipal/summary")
+def get_municipal_summary(city: str = "Bengaluru"):
+    return municipal_summary(city=city)
+
+
+@api.get("/municipal/profiling")
+def get_municipal_profiling(
+    city: str = "Bengaluru",
+    date_from: str | None = None,
+    date_to: str | None = None,
+    ward: str | None = None,
+    category: str | None = None,
+    status: str | None = None,
+    include_anomaly_dates: bool = False,
+):
+    return municipal_profiling_analytics(
+        city=city,
+        date_from=date_from,
+        date_to=date_to,
+        ward=ward,
+        category=category,
+        status=status,
+        include_anomaly_dates=include_anomaly_dates,
+    )
+
+
+@api.get("/municipal/profiling/export")
+def export_municipal_profiling(
+    city: str = "Bengaluru",
+    artifact: str = "monthly_trends",
+    format: Literal["json", "csv", "md"] = "json",
+):
+    try:
+        data, media_type, filename = municipal_export_profiling_artifact(city=city, artifact=artifact, fmt=format)
+    except KeyError as ex:
+        raise HTTPException(404, str(ex)) from ex
+    except ValueError as ex:
+        raise HTTPException(400, str(ex)) from ex
+    return Response(
+        data,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@api.get("/municipal/risk")
+def get_municipal_risk(
+    city: str = "Bengaluru",
+    ward: str | None = None,
+    category: str | None = None,
+):
+    return municipal_risk_intelligence(city=city, ward=ward, category=category)
+
+
+@api.put("/municipal/risk/recommendations/{recommendation_id}/review")
+def review_municipal_risk_recommendation(
+    recommendation_id: str,
+    body: MunicipalRiskReviewIn,
+    city: str = "Bengaluru",
+):
+    risk_data = municipal_risk_intelligence(city=city, limit=None)
+    known_ids = {r["recommendation_id"] for r in risk_data.get("recommendations", [])}
+    if recommendation_id not in known_ids:
+        raise HTTPException(404, f"Unknown recommendation '{recommendation_id}' for {city}.")
+    try:
+        review = municipal_save_risk_review(
+            recommendation_id,
+            city=city,
+            decision=body.decision,
+            reason=body.reason,
+            reviewer_role=body.reviewer_role,
+            adjusted_tier=body.adjusted_tier,
+        )
+        return {"ok": True, "recommendation_id": recommendation_id, "review": review}
+    except ValueError as ex:
+        raise HTTPException(422, str(ex)) from ex
+
+
+@api.post("/municipal/optimizer/run")
+def run_municipal_optimizer(body: MunicipalOptimizeIn):
+    return municipal_optimize_work_package(
+        city=body.city,
+        budget_inr=body.budget_inr,
+        crews=body.crews,
+        working_days=body.working_days,
+        ward_budget_cap_pct=body.ward_budget_cap_pct,
+        max_repairs_per_ward=body.max_repairs_per_ward,
+        include_non_infrastructure=body.include_non_infrastructure,
+        require_verified_costs=body.require_verified_costs,
+    )
+
+
+@api.put("/municipal/optimizer/estimates/{problem_id}")
+def upsert_municipal_repair_estimate(
+    problem_id: str,
+    body: MunicipalRepairEstimateIn,
+    city: str = "Bengaluru",
+):
+    risk_data = municipal_risk_intelligence(city=city, limit=None)
+    known_ids = {r["recommendation_id"] for r in risk_data.get("recommendations", [])}
+    if problem_id not in known_ids:
+        raise HTTPException(404, f"Unknown repair problem '{problem_id}' for {city}.")
+    try:
+        est = municipal_save_repair_estimate(
+            problem_id,
+            city=city,
+            estimated_cost_inr=body.estimated_cost_inr,
+            estimated_crew_days=body.estimated_crew_days,
+            estimator_role=body.estimator_role,
+            notes=body.notes,
+        )
+        return {"ok": True, "problem_id": problem_id, "estimate": est}
+    except ValueError as ex:
+        raise HTTPException(422, str(ex)) from ex
+
+
+@api.get("/municipal/optimizer/report.csv")
+def export_municipal_work_package(
+    city: str = "Bengaluru",
+    budget_inr: int = Query(500000, ge=0, le=500000000),
+    crews: int = Query(4, ge=0, le=500),
+    working_days: int = Query(7, ge=0, le=365),
+    ward_budget_cap_pct: float | None = Query(None, gt=0, le=100),
+    max_repairs_per_ward: int | None = Query(None, ge=1, le=500),
+    include_non_infrastructure: bool = False,
+    require_verified_costs: bool = False,
+):
+    result = municipal_optimize_work_package(
+        city=city,
+        budget_inr=budget_inr,
+        crews=crews,
+        working_days=working_days,
+        ward_budget_cap_pct=ward_budget_cap_pct,
+        max_repairs_per_ward=max_repairs_per_ward,
+        include_non_infrastructure=include_non_infrastructure,
+        require_verified_costs=require_verified_costs,
+    )
+    if result.get("empty"):
+        raise HTTPException(404, result.get("empty_reason") or f"No municipal work-package data for {city}.")
+    csv_text = municipal_export_work_package_csv(result)
+    slug = "".join(ch.lower() if ch.isalnum() else "-" for ch in city).strip("-") or "municipal"
+    return Response(
+        csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="municipal-work-package-{slug}.csv"'},
+    )
+
+
+@api.get("/municipal/analytics")
+def get_municipal_analytics(
+    city: str = "Bengaluru",
+    source_id: str | None = None,
+    category: str | None = None,
+    ward: str | None = None,
+    status: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    q: str | None = None,
+):
+    return municipal_analytics(
+        city=city,
+        source_id=source_id,
+        category=category,
+        ward=ward,
+        status=status,
+        date_from=date_from,
+        date_to=date_to,
+        q=q,
+    )
+
+
+@api.get("/municipal/records")
+def get_municipal_records(
+    city: str = "Bengaluru",
+    source_id: str | None = None,
+    category: str | None = None,
+    ward: str | None = None,
+    status: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    q: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=200),
+):
+    return municipal_query_records(
+        city=city,
+        page=page,
+        page_size=page_size,
+        source_id=source_id,
+        category=category,
+        ward=ward,
+        status=status,
+        date_from=date_from,
+        date_to=date_to,
+        q=q,
+    )
+
+
+@api.get("/municipal/export.csv")
+def export_municipal_csv(
+    city: str = "Bengaluru",
+    source_id: str | None = None,
+    category: str | None = None,
+    ward: str | None = None,
+    status: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    q: str | None = None,
+):
+    csv_text = municipal_export_csv(
+        city=city,
+        source_id=source_id,
+        category=category,
+        ward=ward,
+        status=status,
+        date_from=date_from,
+        date_to=date_to,
+        q=q,
+    )
+    slug = "".join(ch.lower() if ch.isalnum() else "-" for ch in city).strip("-") or "municipal"
+    return Response(
+        csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="municipal-records-{slug}.csv"'},
+    )
 
 
 @api.get("/health")

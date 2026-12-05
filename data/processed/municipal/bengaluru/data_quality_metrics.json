@@ -1,0 +1,166 @@
+{
+  "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+  "generated_at": "2026-12-04T23:26:03.475980+00:00",
+  "source_url": "https://github.com/Vonter/bbmp-citizen-grievances/archive/refs/heads/main.zip#bbmp-citizen-grievances-main/data/citizen-grievances.csv.gz",
+  "total_records": 1230890,
+  "malformed_column_rows": 0,
+  "columns": [
+    {
+      "name": "Complaint ID",
+      "retained": true,
+      "inferred_type": "identifier / integer",
+      "empty_count": 0,
+      "placeholder_count": 0,
+      "effective_missing_count": 0,
+      "effective_missing_pct": 0.0
+    },
+    {
+      "name": "Category",
+      "retained": true,
+      "inferred_type": "categorical / string",
+      "empty_count": 0,
+      "placeholder_count": 0,
+      "effective_missing_count": 0,
+      "effective_missing_pct": 0.0
+    },
+    {
+      "name": "Sub Category",
+      "retained": true,
+      "inferred_type": "categorical / string",
+      "empty_count": 0,
+      "placeholder_count": 0,
+      "effective_missing_count": 0,
+      "effective_missing_pct": 0.0
+    },
+    {
+      "name": "Grievance Date",
+      "retained": true,
+      "inferred_type": "date (YYYY-MM-DD)",
+      "empty_count": 0,
+      "placeholder_count": 0,
+      "effective_missing_count": 0,
+      "effective_missing_pct": 0.0
+    },
+    {
+      "name": "Zone Name",
+      "retained": true,
+      "inferred_type": "categorical / string",
+      "empty_count": 587,
+      "placeholder_count": 0,
+      "effective_missing_count": 587,
+      "effective_missing_pct": 0.0477
+    },
+    {
+      "name": "Ward Name",
+      "retained": true,
+      "inferred_type": "categorical / string",
+      "empty_count": 0,
+      "placeholder_count": 0,
+      "effective_missing_count": 0,
+      "effective_missing_pct": 0.0
+    },
+    {
+      "name": "Grievance Mode",
+      "retained": true,
+      "inferred_type": "categorical / string",
+      "empty_count": 587,
+      "placeholder_count": 224,
+      "effective_missing_count": 811,
+      "effective_missing_pct": 0.0659
+    },
+    {
+      "name": "Grievance Status",
+      "retained": true,
+      "inferred_type": "categorical / string",
+      "empty_count": 57,
+      "placeholder_count": 0,
+      "effective_missing_count": 57,
+      "effective_missing_pct": 0.0046
+    },
+    {
+      "name": "Staff Remarks",
+      "retained": false,
+      "inferred_type": "excluded_pii_text",
+      "empty_count": 22999,
+      "placeholder_count": 52,
+      "effective_missing_count": 23051,
+      "effective_missing_pct": 1.8727
+    },
+    {
+      "name": "Staff Name",
+      "retained": false,
+      "inferred_type": "excluded_pii_text",
+      "empty_count": 57,
+      "placeholder_count": 0,
+      "effective_missing_count": 57,
+      "effective_missing_pct": 0.0046
+    },
+    {
+      "name": "Staff Designation",
+      "retained": false,
+      "inferred_type": "excluded_pii_text",
+      "empty_count": 587,
+      "placeholder_count": 0,
+      "effective_missing_count": 587,
+      "effective_missing_pct": 0.0477
+    },
+    {
+      "name": "Rating",
+      "retained": true,
+      "inferred_type": "nullable_integer",
+      "empty_count": 1190790,
+      "placeholder_count": 0,
+      "effective_missing_count": 1190790,
+      "effective_missing_pct": 96.7422
+    }
+  ],
+  "duplicates": {
+    "unique_complaint_ids": 1230890,
+    "duplicate_complaint_ids": 0,
+    "missing_complaint_ids": 0,
+    "total_ward_category_date_buckets": 1204489,
+    "buckets_with_multiple_complaints": 17877,
+    "rows_in_multi_id_buckets": 44278,
+    "max_complaints_in_single_bucket": 82
+  },
+  "geographic": {
+    "coordinate_columns": [],
+    "geolocated_record_count": 0,
+    "geolocated_pct": 0.0,
+    "bengaluru_ward_boundary_files_in_repo": [],
+    "spatial_analysis_possible": false,
+    "notes": "Dataset contains 0 latitude/longitude columns. No official BBMP ward boundary GeoJSON or local geocoder exists in the repository (data/seed/zones.geojson is Mangaluru demo zones only)."
+  },
+  "privacy_audit": {
+    "excluded_pii_columns": [
+      "Staff Remarks",
+      "Staff Name",
+      "Staff Designation"
+    ],
+    "retained_columns_checked": [
+      "Complaint ID",
+      "Category",
+      "Sub Category",
+      "Grievance Date",
+      "Zone Name",
+      "Ward Name",
+      "Grievance Mode",
+      "Grievance Status",
+      "Rating"
+    ],
+    "inline_email_hits": {},
+    "inline_phone_hits": {},
+    "total_inline_pii_hits": 0
+  },
+  "performance": {
+    "streaming_chunk_bytes": 65536,
+    "compressed_bytes": 28800264,
+    "download_seconds": 26.483,
+    "parse_seconds": 30.213,
+    "total_seconds": 56.696,
+    "rows_per_second": 40740.4,
+    "process_rss_start_mb": 60.52,
+    "process_rss_end_mb": 245.0,
+    "process_peak_rss_mb": 245.0
+  }
+}
