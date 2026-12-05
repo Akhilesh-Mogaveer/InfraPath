@@ -187,7 +187,9 @@ class Engine:
         return out
 
     # ------------------------------------------------------------ demo reset
-    def reset(self) -> float:
+    def reset(self, seed=None) -> float:
+        """Rebuild the demo data. `seed`, if given, runs once the first ranking exists and may change cases
+        without ranking again (it returns True if it did): the ledger entry below ranks once more anyway."""
         t0 = time.perf_counter()
         with self.lock:
             self.repo.wipe()
@@ -227,18 +229,21 @@ class Engine:
             # fetch here would make the reset depend on the venue's network.
             self._load_provisional()
             self.recompute()
-            self._seed_override(ts)
+            changed = bool(seed and seed())
+            if not self._seed_override(ts) and changed:
+                self.recompute()
             self.m1.sync_all()
         return round(time.perf_counter() - t0, 3)
 
-    def _seed_override(self, ts) -> None:
+    def _seed_override(self, ts) -> bool:
         """Exactly one ledger entry after every reset, so the ledger and the queue tag are never
         empty on stage: R-1890 at Kottara Chowki moved to rank 1 for the Dasara procession."""
         o = SEED_OVERRIDE
         if o["asset_id"] not in self.snapshot.rank_of:
-            return
+            return False
         self._append_override(o["asset_id"], o["to_rank"], o["reason"], o["approver"], o["actor_role"],
                               created_at=ts - timedelta(hours=26), check_rank=False)
+        return True  # _append_override ranked again
 
     # ------------------------------------------------------------ F7 override ledger
     def _append_override(self, asset_id: str, to_rank: int, reason: str, approver: str, actor_role: str,

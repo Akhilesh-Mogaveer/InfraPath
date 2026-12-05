@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, useNavigate } from "react-router-dom";
 import { type Role, roleLabel, useUI } from "../lib/store";
+import { DemoModeButton } from "./DemoTour";
 import { GuideLink, NavMenus } from "./NavMenu";
 import { LogOut } from "lucide-react";
 import { useAuthStore } from "../lib/authStore";
@@ -27,6 +28,7 @@ export function Header() {
         {role !== "citizen" && <NavMenus />}
       </div>
       <div className="px-2.5 pb-3 pt-3 flex flex-col gap-3 border-t border-rule-2/60">
+        <DemoModeButton className="btn flex items-center gap-2.5 h-9 px-2.5 rounded-md text-sm font-semibold bg-[#142B43] text-white hover:bg-[#1B9188] disabled:opacity-60" label="Demo mode" />
         <GuideLink />
         <SignedIn />
         <div>

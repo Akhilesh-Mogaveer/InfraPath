@@ -48,6 +48,7 @@ from .repository import HASHED_FIELDS, now, overrides as overrides_t, policy_ver
 from .auth import router as auth_router
 from .ops import router as ops_router
 from .proofs import router as proofs_router
+from .demo import router as demo_router
 from .complaint_status import router as status_router
 
 engine: Engine | None = None
@@ -62,6 +63,8 @@ async def lifespan(app: FastAPI):
     accounts()  # seed the demo sign-in accounts
     from .ops import seed_history
     seed_history()
+    from .demo import seed_proofs
+    seed_proofs()
     yield
 
 
@@ -669,9 +672,14 @@ def demo_rain(body: RainIn):
 
 @api.post("/demo/reset")
 def demo_reset():
-    secs = E().reset()
+    from .demo import seed_proofs
     from .ops import seed_history
-    seed_history()
+
+    def seed() -> bool:
+        seed_history()
+        return seed_proofs(rank=False) > 0
+
+    secs = E().reset(seed)
     return {"ok": True, "seconds": secs}
 
 
@@ -1028,6 +1036,7 @@ app.include_router(auth_router)
 app.include_router(ops_router)
 app.include_router(proofs_router)
 app.include_router(status_router)
+app.include_router(demo_router)
 app.include_router(m1_reports_router)
 app.include_router(m1_assets_router)
 app.include_router(m1_cases_router)

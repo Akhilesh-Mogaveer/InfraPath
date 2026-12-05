@@ -92,15 +92,15 @@ export function GrievanceDetailPage() {
                 <MiniMapPicker lonlat={g.lonlat} interactive={false} className="h-48" />
                 <p className="px-4 py-3 text-sm text-ink-2">{g.asset_name}</p>
               </Card>
-              <Card title="Handling">
+              <div data-tour="handling"><Card title="Handling">
                 <dl className="p-4 grid grid-cols-2 gap-3 text-sm">
                   <div><dt className="text-xs text-muted">Officer</dt><dd className="font-medium">{g.officer ?? "Nobody yet"}</dd></div>
                   <div><dt className="text-xs text-muted">Assign by ({g.sla_hours} h SLA)</dt>
                     <dd className="font-medium num">{g.assigned_at ? (g.assigned_late ? <span className="text-warn">Assigned late</span> : "Assigned in time") : <Due at={g.deadline} done={g.status === "Resolved" || g.status === "Rejected"} />}</dd></div>
                 </dl>
                 <Actions g={g} />
-              </Card>
-              <ProofOfWork g={g} />
+              </Card></div>
+              <div data-tour="proof"><ProofOfWork g={g} /></div>
               <Card title="History"><Timeline items={g.history} /></Card>
             </div>
           </div>

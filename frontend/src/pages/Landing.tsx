@@ -7,6 +7,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ArrowRight, Building2, Menu, Search, ShieldCheck, Users, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { DemoModeButton } from "../components/DemoTour";
 import { Mark } from "../components/Header";
 import { CapabilityShowcase } from "../components/landing/CapabilityShowcase";
 import { CaseWalkthrough } from "../components/landing/CaseWalkthrough";
@@ -113,7 +114,10 @@ export function LandingPage() {
                 <Link to={home ?? "/register"} className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-white text-[#142B43] text-sm font-semibold hover:bg-[#F4F6F8] transition-colors">
                   Get Started
                 </Link>
+                <DemoModeButton label="Demo mode"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-sm border border-white/60 text-white text-sm font-semibold hover:bg-white/10 transition-colors" />
               </div>
+              <p className="text-sm text-slate-200 mt-3">Demo mode plays one complaint from a resident's report to a verified repair, on its own, in about a minute.</p>
             </motion.div>
           </div>
         </section>

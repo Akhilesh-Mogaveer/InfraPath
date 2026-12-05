@@ -1,3 +1,4 @@
+import { useTour } from "../lib/demoTour";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -45,6 +46,7 @@ export function DemoPanel() {
         <span className="text-sm font-semibold">Demo panel</span>
         <button onClick={toggleDemo} aria-label="Close demo panel" className="p-1 -mr-1 hover:bg-paper-2 rounded-sm"><X size={14} /></button>
       </div>
+      <button className={btn} onClick={() => { toggleDemo(); useTour.getState().start(); }}>Play one case end to end (Demo mode)</button>
       <button className={btn} disabled={busy} onClick={() => reset.mutate()}>Reset demo data</button>
       <label className={`${btn} flex items-center justify-between cursor-pointer`}>
         Simulate heavy rain

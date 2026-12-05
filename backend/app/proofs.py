@@ -166,6 +166,22 @@ async def submit_proof(cid: str, files: list[UploadFile] = File(...), note: str 
     if len(files) > MAX_FILES:
         raise HTTPException(422, f"Attach at most {MAX_FILES} files.")
 
+    uploads = []
+    for f in files:
+        data = await f.read()
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, f"{f.filename} is larger than 8 MB.")
+        uploads.append(((f.filename or "file")[:120], data, (f.content_type or "").lower()))
+    pid, saved = store_proof_files(cid, g, evs, uploads)
+    _record("grievance", cid, u, f"Proof of work submitted ({pid})", None, note=note.strip(),
+            photo_path=next(s["path"] for s in saved if s["kind"] == "photo"),
+            data={"proof": {"id": pid, "by": u["id"], "files": saved}})
+    return get_grievance(cid)
+
+
+def store_proof_files(cid: str, g: dict, evs: list[dict], uploads: list[tuple[str, bytes, str]]) -> tuple[str, list[dict]]:
+    """Check and store the files of a new proof: (name, bytes, content type) each. Returns the proof id and the
+    stored files with each photo's checks. Raises 422 if there is no photo or a file is neither photo nor PDF."""
     e = E()
     known = [(r["id"], r.get("phash")) for r in e.reports_for(g["asset_id"]) if r["case_id"] == cid and r.get("phash")]
     for p in _proof_events(evs).values():
@@ -175,34 +191,26 @@ async def submit_proof(cid: str, files: list[UploadFile] = File(...), note: str 
     pid = f"PF-{cid}-{sum(1 for _ in _proof_events(evs)) + 1}"
     saved, photos = [], 0
     UPLOADS.mkdir(parents=True, exist_ok=True)
-    for i, f in enumerate(files, 1):
-        data = await f.read()
-        if len(data) > MAX_BYTES:
-            raise HTTPException(413, f"{f.filename} is larger than 8 MB.")
-        ctype = (f.content_type or "").lower()
+    for i, (name, data, ctype) in enumerate(uploads, 1):
         if data[:4] == b"%PDF":
             kind, ext, extra = "document", "pdf", {}
         elif ctype in IMAGE_TYPES:
             try:
                 extra = _check_photo(data, g, known, assigned_at)
             except Exception as ex:  # noqa: BLE001
-                raise HTTPException(422, f"{f.filename} is not a photo the server can read.") from ex
+                raise HTTPException(422, f"{name} is not a photo the server can read.") from ex
             if extra["hash"]:
                 known.append((f"{pid} photo {i}", extra["hash"]))
             kind, ext = "photo", IMAGE_TYPES[ctype]
             photos += 1
         else:
-            raise HTTPException(422, f"{f.filename}: attach photos (JPEG, PNG, WebP) or PDF documents.")
+            raise HTTPException(422, f"{name}: attach photos (JPEG, PNG, WebP) or PDF documents.")
         path = f"{pid}-{i}.{ext}"
         (UPLOADS / path).write_bytes(data)
-        saved.append({"name": (f.filename or path)[:120], "path": path, "kind": kind, "size": len(data), **extra})
+        saved.append({"name": name, "path": path, "kind": kind, "size": len(data), **extra})
     if not photos:
         raise HTTPException(422, "Attach at least one photo of the finished work, not only documents.")
-
-    first_photo = next(s["path"] for s in saved if s["kind"] == "photo")
-    _record("grievance", cid, u, f"Proof of work submitted ({pid})", None, note=note.strip(), photo_path=first_photo,
-            data={"proof": {"id": pid, "by": u["id"], "files": saved}})
-    return get_grievance(cid)
+    return pid, saved
 
 
 class DecisionIn(BaseModel):

@@ -121,7 +121,7 @@ function Result({ d }: { d: ComplaintStatus }) {
       </dl>
 
       {d.proof && (
-        <section className="border-t border-rule px-4 sm:px-5 py-4" aria-labelledby="cs-proof">
+        <section data-tour="photos" className="border-t border-rule px-4 sm:px-5 py-4" aria-labelledby="cs-proof">
           <h3 id="cs-proof" className="font-semibold">{t("cs.proof")}</h3>
           {d.proof.state === "verified" ? (
             <>

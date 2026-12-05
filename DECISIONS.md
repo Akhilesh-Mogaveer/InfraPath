@@ -234,3 +234,28 @@ Every judgment call made while building InfraPath, in the order it came up.
       - the citizen card links to complaint status (decision 80);
       - the authority card mentions verifying proof of work (decision 79).
     - Tests: e2e/landing.spec.ts checks the hero, the capability tabs, the budget slider and the complaint-status link, as well as the walkthrough.
+82. **Work verification opens with four seeded cases.**
+    - So the page is not empty on first load, the demo data gives proof of work to four seeded grievances that are In Progress with an officer named (road jobs first, because the demo photos show a road patch). backend/app/demo.py seed_proofs() does this after seed_history(), at startup and on every demo reset, and only when no proof exists yet.
+    - The four cases show the states a reviewer meets:
+      - two proofs waiting, with every check passed;
+      - one proof waiting where the second photo repeats the first, so the "new picture" check fails;
+      - one case where the first proof was sent back by the commissioner's office ("One close photo is not enough"), and the second was verified, closing the case.
+    - The photos are data/demo/after-patch-1..8.jpg, made by data/scripts/make_demo_photos.py from road-damage.jpg: a fresh asphalt patch laid over the pothole, each with a different crop and light. Each upload is stamped with a time after the officer was named and the case's location, and goes through the same checks as a real upload (proofs.store_proof_files).
+    - Seeded proof events carry {"seeded": true} and a "seed-<case>" sender, so any staff member, including the commissioner, can decide them.
+    - Closing the verified case would have ranked the city a third time during a reset (about 1.1 s). Engine.reset(seed) now runs the seeding between its own ranking and the ledger entry's, which ranks again anyway, so a reset still takes under 2 s.
+    - Tests: backend/tests/test_proofs.py checks the counts, the failed check, the closed case, a commissioner approving a seeded proof and reseeding after a reset; e2e/ops.spec.ts expects the seeded proofs in the queue.
+83. **Demo mode plays one complaint from report to verified repair.**
+    - A "Demo mode" button on the landing page hero, in the staff sidebar and in the demo panel plays eight steps on its own:
+      1. the resident reports a pothole with a photo and a pin;
+      2. it becomes a ranked case;
+      3. the engineer marks it Under Review;
+      4. an officer of the Roads department is named;
+      5. work starts;
+      6. the officer sends two photos as proof;
+      7. the commissioner's office verifies it;
+      8. the public status page shows it Fixed with the photos.
+    - Nothing is mocked. Each step signs in as the demo account that would really do it and calls the same endpoint as the page's own button, so the run leaves a real new case in the data. GET /api/demo/tour/spot picks a road with no case yet; GET /api/demo/photos/{name}?case= serves a proof photo stamped with the current time and that case's location.
+    - A panel in the bottom-right corner says which step is on screen, who is acting and what just happened, and offers Pause, Next step and Stop. The part of the page that changed is scrolled into view and outlined for a moment. A failed step shows the error and "Try this step again".
+    - Stopping or closing puts back the visitor's own session (or none) and the page they started from.
+    - The runner (frontend/src/lib/demoTour.ts) lives outside React so it keeps going while pages change; components/DemoTour.tsx is the panel.
+    - Tests: e2e/tour.spec.ts plays the whole run from the landing page, with screenshots in docs/screens/demo-mode, and checks pause and stop from a staff page.

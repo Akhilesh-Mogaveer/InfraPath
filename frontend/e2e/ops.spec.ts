@@ -47,20 +47,23 @@ test("staff work a grievance, an inspection, an emergency and a job", async ({ b
   await shot(page, "02-proof-sent");
 
   // The officer who sent the proof cannot approve it
-  await page.goto(`/verification`);
+  await page.goto(`/verification?proof=PF-${caseId}-1`);
   await expect(page.getByText("You sent this proof, so someone else must verify it.")).toBeVisible();
 
   // The commissioner checks it and closes the grievance
   const boss = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await signIn(boss, "commissioner");
   const bp = await boss.newPage();
+  // Three seeded demo proofs are already waiting, so this one makes four
   await bp.goto("/verification");
-  await expect(bp.getByRole("link", { name: /Work verification/ })).toContainText("1");
+  await expect(bp.getByRole("link", { name: /Work verification/ })).toContainText("4");
+  await expect(bp.getByRole("tab", { name: /Waiting/ })).toContainText("4");
+  await bp.goto(`/verification?proof=PF-${caseId}-1`);
   await expect(bp.getByText(caseId).first()).toBeVisible();
   await expect(bp.getByText("New picture.").first()).toBeVisible();
   await shot(bp, "08-work-verification");
   await bp.getByRole("button", { name: "Approve and close grievance" }).click();
-  await expect(bp.getByText("Nothing is waiting to be verified.", { exact: false })).toBeVisible();
+  await expect(bp.getByRole("link", { name: /Work verification/ })).toContainText("3");
   await bp.goto(`/grievances/${caseId}`);
   await expect(bp.locator("header, section").getByText("Resolved", { exact: true }).first()).toBeVisible();
   await expect(bp.getByText(/^Proof PF-.+ verified/).first()).toBeVisible();

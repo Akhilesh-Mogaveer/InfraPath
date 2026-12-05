@@ -136,7 +136,7 @@ function Review({ id, onDone }: { id: string; onDone: () => void }) {
         </div>
       </Card>
 
-      {p.state === "pending" ? <Decide p={p} onDone={onDone} /> : (
+      {p.state === "pending" ? <div data-tour="decide"><Decide p={p} onDone={onDone} /></div> : (
         <Card title="Decision"><div className="p-4"><ProofCard p={p} link={false} /></div></Card>
       )}
       {p.history.length > 0 && (

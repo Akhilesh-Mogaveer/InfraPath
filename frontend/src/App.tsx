@@ -1,6 +1,7 @@
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
+import { DemoTour } from "./components/DemoTour";
 import { DemoPanel } from "./components/DemoPanel";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
@@ -70,6 +71,7 @@ export function App() {
           <Route path="/status/:ref" element={<ComplaintStatusPage />} />
         </Routes></Suspense>
         <DemoPanel />
+        <DemoTour />
       </>
     );
   }
@@ -106,6 +108,7 @@ export function App() {
           <Footer />
         </div>
         <DemoPanel />
+        <DemoTour />
         <Toaster />
       </div>
     </ProtectedRoute>

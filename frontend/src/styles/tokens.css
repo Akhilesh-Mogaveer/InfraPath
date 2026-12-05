@@ -65,3 +65,11 @@
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
+
+/* Demo mode: the part of the page that just changed is ringed for a moment */
+.tour-spot { border-radius: 10px; animation: tour-spot 2.4s ease-out 1; }
+@keyframes tour-spot {
+  0%, 60% { box-shadow: 0 0 0 3px #1B9188, 0 0 0 9px rgba(27, 145, 136, 0.18); }
+  100% { box-shadow: 0 0 0 3px rgba(27, 145, 136, 0), 0 0 0 9px rgba(27, 145, 136, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .tour-spot { animation: none; box-shadow: 0 0 0 3px #1B9188; } }

@@ -142,3 +142,35 @@ def test_complaint_status_by_report_or_case_number(client):
     s = client.get(f"/api/ops/status/{rp}").json()
     assert s["stage"] == 5 and s["status"] == "Resolved" and len(s["proof"]["photos"]) == 1
     assert [t["kind"] for t in s["timeline"]][-1] == "proof_verified"
+
+
+def test_demo_seeds_proofs_for_work_verification(client):
+    """Work verification starts with four seeded cases: three proofs waiting (one with a repeated photo the
+    check catches), and one case whose first proof was sent back and second verified."""
+    d = client.get("/api/ops/proofs?state=all").json()
+    assert d["counts"] == {"pending": 3, "verified": 1, "returned": 1}
+    cases = {p["case_id"] for p in d["items"]}
+    assert len(cases) == 4
+    waiting = [p for p in d["items"] if p["state"] == "pending"]
+    assert sorted(p["summary"]["fail"] for p in waiting) == [0, 0, 1]
+    assert all(p["status"] == "In Progress" for p in waiting)
+    done = next(p for p in d["items"] if p["state"] == "verified")
+    assert done["status"] == "Resolved" and done["decided_by"] == "Commissioner Office"
+    assert client.get(f"/api/ops/status/{done['case_id']}").json()["proof"]["state"] == "verified"
+    # seeded proofs are not anyone's real submission, so the demo commissioner can decide them
+    r = client.post(f"/api/ops/proofs/{waiting[0]['id']}/decision", json={"decision": "approve"},
+                    headers=_login(client, "commissioner"))
+    assert r.status_code == 200 and r.json()["state"] == "verified"
+    # a second reset brings the same four back
+    client.post("/api/demo/reset")
+    assert client.get("/api/ops/proofs?state=all").json()["counts"] == {"pending": 3, "verified": 1, "returned": 1}
+
+
+def test_demo_tour_spot_and_photos(client):
+    spot = client.get("/api/demo/tour/spot").json()
+    assert spot["asset_id"].startswith("R-") and spot["category"] == "pothole"
+    plain = client.get("/api/demo/photos/after-patch-7.jpg")
+    assert plain.status_code == 200 and plain.headers["content-type"] == "image/jpeg"
+    stamped = client.get("/api/demo/photos/after-patch-7.jpg?case=C-0290")
+    assert stamped.status_code == 200 and stamped.content != plain.content
+    assert client.get("/api/demo/photos/..%2Fseed%2Fmeta.json").status_code == 404
