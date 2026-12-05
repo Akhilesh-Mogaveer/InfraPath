@@ -1,0 +1,227 @@
+{
+  "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+  "generated_at": "2026-12-04T23:26:03.475980+00:00",
+  "total_records": 1230890,
+  "unique_status_count": 8,
+  "missing_status_count": 57,
+  "status_distribution": [
+    {
+      "status": "Closed",
+      "count": 1118036,
+      "share_pct": 90.832
+    },
+    {
+      "status": "Registered",
+      "count": 56494,
+      "share_pct": 4.59
+    },
+    {
+      "status": "Non Relevant",
+      "count": 26929,
+      "share_pct": 2.188
+    },
+    {
+      "status": "Rejected",
+      "count": 16803,
+      "share_pct": 1.365
+    },
+    {
+      "status": "Resolved",
+      "count": 6953,
+      "share_pct": 0.565
+    },
+    {
+      "status": "ReOpen",
+      "count": 4020,
+      "share_pct": 0.327
+    },
+    {
+      "status": "In Progress",
+      "count": 1076,
+      "share_pct": 0.087
+    },
+    {
+      "status": "Long Term Solution",
+      "count": 522,
+      "share_pct": 0.042
+    },
+    {
+      "status": "[EMPTY]",
+      "count": 57,
+      "share_pct": 0.005
+    }
+  ],
+  "grouped_summary": {
+    "open_or_pending": 62112,
+    "closed": 1118036,
+    "rejected_or_non_relevant": 43732,
+    "missing": 57,
+    "resolved": 6953
+  },
+  "grievance_modes": [
+    {
+      "mode": "Sahaaya Helpline",
+      "count": 417255
+    },
+    {
+      "mode": "Nammabengaluru App",
+      "count": 412540
+    },
+    {
+      "mode": "BBMP-UDP",
+      "count": 155067
+    },
+    {
+      "mode": "Whatsapp",
+      "count": 85034
+    },
+    {
+      "mode": "BSWML Control Room",
+      "count": 47772
+    },
+    {
+      "mode": "E khata helpdesk",
+      "count": 22670
+    },
+    {
+      "mode": "LMS&PMS",
+      "count": 15176
+    },
+    {
+      "mode": "BBMP AI",
+      "count": 14288
+    },
+    {
+      "mode": "BSWML",
+      "count": 12556
+    },
+    {
+      "mode": "Smart City Mobile App",
+      "count": 10012
+    },
+    {
+      "mode": "Social Network",
+      "count": 5572
+    },
+    {
+      "mode": "Smart City Portal",
+      "count": 4871
+    },
+    {
+      "mode": "CMO Office",
+      "count": 4413
+    },
+    {
+      "mode": "Newspaper",
+      "count": 3741
+    },
+    {
+      "mode": "Swachhata-MoUD",
+      "count": 3230
+    },
+    {
+      "mode": "Yelahanka control room",
+      "count": 3214
+    },
+    {
+      "mode": "BBMP Website",
+      "count": 2411
+    },
+    {
+      "mode": "North Phone in program",
+      "count": 1876
+    },
+    {
+      "mode": "North Control Room",
+      "count": 1672
+    },
+    {
+      "mode": "Mahadevapura control room",
+      "count": 1111
+    },
+    {
+      "mode": "Special Commissioner Revenue",
+      "count": 926
+    },
+    {
+      "mode": "GBA Minister Office",
+      "count": 894
+    },
+    {
+      "mode": "Sahaaya App",
+      "count": 818
+    },
+    {
+      "mode": "[EMPTY]",
+      "count": 587
+    },
+    {
+      "mode": "Chatbot",
+      "count": 552
+    },
+    {
+      "mode": "e-Janaspandhana",
+      "count": 490
+    },
+    {
+      "mode": "Email",
+      "count": 442
+    },
+    {
+      "mode": "Traffic Surveillance",
+      "count": 287
+    },
+    {
+      "mode": "West control room",
+      "count": 270
+    },
+    {
+      "mode": "-Select-",
+      "count": 224
+    },
+    {
+      "mode": "CC EMail",
+      "count": 194
+    },
+    {
+      "mode": "GBA HEAD OFFICE",
+      "count": 193
+    },
+    {
+      "mode": "South Control number",
+      "count": 156
+    },
+    {
+      "mode": "Commissioner letter",
+      "count": 124
+    },
+    {
+      "mode": "RR Nagar control room",
+      "count": 91
+    },
+    {
+      "mode": "East control room",
+      "count": 86
+    },
+    {
+      "mode": "Visual media",
+      "count": 47
+    },
+    {
+      "mode": "Bommanahalli Control room",
+      "count": 10
+    },
+    {
+      "mode": "IndiraCanteen App",
+      "count": 10
+    },
+    {
+      "mode": "Mayor",
+      "count": 7
+    },
+    {
+      "mode": "Dasarahalli Control room",
+      "count": 1
+    }
+  ]
+}

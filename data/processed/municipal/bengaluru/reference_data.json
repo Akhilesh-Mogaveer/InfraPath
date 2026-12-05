@@ -1,0 +1,317 @@
+{
+  "city": "Bengaluru",
+  "reference_only": true,
+  "notice": "Official public reference metadata only (civic department codes and BBMP grievance taxonomy). These items are NOT citizen complaint records.",
+  "departments": [
+    {
+      "dept_code": "BBMP",
+      "full_name": "BBMP"
+    },
+    {
+      "dept_code": "BESCOM",
+      "full_name": "BESCOM"
+    },
+    {
+      "dept_code": "BMRCL",
+      "full_name": "BMRCL"
+    },
+    {
+      "dept_code": "BMRDA",
+      "full_name": "BMRDA"
+    },
+    {
+      "dept_code": "BMTC",
+      "full_name": "BMTC"
+    },
+    {
+      "dept_code": "BWSSB",
+      "full_name": "BWSSB"
+    },
+    {
+      "dept_code": "BDA",
+      "full_name": "BDA"
+    }
+  ],
+  "categories": [
+    {
+      "cat_id": 1,
+      "name": "Road Maintenance(Engg)",
+      "labels": [
+        "Road Maintenance(Engg)",
+        "ರಸ್ತೆ ನಿರ್ವಹಣೆ"
+      ]
+    },
+    {
+      "cat_id": 2,
+      "name": "veterinary",
+      "labels": [
+        "veterinary",
+        "ಪಶುವೈದ್ಯಕೀಯ"
+      ]
+    },
+    {
+      "cat_id": 3,
+      "name": "Advertisement",
+      "labels": [
+        "Advertisement",
+        "ಜಾಹೀರಾತು"
+      ]
+    },
+    {
+      "cat_id": 4,
+      "name": "Health Dept",
+      "labels": [
+        "Health Dept",
+        "ಆರೋಗ್ಯ ಇಲಾಖೆ"
+      ]
+    },
+    {
+      "cat_id": 5,
+      "name": "Town Planning",
+      "labels": [
+        "Town Planning",
+        "ನಗರ ಯೋಜನಾ ಇಲಾಖೆ (ಕಟ್ಟಡ ನಿರ್ಮಾಣ)"
+      ]
+    },
+    {
+      "cat_id": 15,
+      "name": "Parks and Play grounds",
+      "labels": [
+        "Parks and Play grounds",
+        "ತೋಟಗಾರಿಕೆ"
+      ]
+    },
+    {
+      "cat_id": 17,
+      "name": "Revenue Department",
+      "labels": [
+        "Revenue Department",
+        "ಆಸ್ತಿ ತೆರಿಗೆಗೆ ಸಂಬಂಧಿಸಿದ"
+      ]
+    },
+    {
+      "cat_id": 18,
+      "name": "Solid Waste (Garbage) Related",
+      "labels": [
+        "Solid Waste (Garbage) Related",
+        "ತ್ಯಾಜ್ಯ  ಸಂಬಂಧಿತ"
+      ]
+    },
+    {
+      "cat_id": 19,
+      "name": "Electrical",
+      "labels": [
+        "Electrical",
+        "ವಿದ್ಯುತ್"
+      ]
+    },
+    {
+      "cat_id": 20,
+      "name": "Welfare Schemes",
+      "labels": [
+        "Welfare Schemes",
+        "ಸಮಾಜ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳು"
+      ]
+    },
+    {
+      "cat_id": 24,
+      "name": "Lakes",
+      "labels": [
+        "Lakes",
+        "ಕೆರೆಗಳು"
+      ]
+    },
+    {
+      "cat_id": 25,
+      "name": "Forest",
+      "labels": [
+        "Forest",
+        "ಅರಣ್ಯ ಸಂಬಂಧಿತ"
+      ]
+    },
+    {
+      "cat_id": 26,
+      "name": "Estate",
+      "labels": [
+        "Estate",
+        "ಎಸ್ಟೇಟ್"
+      ]
+    },
+    {
+      "cat_id": 28,
+      "name": "Markets",
+      "labels": [
+        "Markets",
+        "ಮಾರುಕಟ್ಟೆಗಳು"
+      ]
+    },
+    {
+      "cat_id": 29,
+      "name": "Education",
+      "labels": [
+        "Education",
+        "ಶಿಕ್ಷಣ"
+      ]
+    },
+    {
+      "cat_id": 31,
+      "name": "Sanitation",
+      "labels": [
+        "Sanitation",
+        "ನೈರ್ಮಲ್ಲೆಕ್ಕೆ ಸಂಬಂಧಿಸಿದಂತೆ"
+      ]
+    },
+    {
+      "cat_id": 32,
+      "name": "Others",
+      "labels": [
+        "Others",
+        "ಇತರೆ"
+      ]
+    },
+    {
+      "cat_id": 34,
+      "name": "Storm  Water Drain(SWD)",
+      "labels": [
+        "Storm  Water Drain(SWD)",
+        "ರಾಜಕಾಲುವೆ"
+      ]
+    },
+    {
+      "cat_id": 35,
+      "name": "Optical Fiber Cables (OFC)",
+      "labels": [
+        "Optical Fiber Cables (OFC)"
+      ]
+    },
+    {
+      "cat_id": 36,
+      "name": "CORONA COVID19",
+      "labels": [
+        "CORONA COVID19",
+        "ಕೊರೊನಾ ಕೋವಿಡ್ -19"
+      ]
+    },
+    {
+      "cat_id": 45,
+      "name": "Major Roads",
+      "labels": [
+        "Major Roads",
+        "ರಸ್ತೆ ಮೂಲಭೂತ ಸೌಕರ್ಯ"
+      ]
+    },
+    {
+      "cat_id": 46,
+      "name": "Plastic",
+      "labels": [
+        "Plastic",
+        "ಪ್ಲಾಸ್ಟಿಕ್"
+      ]
+    },
+    {
+      "cat_id": 47,
+      "name": "Projects Central",
+      "labels": [
+        "Projects Central"
+      ]
+    },
+    {
+      "cat_id": 48,
+      "name": "Road Infrastructure",
+      "labels": [
+        "Road Infrastructure",
+        "ರಸ್ತೆ ಮೂಲಭೂತ ಸೌಕರ್ಯ"
+      ]
+    },
+    {
+      "cat_id": 49,
+      "name": "BBMP Election Branch",
+      "labels": [
+        "BBMP Election Branch",
+        "ಬಿಬಿಎಂಪಿ ಚುನಾವಣೆ ಶಾಖೆ"
+      ]
+    },
+    {
+      "cat_id": 51,
+      "name": "Information Technology",
+      "labels": [
+        "Information Technology",
+        "ಮಾಹಿತಿ ತಂತ್ರಜ್ಞಾನ"
+      ]
+    },
+    {
+      "cat_id": 52,
+      "name": "Call Center",
+      "labels": [
+        "Call Center",
+        "ಸಂಪರ್ಕ ಕೇಂದ್ರ"
+      ]
+    },
+    {
+      "cat_id": 53,
+      "name": "Indira Canteen",
+      "labels": [
+        "Indira Canteen",
+        "ಇಂದಿರಾ ಕ್ಯಾಂಟೀನ್"
+      ]
+    },
+    {
+      "cat_id": 54,
+      "name": "Water Crisis",
+      "labels": [
+        "Water Crisis",
+        "ನೀರಿನ ಬಿಕ್ಕಟ್ಟು"
+      ]
+    },
+    {
+      "cat_id": 56,
+      "name": "Traffic Engineer Cell (TEC)",
+      "labels": [
+        "Traffic Engineer Cell (TEC)",
+        "-"
+      ]
+    },
+    {
+      "cat_id": 57,
+      "name": "Property Tax services",
+      "labels": [
+        "Property Tax services",
+        "-"
+      ]
+    },
+    {
+      "cat_id": 58,
+      "name": "E khata / Khata services",
+      "labels": [
+        "E khata / Khata services",
+        "-"
+      ]
+    }
+  ],
+  "raw_category_entries": 64,
+  "sources": {
+    "BBMP_REF_DEPARTMENTS": {
+      "source_id": "BBMP_REF_DEPARTMENTS",
+      "url": "https://nammabengaluru.org.in/api/v1/departments/list",
+      "status": "ok",
+      "schema_verified": true,
+      "http_status": 200,
+      "item_count": 7,
+      "last_successful_collection": "2026-12-04T21:47:14.684859+00:00",
+      "last_checked_at": "2026-12-04T21:47:14.684859+00:00",
+      "error": null
+    },
+    "BBMP_REF_GRIEVANCE_CATEGORIES": {
+      "source_id": "BBMP_REF_GRIEVANCE_CATEGORIES",
+      "url": "https://sahaaya2.bbmp.gov.in/webapi/api/grievance/GrievanceCategories?department=BBMP",
+      "status": "ok",
+      "schema_verified": true,
+      "http_status": 200,
+      "item_count": 32,
+      "last_successful_collection": "2026-12-04T21:47:14.684859+00:00",
+      "last_checked_at": "2026-12-04T21:47:14.684859+00:00",
+      "error": null
+    }
+  },
+  "updated_at": "2026-12-04T21:47:14.684859+00:00"
+}

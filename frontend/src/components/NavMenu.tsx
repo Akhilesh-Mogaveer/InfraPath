@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, BookOpen, CalendarCheck, ClipboardList, Gauge, Map, MessageSquareWarning, Microscope, ScanSearch, Scale, ScrollText, Siren } from "lucide-react";
+import { BadgeCheck, BookOpen, CalendarCheck, ClipboardList, Database, Gauge, Map, MessageSquareWarning, Microscope, ScanSearch, Scale, ScrollText, Siren } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { ops } from "../lib/api";
 
@@ -33,6 +33,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: "Records", items: [
     { to: "/policy", label: "Policy & ledger", icon: ScrollText },
+    { to: "/municipal", label: "Municipal data", icon: Database },
   ] },
 ];
 

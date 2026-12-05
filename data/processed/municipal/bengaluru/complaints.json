@@ -1,0 +1,6202 @@
+[
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236361",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236361",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jnanabharathi Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "74c784b0ba3a956a9284512e",
+    "record_uid": "e31f7da7250d62d21cdd400c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236360",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236360",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "J.P.Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "edb32ea0660c81602af9cd76",
+    "record_uid": "4ff6f96d8d020d19731150dd"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236359",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236359",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "footpath encroachment",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "K.R.Market",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fa8eaedfd3feeac2af3d3122",
+    "record_uid": "ab80031df8445c3bca7cedc5"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236358",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236358",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Indiranagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "9d404e15368617f7322eea6a",
+    "record_uid": "ea6a2af5db14edad1d442def"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236357",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236357",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Beguru",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "05418dad011f6d94c63a4d9d",
+    "record_uid": "b4d488de4786d9d9945a9674"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236356",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236356",
+    "category": "Road Infrastructure",
+    "subcategory": "Road Infrastructure",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kacharakanahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "1cdd455c8a9b18ff64ec537a",
+    "record_uid": "8d0ff44f201b8141393ef3ea"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236355",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236355",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage transfer not as per norms & area not kept clean",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shakambari Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "16a67314d9a0b4ee175e9b09",
+    "record_uid": "73c9b0e000377d22fcfc74ac"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236354",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236354",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Manjunatha Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "8529ff2ebe44b2e6d85ec038",
+    "record_uid": "80712361aad06921e0576531"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236353",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236353",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jakkur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "0842ebca68101a87602d27c7",
+    "record_uid": "58dd59c2714e6737d717c062"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236352",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236352",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Sweeping not done",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "8e7f7e0e1d7ff2614f86f60d",
+    "record_uid": "398d2c4cd4343c26f94888d4"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236351",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236351",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5eff6e459f3de2236807b306",
+    "record_uid": "72519b682fd2ccfc8fd0d6eb"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236350",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236350",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Padmanabha Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "03610aa3a067580b044e181a",
+    "record_uid": "f5c444d5cb53ab4a6ee963ca"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236349",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236349",
+    "category": "Others",
+    "subcategory": "Others",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Ullalu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "89718754e842e18c2ea571e6",
+    "record_uid": "56d3bee1f243d4dbc24561e5"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236348",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236348",
+    "category": "Revenue Department",
+    "subcategory": "Khata Services (Registration, Transfer, Bifurcation and Amalgamation)",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Hagadooru",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "98d9f22aae73f35244374a9a",
+    "record_uid": "ad8794587c7010e772000780"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236347",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236347",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jnana Bharathi Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "daec6202694aed5103494d8e",
+    "record_uid": "a5b67f5f310fc1347dc735d2"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236346",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236346",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Attigupe",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3e3a20ff85cbd75c1daaaad8",
+    "record_uid": "23c6780b349063f38acc1bab"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236345",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236345",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jakkur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "0842ebca68101a87602d27c7",
+    "record_uid": "280a23df2b87daddc0861e9a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236344",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236344",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Swamy Vivekananda Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "7bef652f83bf923ef78ad439",
+    "record_uid": "41c8a20802ee3cd0da259d60"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236343",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236343",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "d8b61ec709e2737dbd4898a4"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236342",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236342",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dumping in vacant sites",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Laggere",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "cd8f473bcf68ebf1dbdec139",
+    "record_uid": "386a383fb288cd6bc7e518dd"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236340",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236340",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dharmarayaswamy Temple Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6aa44a6f062ea9ae3352f6a7",
+    "record_uid": "90baf7ff655f49ddc2695de7"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236339",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236339",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "2972823d2203515e872bb524"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236338",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236338",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Gottigere",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "4eeb8d6854946d17368c9d4c",
+    "record_uid": "fae5dc7707a02aa50a521f49"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236337",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236337",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5eff6e459f3de2236807b306",
+    "record_uid": "a029035400d7fc5035e6e470"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236336",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236336",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "cef250d6e919d47500b153ad"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236335",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236335",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Whitefield",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "87f607f2f4302decf90ba18f",
+    "record_uid": "980053ff457cfba4d298f6e4"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236334",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236334",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Venkat Reddy Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "2976ada15a62ba8ee0a773e5",
+    "record_uid": "70d2754fa0fd162a658c81e5"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236333",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236333",
+    "category": "Health Dept",
+    "subcategory": "Increase in mosquito density",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bommanahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "7a72b885c126483ec05cb076",
+    "record_uid": "c1d573349b3d385e57bfd72e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236332",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236332",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Visvesvarapuram",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "512028cb3a8f7d4356ceb4e8",
+    "record_uid": "a26d4958e6ae3418df81afe6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236331",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236331",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Moodalapalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5cf4ce77f754bf7c336f2627",
+    "record_uid": "2af3f04a6885d83236353e6f"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236330",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236330",
+    "category": "Revenue Department",
+    "subcategory": "Unable to Generate the receipt after property tax payment.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jnanabharathi Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "c46dcbcd290949e89495a3c7",
+    "record_uid": "26638ef62d20a7adae647305"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236329",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236329",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "footpath encroachment",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Banashankari Temple Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "8f8908a897a0c6b8243f8913",
+    "record_uid": "3f8076b1101e470d107308a3"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236328",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236328",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "K.G.Halli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "06f19c64c652d521bef896d7",
+    "record_uid": "f3317630b34424daae69f094"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236327",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236327",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Channasandra",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "9155e6dc60c0523ca842fab4",
+    "record_uid": "e27f0a3454c52e60730fea1c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236326",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236326",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "402ba727a0e1dca4edc2784b"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236325",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236325",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vannarpet",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "d2a6e4f3337be55d9dbb05b1",
+    "record_uid": "3a4a139b91373771003fbc7c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236324",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236324",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Horamavu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5762aa0e2f401c793f6953fc",
+    "record_uid": "428d5c64d04c351ccedbd248"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236323",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236323",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "26e3bf9da938f972f80bde3b"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236322",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236322",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chamarajpet",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "39e4952189378d9b185b402d",
+    "record_uid": "e5b48e804c42f5a0008672ba"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236321",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236321",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f12d9936abf9e78db034e4b1",
+    "record_uid": "8d0cad285df285ea496bd5e9"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236320",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236320",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Lakkasandra",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "eda0ee4b9fab6399114208f7",
+    "record_uid": "4cb49427bc4a488ab1c8530d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236319",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236319",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vignana Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "752a18a44569cca12e97e223",
+    "record_uid": "e38e4059734554a9b550708c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236318",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236318",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dumping in vacant sites",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "HMT Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "67452446a9d81eed4a5f713c",
+    "record_uid": "4a039daa67ae9e046c22d5ad"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236317",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236317",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chikpete",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5186509963c9690a93fce763",
+    "record_uid": "e10df882df1729faf31282e8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236316",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236316",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "76e95befd3dbfc1d72cda63f"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236315",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236315",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "C.V.Raman Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fcc856f54896277b144c31ca",
+    "record_uid": "9b43173a0b3711f2a6a7ef9e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236314",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236314",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Attiguppe",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "1877b7a49e7a8a05dc435dcb",
+    "record_uid": "f581a39002b6113b7d33bcbd"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236313",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236313",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "c95737f53cb7a3fe62b55d96"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236312",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236312",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jaraganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "8cd619ff31abc0d751591b0b",
+    "record_uid": "f8903212627a4a5651459b73"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236311",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236311",
+    "category": "veterinary",
+    "subcategory": "Stray cattle related complaints",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "C.V.Raman Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3c805bcdeca646c6e3c6df0f",
+    "record_uid": "7437d5e9b059a775c9f92895"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236310",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236310",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chickpete",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "d8c9d40c195f2ed298b45e6a",
+    "record_uid": "9a76347d71367189aaabf4e7"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236309",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236309",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shakthiganapathi Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6b88eb32ddd91c7013a3a14b",
+    "record_uid": "8151824d25191b0acdbf199d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236308",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236308",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shakthiganapathi Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6b88eb32ddd91c7013a3a14b",
+    "record_uid": "5530c9d188dba8e3b525ce16"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236307",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236307",
+    "category": "Others",
+    "subcategory": "Others",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bellandur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "c5808562e507d43469071375",
+    "record_uid": "fe562424e0ca096cd3d87ce8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236306",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236306",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "ff179c4f45579d54522fc887"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236305",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236305",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bapuji Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a13a7ac0b65e2453a91716f4",
+    "record_uid": "0531aefd464fbc3b18ba51ca"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236304",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236304",
+    "category": "Indira Canteen",
+    "subcategory": "Food Quantity",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kathriguppe",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e890b3e3e3ef484b2de2ddd8",
+    "record_uid": "707c0dad4dbf90820a2caaf6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236303",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236303",
+    "category": "Health Dept",
+    "subcategory": "Unhygienic premises in Hotel etc",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Panathur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "ec488f6aa64dab28b6ab49bb",
+    "record_uid": "8290b5cca165c8ab11092c46"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236302",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236302",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Giri Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "06d6e67aee8809eab4238ed8",
+    "record_uid": "ca5287f8121824f5a686018f"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236301",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236301",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kengal Hanumanthaiah South",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "940679fe5c9836d6b28fa1a2",
+    "record_uid": "18633b9f47315ad0b475e98a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236300",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236300",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "3c9f8e7ca0fca97a996af381"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236299",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236299",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Someshwara Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "607a1d4eb5e6eac1cc593258",
+    "record_uid": "47b7d5927ac95e952075d7bf"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236298",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236298",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Binnypete",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "8b1e9c792a48468f53da470b",
+    "record_uid": "8a208e6ee4581cbe5c1b1038"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236297",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236297",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Basaveshwara Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "40a875087ebc755cf0a44378",
+    "record_uid": "e104abcaba2a5a3eba9d114e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236296",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236296",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Hosakerehalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "416bcd97301f2ddcd8b369fa",
+    "record_uid": "7a9f9a3ca6eb25382ed0290d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236295",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236295",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "footpath encroachment",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "HBR Layout",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "594cc6b9655d3d10d4bf29fa",
+    "record_uid": "25ca91404279bcf79b946ca7"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236294",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236294",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Herohalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "778be0083e13dc8f299d0f3e",
+    "record_uid": "576da04e3985eca01cd25241"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236293",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236293",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Azad Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "82b77953c47045a98dfadb3e",
+    "record_uid": "9d77a056192137fb9f1b3230"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236292",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236292",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bagalagunte",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "95ac90ad0992c9f0ba8564fc",
+    "record_uid": "898f88a0840f433f8c471d9c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236291",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236291",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bagalagunte",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "ae8eda2ced6ee5bca9967320",
+    "record_uid": "c48dc830b4ed9a7ebb77bb71"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236290",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236290",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kogilu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "24ac9c3a98f5a206575e1e26",
+    "record_uid": "f1fd7584ba30503c20c129d4"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236289",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236289",
+    "category": "veterinary",
+    "subcategory": "Stray dog related complaints",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "N.R Colony",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6e0425447dd7c9d6593c610a",
+    "record_uid": "c1096021fe1073bac324e00e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236288",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236288",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jalahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "98d18e9707d07e37f7d25094",
+    "record_uid": "79d3b154a6f2d46054827488"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236287",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236287",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Nyayanga Badavane",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6c513814205d7888c9b87319",
+    "record_uid": "82edf3ec8820b011843fcec4"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236286",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236286",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Debris Removal / Construction Material",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Hampi Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "342e01cceddb2bcf390b8dec",
+    "record_uid": "6e30efdb94ee3e07fb7a957c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236285",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236285",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dodda Bidarkallu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "871421700bbebbe8ffcb0d4e",
+    "record_uid": "008017b1d3fe00a9978baf29"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236284",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236284",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Rajarajeshwari Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "c13793f97e0072ddbf9c730e",
+    "record_uid": "748d26aaf9cedbafa5f0ad58"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236283",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236283",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jagadish Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f6eb5958f6ea59cf135ec0be",
+    "record_uid": "085f27f1c0844161ee817093"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236282",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236282",
+    "category": "Forest",
+    "subcategory": "Removal of dead/fallen trees",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "BTM Layout",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fcb536111980f31930f34d4d",
+    "record_uid": "dae32d61dbee36b95d92ee25"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236281",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236281",
+    "category": "Advertisement",
+    "subcategory": "Flex and banners",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Deepanjali Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5ed7f175af19ae04eeb25ebe",
+    "record_uid": "e333071c3f3088f4eacabe61"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236280",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236280",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "694c35bf4ef7b29b880643ba"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236279",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236279",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chamarajpet",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "39e4952189378d9b185b402d",
+    "record_uid": "025431613668c22b020ef132"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236278",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236278",
+    "category": "veterinary",
+    "subcategory": "Stray dog related complaints",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dodda Bidarkallu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "953b0355d59bf17e542eeb36",
+    "record_uid": "fbc4fbe9f8793441dec223dc"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236277",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236277",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Deepanjali Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3d9f7b5299a4d5b0408801c4",
+    "record_uid": "7424ca85fe7711aedf36405c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236276",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236276",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Cottonpete",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f1384992aa97a14ded4fee5e",
+    "record_uid": "8ff676e41418cf89fdc8c4b5"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236275",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236275",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Koramangala",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "8e81ab08c85a3f76fdd45a36",
+    "record_uid": "474515e56d1981ab0e3abc73"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236274",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236274",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dodda Bidarkallu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "871421700bbebbe8ffcb0d4e",
+    "record_uid": "050672a6f0fd6ca1de2c1e48"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236273",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236273",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Sadashiva Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "bf25b4cc82dd592137f0f561",
+    "record_uid": "620b96e980e7380a554bf173"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236272",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236272",
+    "category": "Electrical",
+    "subcategory": "Requirement For New Street Lights",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shakambari Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "594e0733b267bbe2e3bef27f",
+    "record_uid": "c1f9e48e3590abb6881f0872"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236271",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236271",
+    "category": "Forest",
+    "subcategory": "obstructions Branches / Trees.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "N.A.L Layout",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a313ffe77cf998bb3affb58d",
+    "record_uid": "4135a15c3e95e49663391bc6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236270",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236270",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Lakshmidevi Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "d9ca3c5da8ccbf0ea3c652ff",
+    "record_uid": "0212d51e7a0ecdb0c8349b28"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236269",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236269",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bellandur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6afd99559dbac475d0a01f22",
+    "record_uid": "578f74b12bb2790b080efd70"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236268",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236268",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shakambari Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "594e0733b267bbe2e3bef27f",
+    "record_uid": "98048ea10847609e9777a9a6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236267",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236267",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Indiranagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "9d404e15368617f7322eea6a",
+    "record_uid": "24d09d003bfdf5225e08603e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236266",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236266",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f12d9936abf9e78db034e4b1",
+    "record_uid": "5cff7a9cf1512b741b7671f8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236265",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236265",
+    "category": "Forest",
+    "subcategory": "obstructions Branches / Trees.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shettihalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a72cfdde96eec9aa77a3a0e2",
+    "record_uid": "8c26323ead03fd12b0309765"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236264",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236264",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "S.K Garden",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "c913c0c03c4aebd38e1e0cf3",
+    "record_uid": "a850f83609d084101f9c86a8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236263",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236263",
+    "category": "Forest",
+    "subcategory": "obstructions Branches / Trees.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Lingarajapuram",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "bf05deb871ef3b0c812d1875",
+    "record_uid": "89160316b6c7ebe9f7a674c8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236262",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236262",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Malleshwaram",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fe252508c444d2ec7608b456",
+    "record_uid": "db9555331fbba64ac71634b6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236261",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236261",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Nagarbhavi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5966e5b2d83f9ea9656a7255",
+    "record_uid": "04d2a0dcee91c884f3cd70e7"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236260",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236260",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kottegepalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e5ba20884ec2499caa3560b6",
+    "record_uid": "8c341058a8e5c2c22b58ed22"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236259",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236259",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dodda Bidarkallu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "7c4c1df11932c2747343379e",
+    "record_uid": "1869e6579ed7264c2e1f4615"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236258",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236258",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Nagarbhavi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5966e5b2d83f9ea9656a7255",
+    "record_uid": "732646c69e631059ca48dcdd"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236257",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236257",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Subramanyapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "662a92803072f2233a4ffebb",
+    "record_uid": "afc125f7093964ebbd3e9cb1"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236256",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236256",
+    "category": "Parks and Play grounds",
+    "subcategory": "Issues Related to Parks/Medians/Circles/Island.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Prakash Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "d2a28fcc2bc26eb203a78b80",
+    "record_uid": "4f320847c6788e9f93149c44"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236255",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236255",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Nagavarapalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "ca3b5e46e9370bae7d93e255",
+    "record_uid": "0f7b3301578e9609aa147bf0"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236254",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236254",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Uttarahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a5b52af5fdddf6ec90aa5e6c",
+    "record_uid": "c005ba758454029d6c648b6d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236253",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236253",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Uttarahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a5b52af5fdddf6ec90aa5e6c",
+    "record_uid": "6371ac396ba688f6b3c17e35"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236252",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236252",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Sampangirama Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "981df1931fe2f8aa83545b86",
+    "record_uid": "0244676abdc92dace025b5e8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236251",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236251",
+    "category": "Health Dept",
+    "subcategory": "Increase in mosquito density",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Gurappanapalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e985d364fdd4b269afc7a618",
+    "record_uid": "f7e80494297c4b194d365910"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236250",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236250",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bagalagunte",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "ae8eda2ced6ee5bca9967320",
+    "record_uid": "04463109f79aaaa720377aed"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236249",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236249",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jakkur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e677000383fdefbbc9161aef",
+    "record_uid": "305422fe6c1e547a96e5cc47"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236248",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236248",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5eff6e459f3de2236807b306",
+    "record_uid": "1f297c587587e85bf9262a3b"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236247",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236247",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage transfer not as per norms & area not kept clean",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Pattegar Palya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "77bae8e642e3bc8b5909eaec",
+    "record_uid": "9371efd43ebb39e13ed69057"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236246",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236246",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Horamavu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fe6d6a44c8be0cd094ce0366",
+    "record_uid": "237be318a70fb3471a7fafec"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236245",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236245",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dinnur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e60a4a2a86e5970c4e4ae0f3",
+    "record_uid": "b7f856420e6a075db7344c37"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236244",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236244",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Debris Removal / Construction Material",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kavalbyrasandra",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "69cd9855fd55c107edf8bbfd",
+    "record_uid": "2855bc7b8a0b82e2cee4f09c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236243",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236243",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "J.P Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "cbce5092725467598b79e1ce",
+    "record_uid": "5b97cd70baf1d865fccaa50a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236242",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236242",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Byrathi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "736612d636af48987fa66922",
+    "record_uid": "c5789db367bec9021224a7b9"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236241",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236241",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Seshadripuram",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "685b06b939b2830f799b4122",
+    "record_uid": "01c8f2669e13e4d051630899"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236240",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236240",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jnana Bharathi Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "daec6202694aed5103494d8e",
+    "record_uid": "fdcf0155fa3b409f57b3ad5e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236239",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236239",
+    "category": "Forest",
+    "subcategory": "Removal of dead/fallen trees",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Koramangala",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5c5f172f5de2f3ba447a9f5b",
+    "record_uid": "140fb6dd58f692404161462d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236238",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236238",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Babusab Palya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "63bb961f735253c867cf949f",
+    "record_uid": "3d9679b1bf706b4d70fc9216"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236237",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236237",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Horamavu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5762aa0e2f401c793f6953fc",
+    "record_uid": "6332870c2000506281712504"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236236",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236236",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bagalagunte",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "ae8eda2ced6ee5bca9967320",
+    "record_uid": "eaaf0b7ef2eb1fe1b2b173d7"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236235",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236235",
+    "category": "Health Dept",
+    "subcategory": "Increase in mosquito density",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Gurappanapalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e985d364fdd4b269afc7a618",
+    "record_uid": "a948c1d89793354be1760620"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236234",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236234",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Viswamanava Kuvempu Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "9403d44ef5ee1eb648014984",
+    "record_uid": "bfe5d0aa46612dbccedecedb"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236233",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236233",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "HSR Layout",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f0507905308a17990e3302f0",
+    "record_uid": "3113549c22cf93626f8bbc70"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236232",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236232",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bilekahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "08dee9be09426fa114622cd3",
+    "record_uid": "bbe1bae6f50fdba064d046c6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236231",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236231",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Shakambari Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "594e0733b267bbe2e3bef27f",
+    "record_uid": "53dc0e74a7040eae5bf1e749"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236230",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236230",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Swamy Vivekananda Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "7bef652f83bf923ef78ad439",
+    "record_uid": "38a059aa5c645a1213c81c43"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236229",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236229",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Footpath",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vijay Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "abd37628705e7a2a394181ef",
+    "record_uid": "91ed304044c7bbc90159ac53"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236228",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236228",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Indiranagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "9d404e15368617f7322eea6a",
+    "record_uid": "332b4b8131fd1ba46ca4434d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236227",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236227",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Mallathahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "1f09efabc5e6fd7340a762fc",
+    "record_uid": "9a95f45a16404fde7aaf20e9"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236226",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236226",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Nagarabhavi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "0a60728f6c8f696ab22054de",
+    "record_uid": "7c113bc43c580fdce75783d0"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236225",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236225",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Jnana Bharathi Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "daec6202694aed5103494d8e",
+    "record_uid": "a8d600b35cdf25cc7c77d669"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236224",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236224",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5eff6e459f3de2236807b306",
+    "record_uid": "2b9bdbff51b6d3ed740e2368"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236223",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236223",
+    "category": "Revenue Department",
+    "subcategory": "Unable to generate the property tax challan",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Dodda Bidarkallu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fca844aca1090586078b0ce4",
+    "record_uid": "798b51cb9e35fc537066ec24"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236222",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236222",
+    "category": "Health Dept",
+    "subcategory": "Increase in mosquito density",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Gurappanapalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e985d364fdd4b269afc7a618",
+    "record_uid": "9008f934d78b700b3820ee7b"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236221",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236221",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Sri Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e23d14dea54bfaaf23e1c0cb",
+    "record_uid": "b906a0b0709de481982118e6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236220",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236220",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Abbigere",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "6e1b415d3aca6cc2f782c393",
+    "record_uid": "bc633311cfd59fa8a97cd879"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236219",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236219",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vasanth Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "64e9f9a6973007dc78076f12",
+    "record_uid": "3f22ed4c65d4aec201a76e1e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236218",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236218",
+    "category": "Electrical",
+    "subcategory": "Park Lights Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Hoodi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "ab803a46d5f642f9b40f1866",
+    "record_uid": "44f3b5e04f5759c2bf04f156"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236217",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236217",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Begur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "dc3250a4cf14fea109db8bb7",
+    "record_uid": "809013f1b7d396f52bea561a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236216",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236216",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Hegganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "b7731b233f79482f620793b9",
+    "record_uid": "c4fe15020dd77ab039a94057"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236215",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236215",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Hoysala Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "4af3fb759c121231d43d2f2e",
+    "record_uid": "9d52add9dade9d6fcecd0639"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236214",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236214",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "d37ca9b134b999efa239313f"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236213",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236213",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bilekahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "01ec0167ddf0c6a579214315",
+    "record_uid": "860d21e30e08e1febbd7a7b6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236212",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236212",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Sadashiva Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "bf25b4cc82dd592137f0f561",
+    "record_uid": "4724a9bf217df3736354f1a3"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236211",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236211",
+    "category": "Storm  Water Drain(SWD)",
+    "subcategory": "Maintenance of SWD",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bilekahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3666d0f6af960496f4972494",
+    "record_uid": "a65a99ce9af9e487a1b185f8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236210",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236210",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bilekahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "01ec0167ddf0c6a579214315",
+    "record_uid": "926899c39664219b1ba7dc65"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236209",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236209",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Lakshmi Devi Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "51ba53ba4b76987f1768eab2",
+    "record_uid": "ec67904e6f61c97fd64e6377"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236208",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236208",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kasturi Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e9efce351a327d1d29c21f64",
+    "record_uid": "6fa9a1547db0bf5716fc368f"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236207",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236207",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Ashwath Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "535dcbbf28289ac963a07e28",
+    "record_uid": "7a27a5b5db024b038bbe87bd"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236206",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236206",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vannarpet",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "d2a6e4f3337be55d9dbb05b1",
+    "record_uid": "2c74de8fe0b8513065dc9ab2"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236205",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236205",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Andrahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3534b1efb5a8516aaa91f077",
+    "record_uid": "9ab78c8b9ab0702dc942db9c"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236204",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236204",
+    "category": "Forest",
+    "subcategory": "obstructions Branches / Trees.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Attiguppe",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "29e48015f3f1c21fc0073114",
+    "record_uid": "be5aefe88f844dd2c40d01bb"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236203",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236203",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Babusab Palya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "55efd758bfbedfc0b6b2bced",
+    "record_uid": "ff61fc42ae06aac7601e1772"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236202",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236202",
+    "category": "Forest",
+    "subcategory": "obstructions Branches / Trees.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Prakash Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "eb5c1b7681a56095e3f07ee2",
+    "record_uid": "e4a256d3684cd895c260601e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236201",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236201",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Begur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "dc3250a4cf14fea109db8bb7",
+    "record_uid": "5c1a5f10472400e93d23d6f4"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236200",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236200",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Mallathahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "1f09efabc5e6fd7340a762fc",
+    "record_uid": "f088a4cb8309a1151619dd47"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236199",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236199",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vinayaka Layout",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a9cd51a0fc0e2bf26397900f",
+    "record_uid": "88c97fb6cdd4b1e22f04265a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236198",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236198",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Pattabhirama Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "9987e0b2993be70b9b012fa0",
+    "record_uid": "6604589f389ff01d7114fa60"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236197",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236197",
+    "category": "Revenue Department",
+    "subcategory": "Khata Services (Registration, Transfer, Bifurcation and Amalgamation)",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Ullalu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "746d08a13787badd6d053158",
+    "record_uid": "c3fbc948b6f7bbe46d6c9335"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236196",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236196",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Sampangiram Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "c421155102f011862cda9243",
+    "record_uid": "2460916cb5cef8b811688da3"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236195",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236195",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Doddanekkundi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "998089eccc0bda43a344d6fd",
+    "record_uid": "d214feefffb8c819c62c2d85"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236194",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236194",
+    "category": "Forest",
+    "subcategory": "obstructions Branches / Trees.",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "07769f5e3d5aae5e40983ae3",
+    "record_uid": "3b62db8e9699c34192e62d97"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236193",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236193",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chokkasandra",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "69feb264f9a8fe0f2954dcbc",
+    "record_uid": "cbee5e59fcc6be49c83009aa"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236192",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236192",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "water stagnation",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Vannarpet",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "27c3c7200ebe28ea35a04340",
+    "record_uid": "1f116f45c81c81e1f0af953d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236191",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236191",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "4dd8b0cb841f60a6251f9769"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236190",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236190",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Amruthahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5726e584d072fab472a12d79",
+    "record_uid": "4403547c3689b40fbdb1b98a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236189",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236189",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "K Kamaraj Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "29ebdee12407f4b9ebf7524b",
+    "record_uid": "ca0628976656ce510ae7f5e6"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236188",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236188",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "footpath encroachment",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Govindapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "33712fa4ee67a2abfac75cfb",
+    "record_uid": "bc7d61e1ccff487d8de91a2f"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236187",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236187",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chikkalasandra",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "756ee58d2e10ba0377fab96e",
+    "record_uid": "293db7e977a75777d02d796d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236186",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236186",
+    "category": "Storm  Water Drain(SWD)",
+    "subcategory": "Sewerage water left in SWD",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kempegowda Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f246e98601d33405e01cc310",
+    "record_uid": "d0a1960b3069554a5edf674a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236185",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236185",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Rajarajeshwari Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "981d4948c51ddd47eac73155",
+    "record_uid": "6de897cc9a6fc0c1072094b7"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236184",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236184",
+    "category": "Storm  Water Drain(SWD)",
+    "subcategory": "Sewerage water left in SWD",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kempegowda Ward",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "f246e98601d33405e01cc310",
+    "record_uid": "0167955efdcbc2f8d47740e9"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236183",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236183",
+    "category": "E khata / Khata services",
+    "subcategory": "Ekhata missing in online",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chokkasandra",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "b4609203c9a739cc2565b6e5",
+    "record_uid": "06dc465873d6b9b021aed25e"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236182",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236182",
+    "category": "veterinary",
+    "subcategory": "Anti Rabies Vaccination of stray dogs",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Sampigehalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "1e75b6cbf63e818121ec3da8",
+    "record_uid": "e086d42e6acb339fa491a5ec"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236181",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236181",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Complaint against SW collector/ SWM official for violation of SWM Rules",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Bagalagunte",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "95ac90ad0992c9f0ba8564fc",
+    "record_uid": "6ff0767db4d2efe6bcf9b6af"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236180",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236180",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "3bdbf1bc7390bd23cf560272"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236179",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236179",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Benniganahalli",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "32b52949f3c05ce291b200c4",
+    "record_uid": "89606f0b99fdef2e04f2c197"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236178",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236178",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kottegepalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e5ba20884ec2499caa3560b6",
+    "record_uid": "2bf0a7fc59f31d4bfb6ea94d"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236177",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236177",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Whitefield",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "87f607f2f4302decf90ba18f",
+    "record_uid": "8a245dcf64e4d01beafae874"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236176",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236176",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Kottegepalya",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "e5ba20884ec2499caa3560b6",
+    "record_uid": "083d71903e02100065e74b76"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236175",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236175",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Whitefield",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "87f607f2f4302decf90ba18f",
+    "record_uid": "337a8d5bdf046959ce542eda"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236174",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236174",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Gottigere",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "c7366e57be7b0e2bd562c949",
+    "record_uid": "1d02427999795aa2bd5d2237"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236173",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236173",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Footpath",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "T.R Shamanna Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3e6f1364cdb55414659ea0fe",
+    "record_uid": "987769dbf7cced6dfc3996de"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236172",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236172",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Anjanapura",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "5f5c50b545e2c7b0d699c404",
+    "record_uid": "822c80ee2899bcf38061ffb0"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236171",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236171",
+    "category": "Lakes",
+    "subcategory": "Sewage inflow to lake",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Begur",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "46025d9f2fec7c4a58d54ad5",
+    "record_uid": "6fd79d31e0f605f38a084a59"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236170",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236170",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "water stagnation",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Rajarajeshwari Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "b778c5a6e62dbbe09e29703d",
+    "record_uid": "2b1a08e572fe11e707456c5a"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236169",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236169",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Potholes",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "T.R Shamanna Nagar",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3e6f1364cdb55414659ea0fe",
+    "record_uid": "516c48e6e97490a7119c2d35"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236168",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236168",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Rajarajeshwari Nagara",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "981d4948c51ddd47eac73155",
+    "record_uid": "8c5d3af6dd890626c7bc2387"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236167",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236167",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "K.R Market",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "81433baf40aaf110b38c37bd",
+    "record_uid": "2935ea54de10d1e580f2af85"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236166",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236166",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage vehicle not arrived",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Banaswadi",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a8c1802eceb50388e65dc934",
+    "record_uid": "ab0bdd79becc8737ed7efdf8"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236165",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236165",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Ullal",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "a32818a11900805f29ee22a6",
+    "record_uid": "1c03841f33a662cca656bf11"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236164",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236164",
+    "category": "Road Maintenance(Engg)",
+    "subcategory": "Road side drains",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Horamavu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "fe6d6a44c8be0cd094ce0366",
+    "record_uid": "16aa2446cdea6416e6418c14"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236163",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236163",
+    "category": "Electrical",
+    "subcategory": "Street Light Not Working",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Ullalu",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "84a73fac79318e080bc0e657",
+    "record_uid": "ccd718bff485196772a20080"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236162",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236162",
+    "category": "Sanitation",
+    "subcategory": "Urination in Public/Open Defecation",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Chamrajpet",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3a553bfcf81d64dbb985cfea",
+    "record_uid": "b7d5777a4779c9f769e3d735"
+  },
+  {
+    "city": "Bengaluru",
+    "municipality": "BBMP / Sahaaya 2.0",
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "source_ids": [
+      "BBMP_SAHAAYA_GRIEVANCES"
+    ],
+    "source_provenance": [
+      {
+        "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+        "complaint_id": "21236161",
+        "status": "Registered",
+        "grievance_date": "2026-08-21"
+      }
+    ],
+    "complaint_id": "21236161",
+    "category": "Solid Waste (Garbage) Related",
+    "subcategory": "Garbage dump",
+    "description": null,
+    "location": null,
+    "grievance_date": "2026-08-21",
+    "ward": "Attiguppe",
+    "status": "Registered",
+    "latitude": null,
+    "longitude": null,
+    "pii_excluded": true,
+    "ambiguous_match": false,
+    "ambiguous_candidates": [],
+    "content_fingerprint": "3c262a3904de0da17fef0a64",
+    "record_uid": "259d14eb6bfc1563fd951768"
+  }
+]

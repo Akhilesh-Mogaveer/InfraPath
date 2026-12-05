@@ -1,0 +1,547 @@
+{
+  "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+  "generated_at": "2026-12-04T23:26:03.475980+00:00",
+  "total_records": 1230890,
+  "earliest_raw_date": "1900-01-01",
+  "latest_raw_date": "2048-02-28",
+  "earliest_operational_date": "2020-02-08",
+  "latest_operational_date": "2026-08-21",
+  "missing_dates": 0,
+  "invalid_format_dates": 0,
+  "out_of_range_dates": 474,
+  "by_year": [
+    {
+      "year": "1900",
+      "count": 47,
+      "share_pct": 0.004
+    },
+    {
+      "year": "2020",
+      "count": 91620,
+      "share_pct": 7.443
+    },
+    {
+      "year": "2021",
+      "count": 103504,
+      "share_pct": 8.409
+    },
+    {
+      "year": "2022",
+      "count": 118394,
+      "share_pct": 9.619
+    },
+    {
+      "year": "2023",
+      "count": 119140,
+      "share_pct": 9.679
+    },
+    {
+      "year": "2024",
+      "count": 207016,
+      "share_pct": 16.818
+    },
+    {
+      "year": "2025",
+      "count": 342560,
+      "share_pct": 27.83
+    },
+    {
+      "year": "2026",
+      "count": 248182,
+      "share_pct": 20.163
+    },
+    {
+      "year": "2048",
+      "count": 427,
+      "share_pct": 0.035
+    }
+  ],
+  "by_month": [
+    {
+      "month": "1900-01",
+      "year": "1900",
+      "count": 47,
+      "mom_delta": null
+    },
+    {
+      "month": "2020-02",
+      "year": "2020",
+      "count": 6704,
+      "mom_delta": 6657
+    },
+    {
+      "month": "2020-03",
+      "year": "2020",
+      "count": 9717,
+      "mom_delta": 3013
+    },
+    {
+      "month": "2020-04",
+      "year": "2020",
+      "count": 4962,
+      "mom_delta": -4755
+    },
+    {
+      "month": "2020-05",
+      "year": "2020",
+      "count": 7181,
+      "mom_delta": 2219
+    },
+    {
+      "month": "2020-06",
+      "year": "2020",
+      "count": 9011,
+      "mom_delta": 1830
+    },
+    {
+      "month": "2020-07",
+      "year": "2020",
+      "count": 7820,
+      "mom_delta": -1191
+    },
+    {
+      "month": "2020-08",
+      "year": "2020",
+      "count": 7837,
+      "mom_delta": 17
+    },
+    {
+      "month": "2020-09",
+      "year": "2020",
+      "count": 9567,
+      "mom_delta": 1730
+    },
+    {
+      "month": "2020-10",
+      "year": "2020",
+      "count": 11340,
+      "mom_delta": 1773
+    },
+    {
+      "month": "2020-11",
+      "year": "2020",
+      "count": 9113,
+      "mom_delta": -2227
+    },
+    {
+      "month": "2020-12",
+      "year": "2020",
+      "count": 8368,
+      "mom_delta": -745
+    },
+    {
+      "month": "2021-01",
+      "year": "2021",
+      "count": 8325,
+      "mom_delta": -43
+    },
+    {
+      "month": "2021-02",
+      "year": "2021",
+      "count": 8151,
+      "mom_delta": -174
+    },
+    {
+      "month": "2021-03",
+      "year": "2021",
+      "count": 9315,
+      "mom_delta": 1164
+    },
+    {
+      "month": "2021-04",
+      "year": "2021",
+      "count": 7367,
+      "mom_delta": -1948
+    },
+    {
+      "month": "2021-05",
+      "year": "2021",
+      "count": 6284,
+      "mom_delta": -1083
+    },
+    {
+      "month": "2021-06",
+      "year": "2021",
+      "count": 8225,
+      "mom_delta": 1941
+    },
+    {
+      "month": "2021-07",
+      "year": "2021",
+      "count": 9181,
+      "mom_delta": 956
+    },
+    {
+      "month": "2021-08",
+      "year": "2021",
+      "count": 8355,
+      "mom_delta": -826
+    },
+    {
+      "month": "2021-09",
+      "year": "2021",
+      "count": 10209,
+      "mom_delta": 1854
+    },
+    {
+      "month": "2021-10",
+      "year": "2021",
+      "count": 10472,
+      "mom_delta": 263
+    },
+    {
+      "month": "2021-11",
+      "year": "2021",
+      "count": 9522,
+      "mom_delta": -950
+    },
+    {
+      "month": "2021-12",
+      "year": "2021",
+      "count": 8098,
+      "mom_delta": -1424
+    },
+    {
+      "month": "2022-01",
+      "year": "2022",
+      "count": 8381,
+      "mom_delta": 283
+    },
+    {
+      "month": "2022-02",
+      "year": "2022",
+      "count": 7544,
+      "mom_delta": -837
+    },
+    {
+      "month": "2022-03",
+      "year": "2022",
+      "count": 8653,
+      "mom_delta": 1109
+    },
+    {
+      "month": "2022-04",
+      "year": "2022",
+      "count": 6985,
+      "mom_delta": -1668
+    },
+    {
+      "month": "2022-05",
+      "year": "2022",
+      "count": 11896,
+      "mom_delta": 4911
+    },
+    {
+      "month": "2022-06",
+      "year": "2022",
+      "count": 11520,
+      "mom_delta": -376
+    },
+    {
+      "month": "2022-07",
+      "year": "2022",
+      "count": 11260,
+      "mom_delta": -260
+    },
+    {
+      "month": "2022-08",
+      "year": "2022",
+      "count": 11669,
+      "mom_delta": 409
+    },
+    {
+      "month": "2022-09",
+      "year": "2022",
+      "count": 11660,
+      "mom_delta": -9
+    },
+    {
+      "month": "2022-10",
+      "year": "2022",
+      "count": 10667,
+      "mom_delta": -993
+    },
+    {
+      "month": "2022-11",
+      "year": "2022",
+      "count": 8672,
+      "mom_delta": -1995
+    },
+    {
+      "month": "2022-12",
+      "year": "2022",
+      "count": 9487,
+      "mom_delta": 815
+    },
+    {
+      "month": "2023-01",
+      "year": "2023",
+      "count": 6999,
+      "mom_delta": -2488
+    },
+    {
+      "month": "2023-02",
+      "year": "2023",
+      "count": 7145,
+      "mom_delta": 146
+    },
+    {
+      "month": "2023-03",
+      "year": "2023",
+      "count": 8105,
+      "mom_delta": 960
+    },
+    {
+      "month": "2023-04",
+      "year": "2023",
+      "count": 5902,
+      "mom_delta": -2203
+    },
+    {
+      "month": "2023-05",
+      "year": "2023",
+      "count": 10182,
+      "mom_delta": 4280
+    },
+    {
+      "month": "2023-06",
+      "year": "2023",
+      "count": 10953,
+      "mom_delta": 771
+    },
+    {
+      "month": "2023-07",
+      "year": "2023",
+      "count": 12749,
+      "mom_delta": 1796
+    },
+    {
+      "month": "2023-08",
+      "year": "2023",
+      "count": 12584,
+      "mom_delta": -165
+    },
+    {
+      "month": "2023-09",
+      "year": "2023",
+      "count": 11556,
+      "mom_delta": -1028
+    },
+    {
+      "month": "2023-10",
+      "year": "2023",
+      "count": 11711,
+      "mom_delta": 155
+    },
+    {
+      "month": "2023-11",
+      "year": "2023",
+      "count": 11052,
+      "mom_delta": -659
+    },
+    {
+      "month": "2023-12",
+      "year": "2023",
+      "count": 10202,
+      "mom_delta": -850
+    },
+    {
+      "month": "2024-01",
+      "year": "2024",
+      "count": 11069,
+      "mom_delta": 867
+    },
+    {
+      "month": "2024-02",
+      "year": "2024",
+      "count": 12133,
+      "mom_delta": 1064
+    },
+    {
+      "month": "2024-03",
+      "year": "2024",
+      "count": 12092,
+      "mom_delta": -41
+    },
+    {
+      "month": "2024-04",
+      "year": "2024",
+      "count": 10953,
+      "mom_delta": -1139
+    },
+    {
+      "month": "2024-05",
+      "year": "2024",
+      "count": 17660,
+      "mom_delta": 6707
+    },
+    {
+      "month": "2024-06",
+      "year": "2024",
+      "count": 20345,
+      "mom_delta": 2685
+    },
+    {
+      "month": "2024-07",
+      "year": "2024",
+      "count": 22189,
+      "mom_delta": 1844
+    },
+    {
+      "month": "2024-08",
+      "year": "2024",
+      "count": 20935,
+      "mom_delta": -1254
+    },
+    {
+      "month": "2024-09",
+      "year": "2024",
+      "count": 18223,
+      "mom_delta": -2712
+    },
+    {
+      "month": "2024-10",
+      "year": "2024",
+      "count": 24094,
+      "mom_delta": 5871
+    },
+    {
+      "month": "2024-11",
+      "year": "2024",
+      "count": 18711,
+      "mom_delta": -5383
+    },
+    {
+      "month": "2024-12",
+      "year": "2024",
+      "count": 18612,
+      "mom_delta": -99
+    },
+    {
+      "month": "2025-01",
+      "year": "2025",
+      "count": 18702,
+      "mom_delta": 90
+    },
+    {
+      "month": "2025-02",
+      "year": "2025",
+      "count": 17957,
+      "mom_delta": -745
+    },
+    {
+      "month": "2025-03",
+      "year": "2025",
+      "count": 21366,
+      "mom_delta": 3409
+    },
+    {
+      "month": "2025-04",
+      "year": "2025",
+      "count": 21656,
+      "mom_delta": 290
+    },
+    {
+      "month": "2025-05",
+      "year": "2025",
+      "count": 26805,
+      "mom_delta": 5149
+    },
+    {
+      "month": "2025-06",
+      "year": "2025",
+      "count": 32158,
+      "mom_delta": 5353
+    },
+    {
+      "month": "2025-07",
+      "year": "2025",
+      "count": 34569,
+      "mom_delta": 2411
+    },
+    {
+      "month": "2025-08",
+      "year": "2025",
+      "count": 46548,
+      "mom_delta": 11979
+    },
+    {
+      "month": "2025-09",
+      "year": "2025",
+      "count": 33671,
+      "mom_delta": -12877
+    },
+    {
+      "month": "2025-10",
+      "year": "2025",
+      "count": 28897,
+      "mom_delta": -4774
+    },
+    {
+      "month": "2025-11",
+      "year": "2025",
+      "count": 27731,
+      "mom_delta": -1166
+    },
+    {
+      "month": "2025-12",
+      "year": "2025",
+      "count": 32500,
+      "mom_delta": 4769
+    },
+    {
+      "month": "2026-01",
+      "year": "2026",
+      "count": 26851,
+      "mom_delta": -5649
+    },
+    {
+      "month": "2026-02",
+      "year": "2026",
+      "count": 28305,
+      "mom_delta": 1454
+    },
+    {
+      "month": "2026-03",
+      "year": "2026",
+      "count": 36094,
+      "mom_delta": 7789
+    },
+    {
+      "month": "2026-04",
+      "year": "2026",
+      "count": 33646,
+      "mom_delta": -2448
+    },
+    {
+      "month": "2026-05",
+      "year": "2026",
+      "count": 35117,
+      "mom_delta": 1471
+    },
+    {
+      "month": "2026-06",
+      "year": "2026",
+      "count": 34606,
+      "mom_delta": -511
+    },
+    {
+      "month": "2026-07",
+      "year": "2026",
+      "count": 32854,
+      "mom_delta": -1752
+    },
+    {
+      "month": "2026-08",
+      "year": "2026",
+      "count": 20709,
+      "mom_delta": -12145
+    },
+    {
+      "month": "2048-02",
+      "year": "2048",
+      "count": 427,
+      "mom_delta": -20282
+    }
+  ]
+}
