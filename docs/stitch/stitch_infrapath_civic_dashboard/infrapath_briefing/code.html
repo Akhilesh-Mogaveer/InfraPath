@@ -1,0 +1,571 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InfraPath — Briefing · Mangaluru Municipal Corporation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F5E63',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#004F54',
+        'surface': '#FAF8F4',
+        'surface-subtle': '#F2F0ED',
+        'surface-card': '#FEFCF8',
+        'on-surface': '#1A1A17',
+        'on-surface-muted': '#6B6860',
+        'outline': '#E4E0D8',
+        'outline-strong': '#C8C6C3',
+        'risk-low': '#EFE6D2',
+        'risk-moderate': '#E8C77E',
+        'risk-elevated': '#E09A4F',
+        'risk-high': '#C9552E',
+        'risk-severe': '#8E1F1F',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full border-b border-outline bg-surface">
+    <div class="max-w-7xl mx-auto px-xl h-16 grid grid-cols-12 items-center gap-lg">
+      <!-- Left: Logo -->
+      <div class="col-span-3 flex items-center">
+        <a href="#" class="inline-flex items-center gap-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+          <svg class="w-5 h-5 text-on-surface" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="15" height="15" rx="2"></rect>
+            <path d="M6.5 13.5V9.5M10 13.5V6.5M13.5 13.5V11"></path>
+          </svg>
+          <span data-design-text-token="title-md" class="font-headline text-title-md font-medium tracking-tight">InfraPath</span>
+        </a>
+      </div>
+
+      <!-- Center: Primary Tabs -->
+      <nav aria-label="Primary sections" class="col-span-6 flex items-center justify-center h-full">
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="h-full flex items-center">
+          <div role="tablist" aria-label="Primary sections" class="flex items-center gap-xl h-full">
+            <button role="tab" id="tab-briefing" aria-selected="true" tabindex="0" class="h-full inline-flex items-center border-b-2 border-primary text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Briefing</span>
+            </button>
+            <button role="tab" id="tab-work-package" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Work package</span>
+            </button>
+            <button role="tab" id="tab-equity" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Equity</span>
+            </button>
+            <button role="tab" id="tab-ledger" aria-selected="false" tabindex="-1" class="h-full inline-flex items-center border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Ledger</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Role Switch -->
+      <div class="col-span-3 flex items-center justify-end">
+        <div class="inline-flex items-center gap-sm" role="group" aria-label="Perspective role">
+          <button type="button" data-role="citizen" class="role-btn px-sm py-xs rounded text-label-sm font-label text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Citizen</span>
+          </button>
+          <span class="text-outline select-none" aria-hidden="true">|</span>
+          <button type="button" data-role="engineer" class="role-btn px-sm py-xs rounded text-label-sm font-label text-on-surface-muted hover:text-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Engineer</span>
+          </button>
+          <span class="text-outline select-none" aria-hidden="true">|</span>
+          <button type="button" data-role="commissioner" aria-pressed="true" class="role-btn px-sm py-xs rounded text-label-sm font-label bg-surface-subtle text-on-surface font-medium whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Commissioner</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-xl flex flex-col gap-xl">
+
+    <!-- Page Title & Asset Filter -->
+    <section class="flex flex-wrap items-end justify-between gap-md">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          Pre-monsoon priority briefing
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+          Mangaluru City Corporation · FY 2026–27 · 60 wards · Ranked by composite risk and budget efficiency
+        </p>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <label for="asset-filter" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Asset class</label>
+        <select id="asset-filter" class="rounded border border-outline bg-surface-card text-on-surface font-label text-label-md py-xs pl-md pr-xl focus:border-primary focus:ring-0 transition-colors duration-state-change">
+          <option value="all">All assets (10)</option>
+          <option value="Drain">Drains (3)</option>
+          <option value="Road">Roads (2)</option>
+          <option value="Water">Water lines (2)</option>
+          <option value="Streetlight">Streetlights (1)</option>
+          <option value="Building">Buildings (2)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Three Calm Summary Areas (FT Editorial Grid) -->
+    <section aria-label="Briefing summary" class="grid grid-cols-3 border border-outline rounded bg-surface-card divide-x divide-outline">
+      <!-- Area 1: Budget Envelope -->
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Capital envelope</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹18.65 Cr</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">of ₹24.00 Cr</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface" style="width: 77.7%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">₹5.35 Cr unallocated reserve</span>
+      </div>
+
+      <!-- Area 2: Risk Distribution -->
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Queue risk profile</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">10 jobs</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">3 severe · 3 high</span>
+        </div>
+        <!-- Risk Spectrum Bar (Risk colors used strictly for risk) -->
+        <div class="w-full h-1.5 rounded-full overflow-hidden flex" aria-label="Risk distribution bar">
+          <div class="h-full bg-risk-severe" style="width: 30%" title="Severe: 3"></div>
+          <div class="h-full bg-risk-high" style="width: 30%" title="High: 3"></div>
+          <div class="h-full bg-risk-elevated" style="width: 20%" title="Elevated: 2"></div>
+          <div class="h-full bg-risk-moderate" style="width: 10%" title="Moderate: 1"></div>
+          <div class="h-full bg-risk-low" style="width: 10%" title="Low: 1"></div>
+        </div>
+        <div class="flex items-center gap-md text-label-sm font-label text-on-surface-muted tabular-nums">
+          <span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-sm bg-risk-severe"></span><span data-design-text-token="label-sm">Severe</span></span>
+          <span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-sm bg-risk-high"></span><span data-design-text-token="label-sm">High</span></span>
+          <span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-sm bg-risk-elevated"></span><span data-design-text-token="label-sm">Elevated</span></span>
+        </div>
+      </div>
+
+      <!-- Area 3: Tender Window -->
+      <div class="p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Monsoon tender lock</span>
+        <div class="flex items-baseline justify-between gap-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">18 days</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">22 Dec 2026</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden">
+          <div class="h-full bg-on-surface-muted" style="width: 64%"></div>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">6 jobs cleared for tender</span>
+      </div>
+    </section>
+
+    <!-- Primary Content: Single-line Ranked List + Click-to-Inspect Drawer -->
+    <section class="grid grid-cols-12 gap-lg items-start">
+
+      <!-- Left: Ranked Repair Jobs Table (8 cols) -->
+      <div class="col-span-8 flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-md">
+          <div class="flex items-baseline gap-md">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Ranked repair queue</h2>
+            <span id="selection-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">10 selected</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <button id="btn-export-selected" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-sm px-md py-xs rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change">
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13.5h10" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span id="btn-export-label" data-design-text-token="label-md">Export selected (10)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPONENT: table-selectable -->
+        <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="w-full border border-outline rounded bg-surface-card overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline bg-surface">
+                <th scope="col" class="py-sm pl-md pr-xs w-10">
+                  <input id="select-all-jobs" type="checkbox" checked aria-label="Select all repair jobs" class="w-4 h-4 rounded-sm border-outline-strong text-primary focus:ring-primary focus:ring-offset-0 bg-surface-card cursor-pointer">
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-10">
+                  <span data-design-text-token="label-sm">#</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                  <span data-design-text-token="label-sm">Repair job</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-24">
+                  <span data-design-text-token="label-sm">Asset</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-36">
+                  <span data-design-text-token="label-sm">Ward</span>
+                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase tracking-wider w-28">
+                  <span data-design-text-token="label-sm">Risk</span>
+                </th>
+                <th scope="col" class="py-sm pl-sm pr-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right w-24">
+                  <span data-design-text-token="label-sm">Cost</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="job-rows" class="divide-y divide-outline">
+              <!-- Populated cleanly via inline script -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Progressive Disclosure Inspection Panel (4 cols) -->
+      <aside data-component-id="drawer-right" data-component-type="drawer" data-component-variant="right" aria-labelledby="detail-title" class="col-span-4 border border-outline rounded bg-surface-card p-lg flex flex-col gap-lg sticky top-lg">
+        <header class="flex items-start justify-between gap-md pb-md border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <span id="detail-code" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider tabular-nums">Job #MNG-104 · Drain</span>
+            <h2 id="detail-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Kottara Chowki stormwater culvert</h2>
+          </div>
+        </header>
+
+        <!-- Risk & Budget Figures -->
+        <div class="grid grid-cols-2 gap-md pb-md border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Risk index</span>
+            <span id="detail-risk" class="inline-flex items-center gap-sm font-headline text-title-md text-on-surface tabular-nums">
+              <span id="detail-risk-swatch" class="w-2.5 h-2.5 rounded-sm bg-risk-severe inline-block"></span>
+              <span id="detail-risk-text" data-design-text-token="title-md">Severe · 92</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Estimated cost</span>
+            <span id="detail-cost" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">₹1.42 Cr</span>
+          </div>
+        </div>
+
+        <!-- Engineering & Ward Context -->
+        <dl class="flex flex-col gap-md text-body-sm">
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Ward</dt>
+            <dd id="detail-ward" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">Ward 16 · Derebail</dd>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Direct population impact</dt>
+            <dd id="detail-pop" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">18,400 residents</dd>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <dt data-design-text-token="body-sm" class="text-on-surface-muted">Failure window</dt>
+            <dd id="detail-window" data-design-text-token="body-sm" class="text-on-surface font-medium tabular-nums">June 2027 monsoon</dd>
+          </div>
+          <div class="flex flex-col gap-xs pt-sm border-t border-outline">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Engineering note</dt>
+            <dd id="detail-note" data-design-text-token="body-sm" class="text-on-surface leading-relaxed">
+              Box culvert soffit shows 38% rebar spalling and silted outfall; 2025 floodwater topped NH-66 approach for 14 hours.
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Actions (Deep Teal reserved exclusively for primary button & link) -->
+        <div class="flex flex-col gap-sm pt-md border-t border-outline">
+          <button id="btn-include" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center px-md py-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change">
+            <span id="btn-include-label" data-design-text-token="label-md">Include in work package</span>
+          </button>
+          <div class="flex items-center justify-between gap-sm">
+            <button id="btn-hold" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="flex-1 inline-flex items-center justify-center px-md py-sm rounded bg-surface border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Defer</span>
+            </button>
+            <a href="#" class="px-md py-sm font-label text-label-md text-primary hover:underline">
+              <span data-design-text-token="label-md">Site dossier</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <script>
+    const JOBS = [
+      {
+        id: 'MNG-104', rank: '01', title: 'Kottara Chowki stormwater culvert', asset: 'Drain',
+        ward: 'Ward 16 · Derebail', riskTier: 'Severe', riskScore: 92, riskBg: 'bg-risk-severe',
+        cost: '₹1.42 Cr', pop: '18,400 residents', window: 'June 2027 monsoon',
+        note: 'Box culvert soffit shows 38% rebar spalling and silted outfall; 2025 floodwater topped NH-66 approach for 14 hours.',
+        included: true
+      },
+      {
+        id: 'MNG-118', rank: '02', title: 'Bunder Wharf 300mm water main', asset: 'Water',
+        ward: 'Ward 44 · Bunder', riskTier: 'Severe', riskScore: 89, riskBg: 'bg-risk-severe',
+        cost: '₹64.0 L', pop: '24,100 residents', window: 'Immediate (45 days)',
+        note: 'Cast-iron trunk line exhibits 1.4 bar pressure drop and three joint leaks beneath dockside freight corridor.',
+        included: true
+      },
+      {
+        id: 'MNG-121', rank: '03', title: 'Padil railway underpass drainage', asset: 'Drain',
+        ward: 'Ward 51 · Alape', riskTier: 'Severe', riskScore: 86, riskBg: 'bg-risk-severe',
+        cost: '₹1.15 Cr', pop: '31,200 commuters', window: 'June 2027 monsoon',
+        note: 'Sump pump discharge line fractured; single heavy squall cuts ambulance access to Wenlock eastern catchment.',
+        included: true
+      },
+      {
+        id: 'MNG-132', rank: '04', title: 'Bejai–Kapikad arterial resurfacing', asset: 'Road',
+        ward: 'Ward 22 · Kadri', riskTier: 'High', riskScore: 81, riskBg: 'bg-risk-high',
+        cost: '₹2.10 Cr', pop: '27,800 residents', window: 'Q1 2027',
+        note: 'Sub-base alligator cracking along 1.8 km bus corridor; edge drop exceeds 75mm near KSRTC depot.',
+        included: true
+      },
+      {
+        id: 'MNG-145', rank: '05', title: 'Surathkal market roof truss', asset: 'Building',
+        ward: 'Ward 03 · Surathkal', riskTier: 'High', riskScore: 78, riskBg: 'bg-risk-high',
+        cost: '₹48.5 L', pop: '9,600 daily visitors', window: 'Pre-monsoon',
+        note: 'Coastal salt corrosion on 14 primary steel purlins; structural audit recommends bracing before May winds.',
+        included: true
+      },
+      {
+        id: 'MNG-153', rank: '06', title: 'Pumpwell Circle storm drain', asset: 'Drain',
+        ward: 'Ward 49 · Kankanady', riskTier: 'High', riskScore: 75, riskBg: 'bg-risk-high',
+        cost: '₹88.0 L', pop: '22,000 residents', window: 'June 2027 monsoon',
+        note: 'Retaining wallweep holes blocked along 240m channel; surcharge backs up into hospital service lane.',
+        included: false
+      },
+      {
+        id: 'MNG-160', rank: '07', title: 'Car Street high-mast LED array', asset: 'Streetlight',
+        ward: 'Ward 42 · Dongerkery', riskTier: 'Elevated', riskScore: 64, riskBg: 'bg-risk-elevated',
+        cost: '₹19.2 L', pop: '14,500 residents', window: 'Q2 2027',
+        note: 'Fourteen luminaire poles have corroded base flanges and intermittent feeder relay faults.',
+        included: false
+      },
+      {
+        id: 'MNG-168', rank: '08', title: 'Ullal–Thokkottu feeder road', asset: 'Road',
+        ward: 'Ward 58 · Jeppinamogaru', riskTier: 'Elevated', riskScore: 59, riskBg: 'bg-risk-elevated',
+        cost: '₹1.35 Cr', pop: '19,300 residents', window: 'Q2 2027',
+        note: 'Shoulder erosion along 900m stretch adjacent to Netravati approach embankment.',
+        included: false
+      },
+      {
+        id: 'MNG-174', rank: '09', title: 'Bendoorwell overhead tank valve', asset: 'Water',
+        ward: 'Ward 35 · Bendoor', riskTier: 'Moderate', riskScore: 44, riskBg: 'bg-risk-moderate',
+        cost: '₹14.8 L', pop: '11,200 residents', window: 'Q3 2027',
+        note: '400mm sluice gate spindle worn; manual throttling delays morning zone pressurisation by 35 minutes.',
+        included: false
+      },
+      {
+        id: 'MNG-182', rank: '10', title: 'Lalbagh ward office waterproofing', asset: 'Building',
+        ward: 'Ward 28 · Mannagudda', riskTier: 'Low', riskScore: 26, riskBg: 'bg-risk-low',
+        cost: '₹9.4 L', pop: '4,200 monthly visitors', window: 'Q4 2027',
+        note: 'Terrace parapet hairline cracks causing dampness in record room; no structural load impact.',
+        included: false
+      }
+    ];
+
+    let selectedId = 'MNG-104';
+    let activeAsset = 'all';
+    const exportSelectedIds = new Set(JOBS.map(j => j.id));
+
+    const tbody = document.getElementById('job-rows');
+    const filterEl = document.getElementById('asset-filter');
+    const selectAllEl = document.getElementById('select-all-jobs');
+    const selectionSummaryEl = document.getElementById('selection-summary');
+    const exportBtn = document.getElementById('btn-export-selected');
+    const exportLabelEl = document.getElementById('btn-export-label');
+
+    function updateSelectionUI(filtered) {
+      const visibleSelectedCount = filtered.filter(j => exportSelectedIds.has(j.id)).length;
+      const totalSelectedCount = exportSelectedIds.size;
+      selectAllEl.checked = filtered.length > 0 && visibleSelectedCount === filtered.length;
+      selectAllEl.indeterminate = visibleSelectedCount > 0 && visibleSelectedCount < filtered.length;
+      selectionSummaryEl.textContent = `${totalSelectedCount} selected`;
+      exportLabelEl.textContent = totalSelectedCount > 0 ? `Export selected (${totalSelectedCount})` : 'Select jobs to export';
+      exportBtn.disabled = totalSelectedCount === 0;
+      exportBtn.classList.toggle('opacity-40', totalSelectedCount === 0);
+      exportBtn.classList.toggle('cursor-not-allowed', totalSelectedCount === 0);
+    }
+
+    function renderRows() {
+      const filtered = activeAsset === 'all' ? JOBS : JOBS.filter(j => j.asset === activeAsset);
+      if (filtered.length && !filtered.some(j => j.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      tbody.innerHTML = filtered.map(job => {
+        const isSelected = job.id === selectedId;
+        const isChecked = exportSelectedIds.has(job.id);
+        return `
+          <tr
+            data-job-id="${job.id}"
+            aria-selected="${isSelected}"
+            class="${isSelected ? 'bg-surface-subtle' : 'hover:bg-surface-subtle'} cursor-pointer transition-colors duration-state-change"
+          >
+            <td class="py-sm pl-md pr-xs w-10">
+              <input
+                type="checkbox"
+                data-export-id="${job.id}"
+                ${isChecked ? 'checked' : ''}
+                aria-label="Select ${job.title} for export"
+                class="row-checkbox w-4 h-4 rounded-sm border-outline-strong text-primary focus:ring-primary focus:ring-offset-0 bg-surface-card cursor-pointer"
+              >
+            </td>
+            <td class="py-sm px-sm font-body text-body-md text-on-surface-muted tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-md">${job.rank}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-md text-on-surface ${isSelected ? 'font-medium' : ''} whitespace-nowrap">
+              <span data-design-text-token="body-md">${job.title}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+              <span data-design-text-token="body-sm">${job.asset}</span>
+            </td>
+            <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+              <span data-design-text-token="body-sm">${job.ward}</span>
+            </td>
+            <td class="py-sm px-sm whitespace-nowrap">
+              <span class="inline-flex items-center gap-sm font-label text-label-sm text-on-surface tabular-nums">
+                <span class="w-2.5 h-2.5 rounded-sm ${job.riskBg} inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">${job.riskTier} · ${job.riskScore}</span>
+              </span>
+            </td>
+            <td class="py-sm pl-sm pr-md font-body text-body-md text-on-surface text-right tabular-nums whitespace-nowrap">
+              <span data-design-text-token="body-md">${job.cost}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSelectionUI(filtered);
+
+      tbody.querySelectorAll('.row-checkbox').forEach(cb => {
+        cb.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.exportId;
+          if (e.target.checked) {
+            exportSelectedIds.add(id);
+          } else {
+            exportSelectedIds.delete(id);
+          }
+          updateSelectionUI(filtered);
+        });
+      });
+
+      tbody.querySelectorAll('tr').forEach(row => {
+        row.addEventListener('click', () => {
+          selectedId = row.dataset.jobId;
+          renderRows();
+          renderDetail();
+        });
+      });
+    }
+
+    selectAllEl.addEventListener('change', (e) => {
+      const filtered = activeAsset === 'all' ? JOBS : JOBS.filter(j => j.asset === activeAsset);
+      filtered.forEach(job => {
+        if (e.target.checked) {
+          exportSelectedIds.add(job.id);
+        } else {
+          exportSelectedIds.delete(job.id);
+        }
+      });
+      renderRows();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const count = exportSelectedIds.size;
+      if (count === 0) return;
+      exportLabelEl.textContent = `Prepared ${count} jobs`;
+      setTimeout(() => {
+        const filtered = activeAsset === 'all' ? JOBS : JOBS.filter(j => j.asset === activeAsset);
+        updateSelectionUI(filtered);
+      }, 2200);
+    });
+
+    function renderDetail() {
+      const job = JOBS.find(j => j.id === selectedId);
+      if (!job) return;
+      document.getElementById('detail-code').textContent = `Job #${job.id} · ${job.asset}`;
+      document.getElementById('detail-title').textContent = job.title;
+      document.getElementById('detail-risk-swatch').className = `w-2.5 h-2.5 rounded-sm ${job.riskBg} inline-block`;
+      document.getElementById('detail-risk-text').textContent = `${job.riskTier} · ${job.riskScore}`;
+      document.getElementById('detail-cost').textContent = job.cost;
+      document.getElementById('detail-ward').textContent = job.ward;
+      document.getElementById('detail-pop').textContent = job.pop;
+      document.getElementById('detail-window').textContent = job.window;
+      document.getElementById('detail-note').textContent = job.note;
+      document.getElementById('btn-include-label').textContent = job.included ? 'Included in work package' : 'Include in work package';
+    }
+
+    filterEl.addEventListener('change', (e) => {
+      activeAsset = e.target.value;
+      renderRows();
+      renderDetail();
+    });
+
+    document.getElementById('btn-include').addEventListener('click', () => {
+      const job = JOBS.find(j => j.id === selectedId);
+      if (job) {
+        job.included = !job.included;
+        renderDetail();
+      }
+    });
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(b => {
+          b.classList.remove('bg-surface-subtle', 'text-on-surface', 'font-medium');
+          b.classList.add('text-on-surface-muted');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('bg-surface-subtle', 'text-on-surface', 'font-medium');
+        btn.classList.remove('text-on-surface-muted');
+        btn.setAttribute('aria-pressed', 'true');
+      });
+    });
+
+    renderRows();
+    renderDetail();
+  </script>
+
+
+</body></html>

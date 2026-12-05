@@ -1,27 +1,53 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import type { QueueItem } from "../lib/api";
-import { crewDays, inr } from "../lib/format";
-import { ContribBar } from "./ContribBar";
+import { dateTime, inr } from "../lib/format";
 import { RiskBadge } from "./RiskBadge";
 import { Skel } from "./States";
 
+/** Hover or focus shows the ledger entry: reason, approver, who recorded it and when. */
 export function OverrideTag({ o }: { o: NonNullable<QueueItem["override"]> }) {
   return (
     <span className="group relative inline-flex">
-      <span tabIndex={0} className="text-2xs px-1.5 py-px rounded-sm border border-accent text-accent bg-accent-soft whitespace-nowrap">
-        Overridden {o.from_rank} → {o.to_rank}
+      <span tabIndex={0} aria-describedby={`tip-${o.id}`}
+        className="text-2xs px-1.5 py-px rounded-sm border border-accent text-accent bg-accent-soft whitespace-nowrap">
+        Overridden <span className="num">{o.from_rank} → {o.to_rank}</span>
       </span>
-      <span role="tooltip"
-        className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute z-30 left-0 top-5 w-64 bg-ink text-paper text-xs p-2.5 rounded-md">
+      <span role="tooltip" id={`tip-${o.id}`}
+        className="hidden group-hover:block group-focus-within:block absolute z-30 right-0 top-5 w-72 bg-ink text-paper text-xs p-2.5 rounded-md">
         <span className="block font-medium">“{o.reason}”</span>
-        <span className="block mt-1 opacity-75">{o.author}, approved by {o.approver}</span>
+        <span className="block mt-1 opacity-80">Approved by {o.approver}, recorded by {o.author}</span>
+        <span className="block opacity-80 num">{dateTime(o.created_at)} · {o.id} · policy v{o.policy_version}</span>
       </span>
     </span>
   );
 }
 
-export function QueueRow({ q, active, onOpen, onFocusRow }:
+/** At most two tags per row, in this order: Overridden, rain, Provisional. The cascade note lives in the panel. */
+function rowTags(q: QueueItem) {
+  const tags: React.ReactNode[] = [];
+  if (q.override) tags.push(<OverrideTag key="o" o={q.override} />);
+  if (q.escalated) tags.push(<RainTag key="r" q={q} />);
+  if (q.provisional) tags.push(<span key="p" className="text-2xs px-1.5 py-px rounded-sm border border-dashed border-ink-2 text-ink-2">Provisional asset</span>);
+  return tags.slice(0, 2);
+}
+
+/** F6: this job was lifted by the heavy-rain forecast for its zone. */
+export function RainTag({ q }: { q: Pick<QueueItem, "dry_rank" | "rank"> }) {
+  const up = q.dry_rank - q.rank;
+  return (
+    <span className="text-2xs px-1.5 py-px rounded-sm bg-f-monsoon/15 border border-f-monsoon text-ink whitespace-nowrap"
+      title={up > 0 ? `Rank ${q.dry_rank} without the rain forecast` : "Rain-sensitive asset in a zone with heavy rain forecast"}>
+      rain{up > 0 && <span className="num text-ink-2"> ↑{up}</span>}
+    </span>
+  );
+}
+
+/** Column layout shared by the header and every row: rank, job, zone, risk, cost. */
+const COLS = "grid grid-cols-[36px_minmax(0,1fr)_116px_92px_72px] items-center gap-x-3";
+
+/** One line per job; the reason, score working and evidence open in the inspection panel. */
+function QueueRow({ q, active, onOpen, onFocusRow }:
   { q: QueueItem; active: boolean; onOpen: () => void; onFocusRow?: () => void }) {
   return (
     <button
@@ -29,29 +55,29 @@ export function QueueRow({ q, active, onOpen, onFocusRow }:
       onClick={onOpen}
       onFocus={onFocusRow}
       aria-current={active || undefined}
-      className={`w-full text-left grid grid-cols-[36px_1fr] gap-x-2 px-3 py-2.5 border-b border-rule transition-colors ${
-        active ? "bg-accent-soft" : "hover:bg-paper-2"
+      title={q.reason}
+      className={`w-full text-left ${COLS} px-4 h-11 border-b border-rule transition-colors duration-100 ${
+        active ? "bg-paper-2 shadow-[inset_3px_0_0_var(--color-accent)]" : "hover:bg-paper-2"
       } focus-visible:outline-offset-[-2px]`}
     >
-      <span className="num text-lg font-medium text-ink leading-6 text-right pr-1">{q.rank}</span>
-      <span className="min-w-0">
-        <span className="flex items-baseline gap-2">
-          <span className="truncate font-medium">{q.name}</span>
-          <span className="ml-auto shrink-0"><RiskBadge priority={q.priority} rc={q.risk_class} /></span>
-        </span>
-        <span className="block text-sm text-ink-2 mt-0.5 line-clamp-2">{q.reason}</span>
-        <span className="flex items-end gap-3 mt-1.5">
-          <ContribBar c={q.contributions} className="flex-1" />
-          <span className="text-xs text-muted num whitespace-nowrap pb-px">{inr(q.cost_inr)} · {crewDays(q.crew_days)}</span>
-        </span>
-        {(q.override || q.provisional) && (
-          <span className="flex gap-2 mt-1.5">
-            {q.override && <OverrideTag o={q.override} />}
-            {q.provisional && <span className="text-2xs px-1.5 py-px rounded-sm border border-dashed border-ink-2 text-ink-2">Provisional asset</span>}
-          </span>
-        )}
+      <span className="num text-sm text-muted text-right">{q.rank}</span>
+      <span className="min-w-0 flex items-center gap-2">
+        <span className={`truncate text-sm ${active ? "font-medium" : ""}`}>{q.name}</span>
+        <span className="shrink-0 flex items-center gap-1.5">{rowTags(q)}</span>
       </span>
+      <span className="truncate text-[13px] text-muted">{q.zone_name}</span>
+      <span><RiskBadge index={q.index} rc={q.risk_class} /></span>
+      <span className="num text-sm text-right whitespace-nowrap">{inr(q.cost_inr)}</span>
     </button>
+  );
+}
+
+/** Column labels for the queue; the list below keeps its own list semantics. */
+export function QueueHead() {
+  return (
+    <div aria-hidden className={`${COLS} px-4 py-2 border-b border-rule bg-paper text-xs text-muted`}>
+      <span className="text-right">#</span><span>Job</span><span>Zone</span><span>Risk</span><span className="text-right">Cost</span>
+    </div>
   );
 }
 
@@ -71,9 +97,8 @@ export function Queue({ items, loading, selected, onOpen }:
     return (
       <ol aria-busy className="flex flex-col">
         {Array.from({ length: 8 }).map((_, i) => (
-          <li key={i} className="grid grid-cols-[36px_1fr] gap-x-2 px-3 py-3 border-b border-rule">
-            <Skel w={18} h={18} className="justify-self-end" />
-            <span className="flex flex-col gap-1.5"><Skel w="70%" h={14} /><Skel w="95%" h={11} /><Skel w="100%" h={6} /></span>
+          <li key={i} className={`${COLS} px-4 h-11 border-b border-rule`}>
+            <Skel w={18} h={14} className="justify-self-end" /><Skel w="80%" h={14} /><Skel w="70%" h={12} /><Skel w={60} h={12} /><Skel w={50} h={12} />
           </li>
         ))}
       </ol>

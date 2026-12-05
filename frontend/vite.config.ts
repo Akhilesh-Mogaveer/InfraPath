@@ -10,5 +10,7 @@ export default defineConfig({
   preview: { port: 4173, proxy: { "/api": { target: API, changeOrigin: true } } },
   // MapLibre 6 loads its worker relative to its own module URL; pre-bundling breaks that path.
   optimizeDeps: { exclude: ["maplibre-gl"] },
+  // the MapLibre worker is an ES module with imports (see src/lib/maplibre.ts)
+  worker: { format: "es" },
   build: { chunkSizeWarningLimit: 1600 },
 });

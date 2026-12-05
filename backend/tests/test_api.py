@@ -35,7 +35,10 @@ def test_demo_script(client):
     # 4. rain
     s = client.post("/api/demo/rain", json={"on": True}).json()
     assert s["rain"]["active"] and s["drains_escalated"] > 0
-    assert client.get("/api/queue?limit=1").json()["items"][0]["asset_id"] == "D-14"
+    # D-14 tops the computed order; the seeded OVR-0001 keeps R-1890 first in the final order
+    top = client.get("/api/queue?limit=2").json()["items"]
+    assert top[0]["asset_id"] == "R-1890" and top[0]["override"]["id"] == "OVR-0001"
+    assert top[1]["asset_id"] == "D-14" and top[1]["computed_rank"] == 1
     sim = client.get("/api/assets/D-14/simulate?days=15").json()
     assert sim["at"]["risk_class"] == 4
     # 5. equity
@@ -46,10 +49,10 @@ def test_demo_script(client):
     assert p["totals"]["cost_inr"] <= 1500000 and p["multiplier"] > 1
     # 7. override needs a reason
     target = p["selected"][-1]["asset_id"]
-    bad = client.post("/api/overrides", json={"asset_id": target, "to_rank": 2, "reason": "short", "approver": "Commissioner"})
+    bad = client.post("/api/overrides", json={"asset_id": target, "to_rank": 2, "reason": "short", "approver": "Commissioner", "actor_role": "engineer"})
     assert bad.status_code == 422
     ok = client.post("/api/overrides", json={"asset_id": target, "to_rank": 2,
-                                             "reason": "Access road for the school reopening on Monday", "approver": "Executive Engineer (Roads)"})
+                                             "reason": "Access road for the school reopening on Monday", "approver": "Executive Engineer", "actor_role": "engineer"})
     assert ok.status_code == 200 and ok.json()["rank"] == 2
     assert client.get("/api/overrides").json()["items"][0]["reason"].startswith("Access road")
     # 8. PDF
@@ -60,7 +63,7 @@ def test_demo_script(client):
     assert client.post("/api/demo/reset").json()["ok"]
     assert time.perf_counter() - t < 3
     # back to the one seeded override
-    assert [o["reason"] for o in client.get("/api/overrides").json()["items"]] == ["Moved up for Dasara procession route"]
+    assert [o["reason"] for o in client.get("/api/overrides").json()["items"]] == ["Moved up for the Dasara procession route on Saturday"]
 
 
 def test_policy_versioning(client):

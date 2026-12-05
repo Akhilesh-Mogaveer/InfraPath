@@ -1,20 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
-import { ImageOff, X } from "lucide-react";
+import { ChevronRight, ImageOff, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { api, type ReportView } from "../lib/api";
+import { api, type ReportView, type SubFactor } from "../lib/api";
 import { CATEGORY_LABEL, TRUST_LABEL, ago, crewDays, dateTime, inr, int } from "../lib/format";
 import { useUI } from "../lib/store";
+import { ScoreCalc } from "./Calcs";
 import { ContribBar, ContribLegend } from "./ContribBar";
+import { HowButton } from "./LiveCalc";
 import { DelaySimulator } from "./DelaySimulator";
-import { OverrideTag } from "./Queue";
+import { OverrideForm } from "./OverrideForm";
+import { OverrideTag, RainTag } from "./Queue";
 import { RiskBadge } from "./RiskBadge";
 import { ErrorNote, Skel } from "./States";
 
 
-function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+function Section({ title, children, aside, sid }: { title: string; children: React.ReactNode; aside?: React.ReactNode; sid?: string }) {
   return (
-    <section className="px-5 py-4 border-t border-rule">
+    <section data-section={sid} className="px-5 py-4 border-t border-rule">
       <div className="flex items-baseline justify-between mb-2.5">
         <h3 className="text-sm font-semibold">{title}</h3>
         {aside}
@@ -24,11 +27,53 @@ function Section({ title, children, aside }: { title: string; children: React.Re
   );
 }
 
+/** A section that starts closed: detail for whoever wants it, out of the way for everyone else. */
+function Fold({ title, children, open, onToggle, aside, sid }:
+  { title: string; children: React.ReactNode; sid?: string; open?: boolean; onToggle?: (o: boolean) => void; aside?: React.ReactNode }) {
+  return (
+    <details data-section={sid} open={open} onToggle={(e) => onToggle?.((e.currentTarget as HTMLDetailsElement).open)}
+      className="group/fold border-t border-rule">
+      <summary className="px-5 py-3.5 flex items-baseline gap-2 cursor-pointer list-none hover:bg-paper-2 [&::-webkit-details-marker]:hidden">
+        <ChevronRight size={14} aria-hidden className="self-center text-muted transition-transform group-open/fold:rotate-90" />
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {aside && <span className="ml-auto text-xs text-muted">{aside}</span>}
+      </summary>
+      <div className="px-5 pb-4">{children}</div>
+    </details>
+  );
+}
+
 function Term({ k, v, note }: { k: React.ReactNode; v: string; note?: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[1fr_auto] gap-x-3 py-1.5 border-b border-rule last:border-b-0">
       <span className="text-sm">{k}{note && <span className="block text-xs text-muted">{note}</span>}</span>
       <span className="num text-sm font-medium text-right">{v}</span>
+    </div>
+  );
+}
+
+/** PoF or CoF broken into the points each sub-factor adds (both scales start at 1). */
+function SubFactors({ title, total, items }: { title: React.ReactNode; total: number; items: SubFactor[] }) {
+  const max = Math.max(...items.map((f) => f.points), 0.01);
+  return (
+    <div className="py-2 border-b border-rule">
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm">{title}</span>
+        <span className="num text-sm font-medium">{total.toFixed(2)} / 5</span>
+      </div>
+      <ul className="mt-1.5 flex flex-col gap-1">
+        {items.map((f) => (
+          <li key={f.key} className="grid grid-cols-[minmax(0,1fr)_64px_44px] gap-x-2 items-center text-xs">
+            <span className={`truncate ${f.key === "cascade" ? "font-medium text-ink" : "text-ink-2"}`} title={`${f.label}: ${f.detail}`}>
+              {f.label} <span className="text-muted">· {f.detail}</span>
+            </span>
+            <span className="h-1.5 bg-paper-2 rounded-[1px] overflow-hidden" aria-hidden>
+              <span className={`block h-full ${f.key === "cascade" ? "bg-accent" : "bg-ink-2"}`} style={{ width: `${(f.points / max) * 100}%` }} />
+            </span>
+            <span className="num text-right text-ink">+{f.points.toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -73,59 +118,17 @@ function ReportRow({ r }: { r: ReportView }) {
   );
 }
 
-function OverrideForm({ assetId, rank, queueSize }: { assetId: string; rank: number; queueSize: number }) {
-  const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity });
-  const role = useUI((s) => s.role);
-  const qc = useQueryClient();
-  const [to, setTo] = useState(Math.max(1, rank - 5));
-  const [reason, setReason] = useState("");
-  const [approver, setApprover] = useState("");
-  const m = useMutation({
-    mutationFn: () => api.addOverride({ asset_id: assetId, to_rank: to, reason, approver, author: role === "commissioner" ? "Commissioner" : "Engineer" }),
-    onSuccess: () => { setReason(""); qc.invalidateQueries(); },
-  });
-  const valid = reason.trim().length >= 15 && approver && to !== rank && to >= 1;
-  return (
-    <form onSubmit={(e) => { e.preventDefault(); if (valid) m.mutate(); }} className="flex flex-col gap-3">
-      <div className="grid grid-cols-[auto_1fr] gap-3 items-center">
-        <label htmlFor="ov-rank" className="text-sm">Move from rank <span className="num font-medium">{rank}</span> to</label>
-        <input id="ov-rank" type="number" min={1} max={queueSize} value={to} onChange={(e) => setTo(+e.target.value)}
-          className="num w-24 px-2 py-1 border border-rule-2 rounded-sm bg-card" />
-      </div>
-      <div>
-        <label htmlFor="ov-reason" className="text-sm block mb-1">Reason, recorded in the ledger</label>
-        <textarea id="ov-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500}
-          placeholder="For example: on the Dasara procession route"
-          className="w-full px-2 py-1.5 border border-rule-2 rounded-sm bg-card text-sm" aria-describedby="ov-count" />
-        <span id="ov-count" className={`text-xs num ${reason.trim().length >= 15 ? "text-muted" : "text-ink-2"}`}>
-          {reason.trim().length < 15 ? `${15 - reason.trim().length} more characters needed` : `${reason.trim().length} characters`}
-        </span>
-      </div>
-      <div>
-        <label htmlFor="ov-appr" className="text-sm block mb-1">Approver</label>
-        <select id="ov-appr" value={approver} onChange={(e) => setApprover(e.target.value)}
-          className="w-full px-2 py-1.5 border border-rule-2 rounded-sm bg-card text-sm">
-          <option value="">Choose who approves this change</option>
-          {meta.data?.approvers.map((a) => <option key={a}>{a}</option>)}
-        </select>
-      </div>
-      {m.isError && <p role="alert" className="text-sm text-warn">{(m.error as Error).message}</p>}
-      {m.isSuccess && <p role="status" className="text-sm text-ok">Override recorded. Now at rank <span className="num">{m.data.rank}</span>.</p>}
-      <button disabled={!valid || m.isPending}
-        className="self-start px-3 py-1.5 rounded-sm bg-ink text-paper text-sm font-medium disabled:opacity-40">
-        {m.isPending ? "Recording…" : "Record override"}
-      </button>
-    </form>
-  );
-}
-
 export function AssetPanel({ id, onClose }: { id: string; onClose: () => void }) {
+  const [howOpen, setHowOpen] = useState(false);
   const detail = useQuery({ queryKey: ["asset", id], queryFn: () => api.asset(id) });
   const explain = useQuery({ queryKey: ["explain", id], queryFn: () => api.explain(id) });
   const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta, staleTime: Infinity });
   const role = useUI((s) => s.role);
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [ovOpen, setOvOpen] = useState(false);
+  const ovRef = useRef<HTMLDivElement>(null);
+  const openOverride = () => { setOvOpen(true); requestAnimationFrame(() => ovRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -138,17 +141,36 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
 
   const d = detail.data;
   const x = explain.data;
+
+  // Guide links add ?section=delay (or why, how, evidence, record, override): open that part and bring it into view.
+  const panelRef = useRef<HTMLElement>(null);
+  const jumped = useRef<string | null>(null);
+  useEffect(() => {
+    const sid = new URLSearchParams(window.location.search).get("section");
+    if (!sid || !d || !x || jumped.current === id) return;
+    jumped.current = id;
+    if (sid === "override") setOvOpen(true);
+    requestAnimationFrame(() => {
+      const el = panelRef.current?.querySelector<HTMLElement>(`[data-section="${CSS.escape(sid)}"]`);
+      if (!el) return;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      el.classList.add("section-flash");
+      window.setTimeout(() => el.classList.remove("section-flash"), 1800);
+    });
+  }, [id, d, x, reduce]);
   const a = d?.asset;
   return (
     <motion.aside
       key="panel"
+      ref={panelRef}
       role="dialog"
       aria-label={d ? `${d.name}: why this, why now` : "Asset detail"}
-      initial={reduce ? false : { x: 40, opacity: 0 }}
+      initial={reduce ? false : { y: 8, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      exit={reduce ? { opacity: 0 } : { x: 40, opacity: 0 }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
       transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-      className="absolute inset-y-0 right-0 w-[520px] max-w-full bg-card border-l border-rule-2 z-20 flex flex-col"
+      className="flex-1 min-h-0 bg-card border border-rule rounded-md flex flex-col overflow-hidden"
     >
       <header className="px-5 pt-4 pb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -165,47 +187,62 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
           <>
             <div className="px-5 pb-4">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <RiskBadge priority={d.priority} rc={d.risk_class} size="lg" />
+                <RiskBadge index={d.index} rc={d.risk_class} size="lg" />
                 {d.rank ? (
                   <span className="text-sm">Rank <span className="num font-semibold">{d.rank}</span> of <span className="num">{int(d.queue_size)}</span></span>
                 ) : (
                   <span className="text-sm text-muted">Not in the maintenance queue</span>
                 )}
                 {d.override && <OverrideTag o={d.override} />}
+                {d.escalated && d.rank && <RainTag q={{ rank: d.rank, dry_rank: d.dry_rank ?? d.rank }} />}
                 {a.provisional && <span className="text-2xs px-1.5 py-px rounded-sm border border-dashed border-ink-2">Provisional asset, created from a citizen report</span>}
               </div>
               <p className="text-md mt-3 leading-6">{d.reason}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                <span><span className="text-muted">Job </span>{a.job}</span>
+                <span className="num"><span className="text-muted">Estimate </span>{inr(a.cost_inr)}, {crewDays(a.crew_days)}</span>
+                {role !== "citizen" && d.rank && (
+                  <button type="button" onClick={openOverride}
+                    className="ml-auto px-3 py-1.5 rounded-sm border border-ink text-sm font-medium hover:bg-paper-2">Override rank</button>
+                )}
+              </div>
             </div>
 
-            <Section title="Why this, why now" aside={x && <span className="text-xs text-muted">weights v{x.weights_version}</span>}>
+            <Section sid="why" title="Why this, why now" aside={<HowButton onClick={() => setHowOpen(true)} />}>
+              <ScoreCalc id={id} open={howOpen} onClose={() => setHowOpen(false)} />
               <ContribBar c={d.contributions} height={10} />
               <ContribLegend c={d.contributions} className="mt-2" />
               {x ? (
-                <div className="mt-3">
-                  <Term k="Likelihood of failure (PoF)" v={`${x.terms.PoF.toFixed(2)} / 5`}
-                    note={`condition ${a.condition}/100, ${d.age_years} yrs of ${a.design_life_years}-yr life, inspected ${int(a.last_inspection_days)} days ago, ${a.past_failures} past failures`} />
-                  <Term k="Consequence of failure (CoF)" v={`${x.terms.CoF.toFixed(2)} / 5`}
-                    note={[
-                      a.flood_zone && `in ${a.flood_name ?? "a flood zone"}`,
-                      x.sensitive.kind && `${x.sensitive.distance_m} m from ${x.sensitive.name ?? x.sensitive.kind}`,
-                      `serves about ${int(Math.round(a.population_served / 100) * 100)} residents`,
-                    ].filter(Boolean).join(", ")} />
+                <details data-section="how" className="mt-3 group/how">
+                  <summary className="text-sm text-accent cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <span className="group-open/how:hidden">How this score is worked out</span>
+                    <span className="hidden group-open/how:inline">Hide the working</span>
+                  </summary>
+                  <p className="text-xs text-muted mt-2 num">
+                    Priority {x.priority.toFixed(1)} of a possible {x.max_priority.toFixed(0)} = PoF {x.terms.PoF.toFixed(2)} × CoF {x.terms.CoF.toFixed(2)} × {x.terms.evidence_factor.toFixed(2)} × {x.terms.monsoon_factor.toFixed(2)} × {x.terms.equity_factor.toFixed(2)}
+                  </p>
+                  <div className="mt-3">
+                  <SubFactors title="Likelihood of failure (PoF)" total={x.terms.PoF} items={x.factors.pof} />
+                  <SubFactors title="Consequence of failure (CoF)" total={x.terms.CoF} items={x.factors.cof} />
                   <Term k={<>Evidence E <span className="text-muted">× w<sub>e</sub> {x.terms.w_e}</span></>} v={`${x.terms.E.toFixed(2)} → ×${x.terms.evidence_factor.toFixed(2)}`} />
-                  <Term k={<>Monsoon delay risk D <span className="text-muted">× w<sub>d</sub> {x.terms.w_d}</span></>} v={`${x.terms.D.toFixed(2)} → ×${x.terms.monsoon_factor.toFixed(2)}`} />
+                  <Term k={<>Monsoon delay risk D <span className="text-muted">× w<sub>d</sub> {x.terms.w_d}</span></>} v={`${x.terms.D.toFixed(2)} → ×${x.terms.monsoon_factor.toFixed(2)}`}
+                    note={x.D_explain ? <>{x.rain.zone}: {x.D_explain}</> : undefined} />
                   <Term k={<>Equity boost Q <span className="text-muted">× w<sub>q</sub> {x.terms.w_q}</span></>} v={`${x.terms.Q.toFixed(2)} → ×${x.terms.equity_factor.toFixed(2)}`} />
                   <p className="text-xs text-muted mt-2 num">
-                    {x.terms.PoF.toFixed(2)} × {x.terms.CoF.toFixed(2)} × {x.terms.evidence_factor.toFixed(2)} × {x.terms.monsoon_factor.toFixed(2)} × {x.terms.equity_factor.toFixed(2)} = {x.priority.toFixed(1)}
+                    {x.terms.PoF.toFixed(2)} × {x.terms.CoF.toFixed(2)} × {x.terms.evidence_factor.toFixed(2)} × {x.terms.monsoon_factor.toFixed(2)} × {x.terms.equity_factor.toFixed(2)} = {x.priority.toFixed(1)};{" "}
+                    {x.priority.toFixed(1)} ÷ {x.max_priority.toFixed(0)} × 100 = index {x.index}
                   </p>
-                </div>
-              ) : <Skel h={120} className="mt-3" />}
+                  </div>
+                </details>
+              ) : <Skel h={60} className="mt-3" />}
             </Section>
 
-            <Section title="Cost of delay">
+            <Section sid="delay" title="Cost of delay">
               {meta.data && <DelaySimulator assetId={id} breaks={meta.data.risk_breaks} />}
             </Section>
 
-            <Section title="Citizen evidence"
-              aside={d.cases.length > 0 && <span className="text-xs text-muted num">{d.cases.map((c) => c.id).join(", ")}</span>}>
+            <Fold sid="evidence" title="Citizen evidence"
+              aside={<span className="num">{d.reports.length ? `${d.reports.length} report${d.reports.length === 1 ? "" : "s"}` : "none"}</span>}>
               {d.cases.length === 0 ? (
                 <p className="text-sm text-ink-2">No citizen reports. Ranked on condition and consequence alone.</p>
               ) : (
@@ -221,9 +258,9 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
                   {d.reports.length > 12 && <p className="text-xs text-muted mt-2">and {d.reports.length - 12} more reports</p>}
                 </>
               )}
-            </Section>
+            </Fold>
 
-            <Section title="Asset record">
+            <Fold sid="record" title="Asset record">
               <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                 {[
                   ["Job", a.job],
@@ -240,12 +277,14 @@ export function AssetPanel({ id, onClose }: { id: string; onClose: () => void })
                   <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="num">{v}</dd></div>
                 ))}
               </dl>
-            </Section>
+            </Fold>
 
             {role !== "citizen" && d.rank && (
-              <Section title="Override rank">
-                <OverrideForm assetId={id} rank={d.rank} queueSize={d.queue_size} />
-              </Section>
+              <div ref={ovRef}>
+                <Fold sid="override" title="Override rank" open={ovOpen} onToggle={setOvOpen}>
+                  <OverrideForm t={{ assetId: id, name: d.name, rank: d.rank, queueSize: d.queue_size, index: d.index, riskClass: d.risk_class }} />
+                </Fold>
+              </div>
             )}
             <div className="h-6" />
           </>

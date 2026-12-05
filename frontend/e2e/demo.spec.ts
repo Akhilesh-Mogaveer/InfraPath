@@ -2,6 +2,7 @@
  * The 3-minute demo script, end to end. Also writes the pitch screenshots to /docs/screens.
  * Needs the backend (port 8000) and frontend (port 5173) running: `npm run dev` at the repo root.
  */
+import { signIn } from "./session";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,6 +35,7 @@ test("demo script", async ({ browser, request }) => {
   test.setTimeout(240_000);
   // 1. Briefing loads fast, in demo mode with the monsoon scenario on
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await signIn(ctx);
   const page = await ctx.newPage();
   const errors = watchConsole(page);
   const t0 = Date.now();
@@ -43,14 +45,15 @@ test("demo script", async ({ browser, request }) => {
   const loadMs = Date.now() - t0;
   console.log(`Briefing queue visible in ${loadMs} ms`);
   expect(loadMs).toBeLessThan(5000);
-  await expect(page.getByText("Heavy rain forecast", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Simulated forecast" })).toBeVisible();
   const rows = queueList.locator("button[data-row]");
-  await expect(rows.first()).toContainText("D-14");
+  await expect(rows.nth(1)).toContainText("D-14"); // R-1890 holds rank 1 by the seeded OVR-0001
   await mapIdle(page);
   await shot(page, "01-briefing");
 
   // 2. Citizen report at Pumpwell, mobile
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await signIn(mob);
   const cp = await mob.newPage();
   const cerr = watchConsole(cp);
   await cp.goto("/report");
@@ -83,7 +86,7 @@ test("demo script", async ({ browser, request }) => {
   await page.reload();
   await rows.first().click();
   await expect(page.getByRole("dialog").getByText("Why this, why now")).toBeVisible();
-  await expect(rows.nth(5)).toBeInViewport();
+  await expect(rows.nth(3)).toBeInViewport();
   await page.waitForTimeout(1300);
   await shot(page, "02-asset-panel");
   await page.keyboard.press("Escape");
@@ -96,16 +99,16 @@ test("demo script", async ({ browser, request }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // 4. Rain: off, the Kottara road leads; on, D-14 climbs to #1
+  // 4. Rain: off, the Kottara road leads; on, D-14 tops the computed order (2nd in the final order, behind OVR-0001)
   await page.keyboard.press("d");
   await page.getByLabel("Simulate heavy rain").uncheck();
-  await expect(page.getByText("Heavy rain forecast", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Simulated forecast" })).toHaveCount(0);
   await expect(rows.first()).not.toContainText("D-14");
   await page.getByLabel("Simulate heavy rain").check();
-  await expect(page.getByText("Heavy rain forecast", { exact: true })).toBeVisible();
-  await expect(rows.first()).toContainText("D-14");
+  await expect(page.getByRole("status").filter({ hasText: "Simulated forecast" })).toBeVisible();
+  await expect(rows.nth(1)).toContainText("D-14");
   await page.keyboard.press("d");
-  await rows.first().click();
+  await rows.nth(1).click();
   const slider = page.locator("#delay");
   await expect(slider).toBeVisible();
   await slider.focus();
@@ -131,7 +134,7 @@ test("demo script", async ({ browser, request }) => {
   await page.getByLabel("Most any one zone can take").fill("40");
   await page.getByRole("button", { name: "Compute package" }).click();
   await expect(page.getByText(/more risk removed than funding complaints/)).toBeVisible();
-  const mult = await page.locator("aside p.text-3xl").innerText();
+  const mult = await page.getByTestId("multiplier").innerText();
   console.log(`Multiplier vs FCFS: ${mult}`);
   expect(parseFloat(mult)).toBeGreaterThan(1);
   const share = await page.getByText(/Largest zone share/).innerText();
@@ -144,22 +147,27 @@ test("demo script", async ({ browser, request }) => {
 
   // 7. Override with a reason
   await page.getByRole("link", { name: "Briefing" }).click();
+  await page.getByRole("button", { name: /^Show more jobs/ }).click();
   await rows.nth(9).click();
   const dlg = page.getByRole("dialog");
-  await dlg.getByLabel(/Move from rank/).fill("2");
+  await dlg.getByRole("button", { name: "Override rank", exact: true }).click();
+  await dlg.getByLabel("New rank").fill("2");
   await dlg.getByLabel("Reason, recorded in the ledger").fill("short");
-  await expect(dlg.getByRole("button", { name: "Record override" })).toBeDisabled();
-  await dlg.getByLabel("Reason, recorded in the ledger").fill("Access road for the school reopening on Monday");
-  await dlg.getByLabel("Approver").selectOption("Executive Engineer (Roads)");
   await dlg.getByRole("button", { name: "Record override" }).click();
-  await expect(dlg.getByText(/Override recorded/)).toBeVisible();
+  await expect(dlg.getByText(/more characters needed/)).toBeVisible();
+  await dlg.getByLabel("Reason, recorded in the ledger").fill("Access road for the school reopening on Monday");
+  await dlg.getByLabel("Approver").selectOption("Executive Engineer");
+  await dlg.getByRole("button", { name: "Record override" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Audit record OVR-\d{4} created\./ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(rows.nth(1).getByText(/Overridden/)).toBeVisible();
   await page.getByRole("link", { name: "Policy & ledger" }).click();
+  await page.getByRole("tab", { name: /Override ledger/ }).click();
   const ledger = page.locator("table").last();
   await expect(ledger.getByText("“Access road for the school reopening on Monday”")).toBeVisible();
-  await expect(ledger.getByText("“Moved up for Dasara procession route”")).toBeVisible();
+  await expect(ledger.getByText("“Moved up for the Dasara procession route on Saturday”")).toBeVisible();
   // live preview before saving
+  await page.getByRole("tab", { name: "Weights" }).click();
   await page.getByLabel("Equity", { exact: true }).focus();
   await page.keyboard.press("Home");
   await expect(page.getByText(/jobs? change rank/)).toBeVisible();
@@ -181,8 +189,10 @@ test("demo script", async ({ browser, request }) => {
   const resetMs = Date.now() - r0;
   console.log(`Reset round-trip ${resetMs} ms`);
   expect(resetMs).toBeLessThan(3000);
+  await page.keyboard.press("d");
+  await page.getByRole("tab", { name: /Override ledger/ }).click();
   await expect(ledger.getByText("“Access road for the school reopening on Monday”")).toHaveCount(0);
-  await expect(ledger.getByText("“Moved up for Dasara procession route”")).toBeVisible();
+  await expect(ledger.getByText("“Moved up for the Dasara procession route on Saturday”")).toBeVisible();
 
   expect(errors, `console errors: ${errors.join("\n")}`).toEqual([]);
   expect(cerr, `citizen console errors: ${cerr.join("\n")}`).toEqual([]);

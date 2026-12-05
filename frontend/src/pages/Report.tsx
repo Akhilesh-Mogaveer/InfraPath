@@ -106,7 +106,7 @@ export function ReportPage() {
             <div className="flex flex-wrap gap-2">
               {CATS.map((c) => (
                 <label key={c} className={`px-3 py-2 rounded-[5px] border cursor-pointer select-none text-[15px] ${
-                  cat === c ? "bg-ink text-paper border-ink" : "bg-card border-rule-2 hover:border-ink-2"} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent`}>
+                  cat === c ? "bg-accent text-white border-accent" : "bg-card border-rule-2 hover:border-ink-2"} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent`}>
                   <input type="radio" name="cat" value={c} checked={cat === c} onChange={() => setCat(c)} className="sr-only" />
                   {CATEGORY_LABEL[c]}
                 </label>
@@ -135,7 +135,7 @@ export function ReportPage() {
               className="w-full px-3 py-2 border border-rule-2 rounded-sm bg-card text-[16px]" />
           </div>
           {submit.isError && <p role="alert" className="text-warn">{(submit.error as Error).message}</p>}
-          <button disabled={submit.isPending} className="w-full py-3.5 rounded-md bg-ink text-paper text-[17px] font-medium disabled:opacity-50">
+          <button disabled={submit.isPending} className="w-full py-3.5 rounded-md bg-accent text-white hover:bg-accent-2 text-[17px] font-medium disabled:opacity-50">
             {submit.isPending ? "Sending report…" : "Send report"}
           </button>
           <p className="text-sm text-muted -mt-1">Your name and phone are not collected. The tracker shows the case, never who reported it.</p>
@@ -168,7 +168,7 @@ function Result({ r, onAgain }: { r: SubmitResult; onAgain: () => void }) {
           </div>
           <div className="px-4 py-3 border-l border-rule">
             <dt className="text-xs text-muted">Priority</dt>
-            <dd className="mt-1.5"><RiskBadge priority={r.priority} rc={r.risk_class} /></dd>
+            <dd className="mt-1.5"><RiskBadge index={r.index} rc={r.risk_class} /></dd>
           </div>
         </dl>
         <div className="px-4 py-3 border-t border-rule">
@@ -198,7 +198,7 @@ function Result({ r, onAgain }: { r: SubmitResult; onAgain: () => void }) {
       </section>
 
       <div className="flex flex-col gap-3 mt-6">
-        <Link to={`/track/${r.case_id}`} className="w-full text-center py-3 rounded-md bg-ink text-paper font-medium">Track case {r.case_id}</Link>
+        <Link to={`/track/${r.case_id}`} className="w-full text-center py-3 rounded-md bg-accent text-white hover:bg-accent-2 font-medium">Track case {r.case_id}</Link>
         <button onClick={onAgain} className="w-full py-3 rounded-md border border-ink font-medium">Report another problem</button>
       </div>
     </div>

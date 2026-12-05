@@ -36,13 +36,6 @@ def dhash(image: bytes) -> str | None:
         return None
 
 
-class SeededSeverity:
-    name = "category-seeded"
-
-    def predict(self, image, category):
-        return CATEGORY_SEVERITY.get(category, 3.0), 0.5
-
-
 class HeuristicSeverity:
     """Edge density and dark-region share nudge the category baseline.
 

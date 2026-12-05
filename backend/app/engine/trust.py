@@ -16,7 +16,6 @@ TRUST_WEIGHTS = {
     "time": 0.15,      # time consistency: no implausible bursts
 }
 EVIDENCE_SCALE = 3.0
-BURST_WINDOW_MIN = 10.0
 DUPLICATE_HAMMING = 6
 
 
@@ -76,10 +75,6 @@ def trust_score(*, accuracy_m, has_photo, duplicate, severity, confidence, valid
 
 def case_evidence(trusts: list[float]) -> float:
     return round(1 - math.exp(-sum(trusts) / EVIDENCE_SCALE), 4)
-
-
-def hamming_hex(a: str, b: str) -> int:
-    return (int(a, 16) ^ int(b, 16)).bit_count()
 
 
 def is_duplicate(phash: str | None, earlier: list[int] | list[str]) -> bool:

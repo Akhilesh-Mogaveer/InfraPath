@@ -28,10 +28,6 @@ export function int(n: number): string {
   return groupIndian(n);
 }
 
-export function fixed(n: number, d = 1): string {
-  return n.toFixed(d);
-}
-
 export function pct(f: number, d = 0): string {
   return `${(f * 100).toFixed(d)}%`;
 }
@@ -78,8 +74,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export const RISK_LABELS = ["Low", "Moderate", "Elevated", "High", "Severe"];
-export const RISK_COLORS = ["#EFE6D2", "#E9C98B", "#DE9A4A", "#C2562A", "#8C1D18"];
-export const RISK_TEXT = ["#1A1A17", "#1A1A17", "#1A1A17", "#FFFFFF", "#FFFFFF"];
+export const RISK_COLORS = ["#EFE6D2", "#E8C77E", "#E09A4F", "#C9552E", "#8E1F1F"];
 
 export const FACTORS = ["condition", "consequence", "evidence", "monsoon", "equity"] as const;
 export const FACTOR_LABEL: Record<(typeof FACTORS)[number], string> = {
