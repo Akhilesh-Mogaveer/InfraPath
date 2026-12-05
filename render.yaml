@@ -1,0 +1,11 @@
+# Render blueprint: the InfraPath API (FastAPI) as one Docker web service.
+# The frontend is deployed on Vercel and forwards /api to this service (frontend/vercel.json).
+services:
+  - type: web
+    name: infrapath-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true

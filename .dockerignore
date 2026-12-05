@@ -1,0 +1,11 @@
+.git
+.claude
+node_modules
+frontend
+docs
+backend/.venv
+**/__pycache__
+data/uploads
+data/cache
+data/infrapath.db
+data/*.log
