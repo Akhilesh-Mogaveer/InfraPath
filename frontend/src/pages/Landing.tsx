@@ -1,149 +1,217 @@
 /**
- * The public front door. It shows the product working rather than describing it: the live city map, the job
- * ranked first right now and why, and real totals from the server. Then one route in for each kind of visitor.
+ * The public front door, following the redesign: a highway hero, the stewardship explorer, the capability
+ * workbench with its budget simulator, a real case walked from report to repair, and one route in for
+ * citizens and one for the authority.
  */
-import { useQuery } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, Building2, Menu, Search, ShieldCheck, Users, X } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CityMap } from "../components/CityMap";
-import { ContribBar } from "../components/ContribBar";
 import { Mark } from "../components/Header";
-import { api } from "../lib/api";
+import { CapabilityShowcase } from "../components/landing/CapabilityShowcase";
+import { CaseWalkthrough } from "../components/landing/CaseWalkthrough";
+import { StewardshipSection } from "../components/landing/StewardshipSection";
 import { useAuthStore } from "../lib/authStore";
-import { RISK_COLORS, RISK_LABELS, int } from "../lib/format";
 
-const AUDIENCES = [
-  {
-    who: "Residents",
-    title: "Report it once, see it through",
-    body: "Pin a pothole, blocked drain or dark streetlight. Reports about the same thing are merged into one case, and you see each step the city takes, down to the photo of the repair.",
-    to: "/login", cta: "Citizen sign-in",
-  },
-  {
-    who: "Engineers",
-    title: "A ranked queue with its reasons",
-    body: "Every asset is scored on condition, consequence, citizen evidence, the rain forecast and fairness between wards. Open any score and watch it worked out from the real figures.",
-    to: "/authority-login", cta: "Staff sign-in",
-  },
-  {
-    who: "The commissioner",
-    title: "Decisions you can defend",
-    body: "Choose the best set of jobs for the budget and crews, record any override with its reason in a tamper-evident ledger, and hand the council a justification PDF.",
-    to: "/authority-login", cta: "Staff sign-in",
-  },
+function HexOutline({ className = "", stroke = "#1B9188" }: { className?: string; stroke?: string }) {
+  return (
+    <svg viewBox="0 0 100 88" fill="none" className={className} aria-hidden>
+      <polygon points="25,2 75,2 98,44 75,86 25,86 2,44" stroke={stroke} strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+const NAV = [
+  { href: "#home", label: "Home" },
+  { href: "#solutions", label: "Platform" },
+  { href: "#about", label: "Solutions" },
+  { href: "#how-it-works", label: "How It Works" },
+  { href: "#impact", label: "About" },
+  { href: "#contact", label: "Contact" },
 ];
 
 export function LandingPage() {
-  const reduce = useReducedMotion();
   const user = useAuthStore((s) => s.user);
+  const [menu, setMenu] = useState(false);
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const bgY = useTransform(scrollY, [0, 700], [0, 64]);
   const home = user ? (user.role === "citizen" ? "/citizen" : "/today") : null;
-  const s = useQuery({ queryKey: ["summary"], queryFn: api.summary });
-  const top = useQuery({ queryKey: ["queue", 1], queryFn: () => api.queue(1) });
-  const lead = top.data?.items[0];
 
   return (
-    <div className="min-h-screen bg-frame text-ink">
-      <header className="max-w-7xl mx-auto px-6 h-16 flex items-center gap-4">
-        <Link to="/welcome" className="flex items-center gap-2.5 font-bold tracking-[-0.01em]">
-          <span className="w-8 h-8 rounded-md bg-card shadow-[var(--shadow-raise)] grid place-items-center"><Mark /></span>InfraPath
-        </Link>
-        <span className="text-[13px] text-muted hidden sm:inline">Mangaluru maintenance priorities</span>
-        <nav className="ml-auto flex items-center gap-2">
-          {home ? (
-            <Link to={home} className="btn inline-flex items-center h-9 px-3.5 rounded-md bg-accent text-white hover:bg-accent-2 text-sm font-semibold">Go to your portal</Link>
-          ) : (
-            <>
-              <Link to="/report" className="hidden sm:inline-flex items-center h-9 px-3 rounded-md text-sm font-medium text-ink-2 hover:bg-card">Quick report</Link>
-              <Link to="/login" className="inline-flex items-center h-9 px-3 rounded-md text-sm font-medium text-ink-2 hover:bg-card">Citizen sign-in</Link>
-              <Link to="/authority-login" className="btn inline-flex items-center h-9 px-3.5 rounded-md bg-accent text-white hover:bg-accent-2 text-sm font-semibold">Staff sign-in</Link>
-            </>
-          )}
-        </nav>
+    <div className="w-full min-h-screen bg-white text-[#142B43] flex flex-col overflow-x-hidden">
+      <header className="w-full sticky top-0 z-40 bg-white border-b border-slate-200">
+        <div className="w-full max-w-[1600px] mx-auto px-[5%] xl:px-[6%] h-[88px] flex items-center justify-between gap-6">
+          <Link to="/welcome" className="flex items-center shrink-0 w-[170px] sm:w-[260px] h-[60px] sm:h-[68px] overflow-hidden">
+            <img src="/images/infrapath-logo.jpg" alt="INFRAPath — Intelligent Infrastructure Prioritization & Planning"
+              className="w-full h-full object-contain scale-[1.65] origin-center" />
+          </Link>
+
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 xl:gap-9 text-[17px] xl:text-[18px] font-medium whitespace-nowrap">
+            {NAV.map((n) => <a key={n.label} href={n.href} className="hover:text-[#1B9188] transition-colors">{n.label}</a>)}
+          </nav>
+
+          <div className="hidden lg:flex items-center shrink-0">
+            <Link to={home ?? "/authority-login"}
+              className="min-w-[210px] h-[50px] px-6 inline-flex items-center justify-center rounded-[6px] bg-[#142B43] text-white text-[16px] font-semibold hover:bg-[#1B9188] transition-colors whitespace-nowrap">
+              {user?.role === "citizen" ? "Open Citizen Portal" : "Open Authority Portal"}
+            </Link>
+          </div>
+
+          <button type="button" onClick={() => setMenu((v) => !v)} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu}
+            className="lg:hidden p-2.5 rounded-[6px] hover:bg-[#F4F6F8]">
+            {menu ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {menu && (
+          <div className="lg:hidden bg-white border-t border-slate-200 px-[5%] py-4 flex flex-col gap-3 text-sm">
+            {NAV.map((n) => <a key={n.label} href={n.href} onClick={() => setMenu(false)} className="py-1.5 font-medium">{n.label}</a>)}
+            <div className="pt-3 border-t border-slate-200 flex flex-col gap-2">
+              {home ? (
+                <Link to={home} onClick={() => setMenu(false)} className="w-full text-center py-2.5 rounded-[6px] bg-[#142B43] text-white font-medium">
+                  Open {user?.role === "citizen" ? "Citizen Portal" : "Authority Portal"}
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setMenu(false)} className="w-full text-center py-2.5 rounded-[6px] border border-slate-300 font-medium">Citizen sign in</Link>
+                  <Link to="/authority-login" onClick={() => setMenu(false)} className="w-full text-center py-2.5 rounded-[6px] bg-[#142B43] text-white font-medium">Open Authority Portal</Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
-      <main>
-        <section className="max-w-7xl mx-auto px-6 pt-8 pb-14 grid grid-cols-12 gap-8 items-center">
-          <div className="col-span-12 lg:col-span-5">
-            <h1 className="text-[44px] sm:text-[52px] leading-[1.05] font-bold tracking-[-0.035em]">
-              Fix what matters first, and show why.
-            </h1>
-            <p className="text-[17px] leading-7 text-ink-2 mt-5 max-w-[46ch]">
-              InfraPath ranks the city's roads, drains, streetlights and pipes by risk, merges citizen reports into evidence,
-              and plans the repairs a budget can cover. Every number can be opened and checked.
-            </p>
-            <div className="flex flex-wrap gap-2 mt-7">
-              <Link to={home ?? "/authority-login"} className="btn inline-flex items-center h-11 px-5 rounded-md bg-accent text-white hover:bg-accent-2 text-[15px] font-semibold">
-                {home ? "Go to your portal" : "Open the staff portal"}
-              </Link>
-              <Link to="/report" className="btn inline-flex items-center h-11 px-5 rounded-md border border-rule-2 bg-card hover:bg-paper text-[15px] font-semibold">Report a problem</Link>
-            </div>
-            <dl className="mt-9 grid grid-cols-3 border-t border-rule-2 pt-4">
-              {[
-                ["Assets ranked", s.data && int(s.data.assets_total)],
-                ["Open cases", s.data && int(s.data.open_cases)],
-                ["Reports, 60 days", s.data && int(s.data.reports_60d)],
-              ].map(([k, v]) => (
-                <div key={k as string}><dt className="text-xs text-muted">{k}</dt><dd className="text-[22px] font-bold num">{v ?? "…"}</dd></div>
-              ))}
-            </dl>
-          </div>
+      <main className="w-full flex-1">
+        <section id="home" aria-label="Hero" className="relative w-full min-h-[calc(100vh-88px)] bg-[#142B43] text-white overflow-hidden flex items-center">
+          <motion.div aria-hidden className="absolute inset-0 will-change-transform"
+            style={{ y: reduce ? 0 : bgY, backgroundImage: "url('/images/hero-highway.jpg')", backgroundSize: "cover", backgroundPosition: "center" }} />
+          <div className="absolute inset-0"
+            style={{ background: "linear-gradient(95deg, rgba(20, 43, 67, 0.72) 0%, rgba(20, 43, 67, 0.44) 55%, rgba(20, 43, 67, 0.20) 100%)" }} />
+          <HexOutline className="hidden lg:block absolute -right-12 top-12 w-64 h-56 opacity-20 pointer-events-none" stroke="#1B9188" />
+          <HexOutline className="hidden lg:block absolute right-24 bottom-8 w-36 h-32 opacity-25 pointer-events-none" stroke="#B77B43" />
 
-          <div className="col-span-12 lg:col-span-7 relative">
-            <div className="rounded-xl overflow-hidden border border-rule bg-card shadow-[var(--shadow-sheet)]">
-              <CityMap mode="briefing" className="relative h-[460px]" showSilentLabels={false} />
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+            <motion.div className="max-w-3xl" initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+              <div className="inline-flex items-center gap-3 mb-5">
+                <span className="h-[2px] w-8 bg-[#B77B43]" aria-hidden />
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5EEAD4]">Intelligent Infrastructure Management Platform</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.08] text-white max-w-2xl">
+                Building Safer Infrastructure Through Intelligence.
+              </h1>
+              <p className="text-base sm:text-lg text-slate-100 mt-5 max-w-xl leading-relaxed">
+                Transforming infrastructure inspection, risk assessment and maintenance planning through intelligent technology and evidence-driven decisions.
+              </p>
+              <div className="flex flex-wrap gap-3.5 mt-8">
+                <a href="#solutions"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#1B9188] text-white text-sm font-semibold hover:bg-[#142B43] border border-transparent hover:border-[#1B9188] transition-colors">
+                  Explore the Platform <ArrowRight size={16} />
+                </a>
+                <Link to={home ?? "/register"} className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-white text-[#142B43] text-sm font-semibold hover:bg-[#F4F6F8] transition-colors">
+                  Get Started
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <StewardshipSection />
+        <CapabilityShowcase />
+        <CaseWalkthrough />
+
+        <section id="impact" className="w-full bg-[#142B43] text-white relative overflow-hidden scroll-mt-[88px]">
+          <HexOutline className="hidden lg:block absolute right-10 top-10 w-52 h-46 opacity-15 pointer-events-none" stroke="#B77B43" />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+            <div className="max-w-2xl mb-10">
+              <div className="inline-flex items-center gap-2.5 mb-2">
+                <span className="h-[2px] w-6 bg-[#B77B43]" aria-hidden />
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5EEAD4]">Unified Accountability</p>
+              </div>
+              <h2 className="text-3xl font-bold tracking-tight text-white">Technology That Makes Infrastructure More Accountable.</h2>
             </div>
-            {lead && (
-              <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: reduce ? 0 : 0.5, ease: [0.25, 1, 0.5, 1] }}
-                className="absolute left-4 right-4 sm:left-auto sm:right-4 bottom-4 sm:w-[360px] rounded-lg bg-card/95 backdrop-blur border border-rule shadow-[var(--shadow-raise)] p-4"
-                role="region" aria-label="Ranked first right now">
-                <p className="text-xs text-muted">Ranked first right now, of {int(top.data!.queue_size)}</p>
-                <p className="text-[15px] font-semibold mt-1 leading-snug">{lead.name}</p>
-                <p className="text-[13px] text-ink-2 mt-1 line-clamp-2">{lead.reason_short}</p>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="flex items-center gap-1.5 text-xs font-medium">
-                    <span aria-hidden className="w-2.5 h-2.5 rounded-full" style={{ background: RISK_COLORS[lead.risk_class] }} />{RISK_LABELS[lead.risk_class]}
-                  </span>
-                  <span className="text-xs text-muted num">Priority index {lead.index}</span>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white/5 border border-white/15 p-6 sm:p-8 flex flex-col justify-between relative">
+                <span className="absolute top-0 left-0 w-12 h-[3px] bg-[#1B9188]" aria-hidden />
+                <div>
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5EEAD4]"><Users size={15} /> For Citizens</div>
+                  <h3 className="text-xl font-bold text-white mt-2">Report infrastructure issues and track their resolution.</h3>
+                  <p className="text-sm text-slate-300 mt-2.5 leading-relaxed">
+                    Submit geotagged road, drainage, water, or streetlight complaints, see how your report strengthens asset priority, and see the verified photographs of the finished repair.
+                  </p>
                 </div>
-                <ContribBar c={lead.contributions} showPct={false} className="mt-2" />
-              </motion.div>
-            )}
-          </div>
-        </section>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link to="/login" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#1B9188] text-white text-sm font-semibold hover:bg-[#B77B43] transition-colors">
+                    Citizen Access <ArrowRight size={15} />
+                  </Link>
+                  <Link to="/status" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm border border-white/30 text-white text-sm font-semibold hover:bg-white/10 transition-colors">
+                    Check a complaint <Search size={15} />
+                  </Link>
+                </div>
+              </div>
 
-        <section aria-label="Who it is for" className="bg-card border-y border-rule">
-          <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
-            {AUDIENCES.map((a) => (
-              <article key={a.who} className="flex flex-col">
-                <p className="text-[13px] font-semibold text-accent">{a.who}</p>
-                <h2 className="text-[22px] leading-7 font-bold tracking-[-0.015em] mt-1.5">{a.title}</h2>
-                <p className="text-[15px] leading-6 text-ink-2 mt-3 flex-1">{a.body}</p>
-                <Link to={home ?? a.to} className="mt-5 text-sm font-semibold text-accent hover:underline w-fit">{home ? "Go to your portal" : a.cta}</Link>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-12 gap-8 items-start">
-          <h2 className="col-span-12 lg:col-span-4 text-[28px] leading-[34px] font-bold tracking-[-0.02em]">When the forecast turns, the queue turns with it.</h2>
-          <p className="col-span-12 lg:col-span-5 text-[15px] leading-6 text-ink-2">
-            InfraPath reads the three-day rain forecast for each zone. When heavy rain is due, drains and low-lying roads that would flood are
-            moved up the queue, and the worst become emergencies with a respond-by time and the nearest free crew.
-            {s.data && <> Right now: {s.data.rain.active ? `${s.data.rain.max_mm} mm forecast for ${s.data.rain.max_day} (${s.data.rain.source}).` : `no heavy rain in the forecast (${s.data.rain.source}).`}</>}
-          </p>
-          <div className="col-span-12 lg:col-span-3 flex lg:justify-end">
-            <Link to={home ?? "/authority-login"} className="btn inline-flex items-center h-10 px-4 rounded-md border border-rule-2 bg-card hover:bg-paper text-sm font-semibold">See today's priorities</Link>
+              <div className="bg-white/5 border border-white/15 p-6 sm:p-8 flex flex-col justify-between relative">
+                <span className="absolute top-0 left-0 w-12 h-[3px] bg-[#B77B43]" aria-hidden />
+                <div>
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E9C98B]"><Building2 size={15} /> For Government Authorities</div>
+                  <h3 className="text-xl font-bold text-white mt-2">Inspect, assess, prioritize and optimize infrastructure maintenance.</h3>
+                  <p className="text-sm text-slate-300 mt-2.5 leading-relaxed">
+                    Manage field inspections, monitor SLA escalations, run budget-aware maintenance optimization, verify proof of work, and publish transparent resolution histories.
+                  </p>
+                </div>
+                <div className="mt-6">
+                  <Link to="/authority-login" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-white text-[#142B43] text-sm font-semibold hover:bg-[#F4F6F8] transition-colors">
+                    Authority Access <ShieldCheck size={15} />
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-rule-2">
-        <div className="max-w-7xl mx-auto px-6 py-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
-          <span>InfraPath, a demonstration for Mangaluru.</span>
-          <span>Geography from OpenStreetMap; asset condition records are synthetic.</span>
-          <Link to="/report" className="hover:text-ink">Quick report</Link>
-          <Link to="/login" className="hover:text-ink">Citizen sign-in</Link>
-          <Link to="/authority-login" className="hover:text-ink">Staff sign-in</Link>
+      <footer id="contact" className="w-full bg-[#0E1F32] text-slate-300 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+          <div>
+            <div className="flex items-center gap-2 font-semibold text-base text-white"><Mark /><span>INFRAPath</span></div>
+            <p className="mt-3 text-slate-400 leading-relaxed">
+              Intelligent infrastructure inspection, risk assessment, and maintenance decision platform for accountable civic engineering.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-white font-semibold uppercase tracking-wider mb-3">Platform</h3>
+            <ul className="flex flex-col gap-2 text-slate-400">
+              <li><a href="#solutions" className="hover:text-white">Capabilities</a></li>
+              <li><a href="#about" className="hover:text-white">Infrastructure explorer</a></li>
+              <li><a href="#how-it-works" className="hover:text-white">Workflow</a></li>
+              <li><a href="#impact" className="hover:text-white">About INFRAPath</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-white font-semibold uppercase tracking-wider mb-3">Portals</h3>
+            <ul className="flex flex-col gap-2 text-slate-400">
+              <li><Link to="/login" className="hover:text-white">Citizen Sign In</Link></li>
+              <li><Link to="/register" className="hover:text-white">Citizen Registration</Link></li>
+              <li><Link to="/status" className="hover:text-white">Complaint Status</Link></li>
+              <li><Link to="/authority-login" className="hover:text-white">Government Authority Login</Link></li>
+              <li><Link to="/forgot-password" className="hover:text-white">Password Recovery</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-white font-semibold uppercase tracking-wider mb-3">Contact</h3>
+            <p className="text-slate-400 leading-relaxed">
+              Municipal &amp; Pilot Deployment Inquiries: use the Citizen or Authority portal demonstration credentials to explore the live workflow.
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-400">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <span>© {new Date().getFullYear()} INFRAPath Platform. All rights reserved.</span>
+            <span>Enterprise Civic Infrastructure &amp; Decision Intelligence</span>
+          </div>
         </div>
       </footer>
     </div>

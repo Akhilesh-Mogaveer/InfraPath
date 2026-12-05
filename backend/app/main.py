@@ -27,6 +27,8 @@ from .engine.trust import EVIDENCE_SCALE, TRUST_WEIGHTS
 from .repository import HASHED_FIELDS, now
 from .auth import router as auth_router
 from .ops import router as ops_router
+from .proofs import router as proofs_router
+from .complaint_status import router as status_router
 
 engine: Engine | None = None
 
@@ -366,7 +368,8 @@ def photo(name: str):
     p = (UPLOADS / name).resolve()
     if UPLOADS.resolve() not in p.parents or not p.exists():
         raise HTTPException(404)
-    return FileResponse(p, media_type="image/jpeg")
+    kinds = {".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp"}
+    return FileResponse(p, media_type=kinds.get(p.suffix.lower(), "image/jpeg"))
 
 
 # ---------------------------------------------------------------- planner
@@ -680,6 +683,8 @@ def health():
 app.include_router(api)
 app.include_router(auth_router)
 app.include_router(ops_router)
+app.include_router(proofs_router)
+app.include_router(status_router)
 app.include_router(m1_reports_router)
 app.include_router(m1_assets_router)
 app.include_router(m1_cases_router)

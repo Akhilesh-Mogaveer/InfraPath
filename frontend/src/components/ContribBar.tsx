@@ -36,7 +36,7 @@ export function ContribBar({ c, showPct = true, height = 6, className = "" }:
   );
 }
 
-export function ContribLegend({ c, className = "" }: { c?: Contributions; className?: string }) {
+export function ContribLegend({ c, className = "", labels }: { c?: Contributions; className?: string; labels?: Partial<Record<string, string>> }) {
   return (
     <ul className={`flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 ${className}`}>
       {FACTORS.map((f) => (
@@ -45,7 +45,7 @@ export function ContribLegend({ c, className = "" }: { c?: Contributions; classN
             className={`inline-block size-2.5 rounded-[1px] ${f === "equity" ? "hatch border border-f-equity" : ""}`}
             style={{ background: f === "equity" ? undefined : FACTOR_COLOR[f] }}
           />
-          {FACTOR_LABEL[f]}
+          {labels?.[f] ?? FACTOR_LABEL[f]}
           {c && <span className="num text-ink">{(c[f] * 100).toFixed(0)}%</span>}
         </li>
       ))}

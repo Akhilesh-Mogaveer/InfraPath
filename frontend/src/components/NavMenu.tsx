@@ -1,8 +1,15 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { BookOpen, CalendarCheck, ClipboardList, Gauge, Map, MessageSquareWarning, Microscope, ScanSearch, Scale, ScrollText, Siren } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BadgeCheck, BookOpen, CalendarCheck, ClipboardList, Gauge, Map, MessageSquareWarning, Microscope, ScanSearch, Scale, ScrollText, Siren } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { ops } from "../lib/api";
 
-type Item = { to: string; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; end?: boolean };
+type Item = { to: string; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; end?: boolean; badge?: () => number | undefined };
+
+/** How many proofs of work are waiting to be verified, for the nav badge. */
+function useWaitingProofs() {
+  return useQuery({ queryKey: ["ops-proofs", "pending"], queryFn: () => ops.proofs("pending"), refetchInterval: 60_000 }).data?.counts.pending;
+}
 
 /** Pages grouped by what you are doing, not by how the system is built. */
 const GROUPS: { title: string; items: Item[] }[] = [
@@ -14,6 +21,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   { title: "Respond", items: [
     { to: "/grievances", label: "Grievances", icon: MessageSquareWarning },
     { to: "/emergency", label: "Emergency response", icon: Siren },
+    { to: "/verification", label: "Work verification", icon: BadgeCheck, badge: useWaitingProofs },
     { to: "/inspection", label: "Inspection lab", icon: Microscope },
   ] },
   { title: "Plan", items: [
@@ -43,10 +51,16 @@ function Item({ n }: { n: Item }) {
           )}
           <span className={`relative ${isActive ? "text-accent" : "text-muted"}`}><n.icon size={16} strokeWidth={1.75} /></span>
           <span className="relative">{n.label}</span>
+          {n.badge && <Badge get={n.badge} />}
         </>
       )}
     </NavLink>
   );
+}
+
+function Badge({ get }: { get: () => number | undefined }) {
+  const n = get();
+  return n ? <span className="relative ml-auto num text-2xs font-semibold min-w-5 h-5 px-1.5 rounded-full bg-accent text-white grid place-items-center" aria-label={`${n} waiting`}>{n}</span> : null;
 }
 
 /** Main navigation for staff: grouped links, with the guide kept apart at the bottom. */

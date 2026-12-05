@@ -19,7 +19,7 @@ const ReportPage = lazy(() => import("./pages/Report").then((m) => ({ default: m
 const TrackPage = lazy(() => import("./pages/Track").then((m) => ({ default: m.TrackPage })));
 const GuidePage = lazy(() => import("./pages/Guide").then((m) => ({ default: m.GuidePage })));
 
-const STANDALONE = ["/welcome", "/login", "/register", "/authority-login", "/forgot-password", "/citizen", "/report", "/track"];
+const STANDALONE = ["/welcome", "/login", "/register", "/authority-login", "/forgot-password", "/citizen", "/report", "/track", "/status"];
 const STAFF = ["engineer", "commissioner"] as const;
 
 const LandingPage = lazy(() => import("./pages/Landing").then((m) => ({ default: m.LandingPage })));
@@ -39,6 +39,8 @@ const GrievanceDetailPage = lazy(() => import("./pages/GrievanceDetail").then((m
 const GrievanceAnalyticsPage = lazy(() => import("./pages/GrievanceAnalytics").then((m) => ({ default: m.GrievanceAnalyticsPage })));
 const DecisionCenterPage = lazy(() => import("./pages/DecisionCenter").then((m) => ({ default: m.DecisionCenterPage })));
 const InspectionLabPage = lazy(() => import("./pages/InspectionLab").then((m) => ({ default: m.InspectionLabPage })));
+const WorkVerificationPage = lazy(() => import("./pages/WorkVerification").then((m) => ({ default: m.WorkVerificationPage })));
+const ComplaintStatusPage = lazy(() => import("./pages/ComplaintStatus").then((m) => ({ default: m.ComplaintStatusPage })));
 const EmergencyResponsePage = lazy(() => import("./pages/EmergencyResponse").then((m) => ({ default: m.EmergencyResponsePage })));
 
 export function App() {
@@ -63,6 +65,8 @@ export function App() {
           <Route path="/citizen/profile" element={<ProtectedRoute redirectTo="/login"><CitizenProfilePage /></ProtectedRoute>} />
           <Route path="/report" element={<ReportPage />} />
           <Route path="/track/:caseId" element={<TrackPage />} />
+          <Route path="/status" element={<ComplaintStatusPage />} />
+          <Route path="/status/:ref" element={<ComplaintStatusPage />} />
         </Routes></Suspense>
         <DemoPanel />
       </>
@@ -90,6 +94,7 @@ export function App() {
                   <Route path="/grievances/analytics" element={<GrievanceAnalyticsPage />} />
                   <Route path="/grievances/:id" element={<GrievanceDetailPage />} />
                   <Route path="/inspection" element={<InspectionLabPage />} />
+                  <Route path="/verification" element={<WorkVerificationPage />} />
                   <Route path="/emergency" element={<EmergencyResponsePage />} />
                   <Route path="*" element={<p className="p-8">This page does not exist. Use the navigation on the left.</p>} />
                 </Routes>

@@ -140,7 +140,13 @@ def _grievance(cid: str, evs: list[dict], full: bool = False) -> dict:
     resolved_at = next((ev["created_at"] for ev in reversed(evs) if ev["status"] == "Resolved"), None)
     closed = status in ("Resolved", "Rejected")
     overdue = not closed and assigned_at is None and now() > deadline
-    after = next((ev for ev in reversed(evs) if ev.get("photo_path")), None)
+    # The after-repair photo is the first photo of proof that has been verified, never any other upload.
+    after = next((ev for ev in reversed(evs) if (ev.get("data") or {}).get("proof_decision", {}).get("decision") == "approve"), None)
+    proof_ids = [(ev.get("data") or {}).get("proof", {}).get("id") for ev in evs if "proof" in (ev.get("data") or {})]
+    decided = {(ev.get("data") or {})["proof_decision"]["id"]: (ev.get("data") or {})["proof_decision"]["decision"]
+               for ev in evs if "proof_decision" in (ev.get("data") or {})}
+    last_proof = proof_ids[-1] if proof_ids else None
+    proof_state = None if not last_proof else {"approve": "verified", "reject": "returned"}.get(decided.get(last_proof), "pending")
     reps = sorted((r for r in e.reports_for(a["id"]) if r["case_id"] == cid), key=lambda r: r["created_at"])
     first_photo = next((r for r in reps if r.get("photo_path")), None)
     g = {
@@ -155,7 +161,8 @@ def _grievance(cid: str, evs: list[dict], full: bool = False) -> dict:
             [c["last_at"]] + [ev["created_at"] for ev in evs])),
         "deadline": _iso(deadline), "overdue": overdue, "assigned_at": _iso(assigned_at),
         "assigned_late": bool(assigned_at and assigned_at > deadline), "resolved_at": _iso(resolved_at), "photo_url": f"/api/photos/{first_photo['photo_path']}" if first_photo else None,
-        "after_photo_url": f"/api/photos/{after['photo_path']}" if after else None,
+        "after_photo_url": f"/api/photos/{after['photo_path']}" if after and after.get("photo_path") else None,
+        "proof_state": proof_state, "proof_id": last_proof,
         "escalated": a["id"] in s.escalated,
     }
     if full:
@@ -177,12 +184,15 @@ def _grievance(cid: str, evs: list[dict], full: bool = False) -> dict:
             "inspections": [_inspection_view(i) for i in _inspections() if i["case_id"] == cid],
             "next_statuses": _next_grievance(status),
         })
+        from .proofs import proofs_of
+        g["proofs"] = proofs_of(cid, evs)
     return g
 
 
 def _next_grievance(status: str) -> list[str]:
     order = {"Submitted": ["Under Review", "Rejected"], "Under Review": ["Assigned", "Rejected"],
-             "Assigned": ["In Progress"], "In Progress": ["Resolved"], "Resolved": ["In Progress"],
+             # In Progress -> Resolved happens only when someone verifies proof of the work (proofs.py).
+             "Assigned": ["In Progress"], "In Progress": [], "Resolved": ["In Progress"],
              "Rejected": ["Under Review"]}
     return order.get(status, [])
 
@@ -319,25 +329,6 @@ def grievance_assign(cid: str, b: AssignIn, authorization: str | None = Header(N
     status = "Assigned" if g["status"] in ("Submitted", "Under Review") else None
     _record("grievance", cid, u, f"Assigned to {b.officer}", status, department=dept["name"], officer=b.officer,
             note=b.note)
-    return get_grievance(cid)
-
-
-@router.post("/grievances/{cid}/after-photo")
-async def grievance_after(cid: str, photo: UploadFile = File(...), note: str = Form(""), resolve: bool = Form(True),
-                          authorization: str | None = Header(None)):
-    u = current_user(authorization, STAFF)
-    _case_or_404(cid)
-    cur = _grievance(cid, _events("grievance", cid))["status"]
-    if resolve and cur != "In Progress":
-        raise HTTPException(409, f"Only work in progress can be resolved; this grievance is {cur}.")
-    n = len(_events("grievance", cid)) + 1
-    _, path = await _save_photo(photo, f"AFTER-{cid}-{n}")
-    if not path:
-        raise HTTPException(422, "Attach the photo of the finished work.")
-    _record("grievance", cid, u, "After-repair photo attached", "Resolved" if resolve else None, note=note,
-            photo_path=path)
-    if resolve:
-        _sync_case(cid, "Resolved")
     return get_grievance(cid)
 
 

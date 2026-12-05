@@ -15,7 +15,7 @@ const TONE: Record<Tone, string> = {
   accent: "bg-accent-soft text-accent-2",
 };
 
-const STATUS_TONE: Record<string, Tone> = {
+export const STATUS_TONE: Record<string, Tone> = {
   Submitted: "plain", "Under Review": "wait", Assigned: "accent", "In Progress": "accent", Resolved: "ok", Rejected: "plain",
   Detected: "plain",
   Reported: "bad", Verification: "wait", "Priority Assessment": "wait", "Team Assigned": "accent",

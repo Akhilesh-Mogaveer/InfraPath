@@ -26,24 +26,56 @@ test("staff work a grievance, an inspection, an emergency and a job", async ({ b
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
-  // Grievance: review -> assign -> start work -> resolve with an after photo
+  // Grievance: review -> assign -> start work -> send proof of work, which someone else must verify
   await page.goto("/grievances");
   await page.getByRole("radio", { name: /^Under Review/ }).click();
   const first = page.locator("tbody tr").first().getByRole("link");
   const title = await first.textContent();
   await first.click();
   await expect(page.getByRole("heading", { level: 1, name: title! })).toBeVisible();
+  const caseId = page.url().split("/").pop()!;
   await shot(page, "01-grievance-detail");
   await page.getByRole("button", { name: "Assign", exact: true }).click();
   await expect(page.getByText("Status changed to Assigned").or(page.getByText(/^Assigned to /)).first()).toBeVisible();
   await page.getByRole("button", { name: "Start work" }).click();
-  await expect(page.getByRole("button", { name: "Resolve with photo" })).toBeVisible();
-  await page.getByLabel("What was done").fill("Cleared the blockage and flushed the line");
-  await page.locator("#g-after").setInputFiles(PHOTO);
-  await page.getByRole("button", { name: "Resolve with photo" }).click();
-  await expect(page.getByText("After-repair photo attached")).toBeVisible();
-  await expect(page.locator("header, section").getByText("Resolved", { exact: true }).first()).toBeVisible();
-  await shot(page, "02-grievance-resolved");
+  await expect(page.getByRole("button", { name: "Send proof for verification" })).toBeDisabled();
+  await page.locator("#proof-files").setInputFiles(PHOTO);
+  await page.locator("#proof-note").fill("Cleared the blockage and flushed the line");
+  await page.getByRole("button", { name: "Send proof for verification" }).click();
+  await expect(page.getByText(/^Proof of work submitted \(PF-/).first()).toBeVisible();
+  await expect(page.getByText("Waiting to be verified").first()).toBeVisible();
+  await shot(page, "02-proof-sent");
+
+  // The officer who sent the proof cannot approve it
+  await page.goto(`/verification`);
+  await expect(page.getByText("You sent this proof, so someone else must verify it.")).toBeVisible();
+
+  // The commissioner checks it and closes the grievance
+  const boss = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await signIn(boss, "commissioner");
+  const bp = await boss.newPage();
+  await bp.goto("/verification");
+  await expect(bp.getByRole("link", { name: /Work verification/ })).toContainText("1");
+  await expect(bp.getByText(caseId).first()).toBeVisible();
+  await expect(bp.getByText("New picture.").first()).toBeVisible();
+  await shot(bp, "08-work-verification");
+  await bp.getByRole("button", { name: "Approve and close grievance" }).click();
+  await expect(bp.getByText("Nothing is waiting to be verified.", { exact: false })).toBeVisible();
+  await bp.goto(`/grievances/${caseId}`);
+  await expect(bp.locator("header, section").getByText("Resolved", { exact: true }).first()).toBeVisible();
+  await expect(bp.getByText(/^Proof PF-.+ verified/).first()).toBeVisible();
+  await boss.close();
+
+  // Anyone with the case number sees it fixed, with the verified photo, and never who complained
+  const pub = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await pub.goto(`/status/${caseId}`);
+  const card = pub.getByTestId("complaint-status");
+  await expect(card.getByText(/^Fixed\. The proof of work was checked/)).toBeVisible();
+  await expect(card.getByRole("img", { name: "Finished work, photo 1" })).toBeVisible();
+  await expect(card.getByText("The proof was checked and the complaint closed")).toBeVisible();
+  await pub.waitForTimeout(1200); // let the stage bars finish filling
+  await shot(pub, "09-complaint-status-fixed");
+  await pub.close();
 
   // Inspection lab: the server grades the photo and checks it is usable
   await page.goto("/inspection");
@@ -80,8 +112,12 @@ test("a citizen reports a problem and sees the city act on it", async ({ browser
   await signIn(ctx, "citizen");
   const page = await ctx.newPage();
   await page.goto("/citizen/report");
-  await page.getByRole("radio", { name: "Drain blockage" }).click();
+  await page.getByRole("radio", { name: /Drain blockage/ }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel(/Anything else/).fill("Water across the road after an hour of rain");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("Water across the road after an hour of rain")).toBeVisible();
   await page.getByRole("button", { name: "Send report" }).click();
   const sent = page.getByRole("region", { name: "Report sent" });
   await expect(sent).toBeVisible({ timeout: 15_000 });

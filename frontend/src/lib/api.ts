@@ -765,6 +765,9 @@ export interface Grievance {
   resolved_at: string | null;
   photo_url: string | null;
   after_photo_url: string | null;
+  /** state of the latest proof of work: waiting to be verified, verified, or sent back */
+  proof_state: ProofState | null;
+  proof_id: string | null;
   escalated: boolean;
 }
 
@@ -793,6 +796,39 @@ export interface GrievanceDetail extends Grievance {
   reports: { id: string; at: string; note: string; severity: number; trust: number | null; photo_url: string | null }[];
   inspections: Inspection[];
   next_statuses: GrievanceStatus[];
+  proofs: Proof[];
+}
+
+export type ProofState = "pending" | "verified" | "returned";
+export interface ProofCheck { id: "quality" | "fresh" | "time" | "place"; result: "pass" | "warn" | "fail"; text: string }
+export interface ProofFile {
+  name: string; kind: "photo" | "document"; url: string; size: number;
+  checks?: ProofCheck[]; taken_at?: string | null; lonlat?: [number, number] | null;
+}
+export interface Proof {
+  id: string; case_id: string; state: ProofState; note: string; submitted_by: string; submitted_at: string;
+  files: ProofFile[]; decided_by: string | null; decided_at: string | null; decision_note: string;
+  summary?: { pass: number; warn: number; fail: number };
+  submitted_by_id?: string;
+  title?: string; asset_id?: string; asset_name?: string; zone_name?: string; department?: string;
+  officer?: string | null; status?: GrievanceStatus; lonlat?: [number, number];
+}
+export interface ProofDetail extends Proof {
+  before: { id: string; url: string; at: string }[];
+  assigned_at: string | null;
+  history: Proof[];
+}
+
+export type ComplaintStage = "received" | "checking" | "assigned" | "working" | "verifying" | "fixed";
+export interface ComplaintStatus {
+  ref: string; case_id: string; report: { id: string; at: string } | null;
+  category: string; title: string; asset_id: string; asset_name: string; zone_name: string; lonlat: [number, number];
+  department: string; sla_hours: number; status: GrievanceStatus; stage: number; stages: ComplaintStage[];
+  closed_without_repair: boolean; officer: string | null; assigned_at: string | null; hours_to_assign: number | null;
+  assigned_in_time: boolean | null; overdue: boolean; deadline: string; report_count: number;
+  created_at: string; updated_at: string; resolved_at: string | null;
+  timeline: { kind: string; text: string; status: string | null; at: string; note?: string; officer?: string | null; seeded?: boolean }[];
+  proof: { state: "verified" | "pending"; at: string; photos: string[] } | null;
 }
 
 export interface GrievanceList { total: number; counts: Record<GrievanceStatus, number>; overdue: number; items: Grievance[] }
@@ -912,7 +948,11 @@ export const ops = {
   analytics: () => req<GrievanceAnalytics>("/ops/grievances/analytics"),
   setStatus: (id: string, status: GrievanceStatus, note = "") => req<GrievanceDetail>(`/ops/grievances/${id}/status`, json("POST", { status, note })),
   assign: (id: string, officer: string, note = "") => req<GrievanceDetail>(`/ops/grievances/${id}/assign`, json("POST", { officer, note })),
-  afterPhoto: (id: string, fd: FormData) => req<GrievanceDetail>(`/ops/grievances/${id}/after-photo`, { method: "POST", body: fd }),
+  submitProof: (id: string, fd: FormData) => req<GrievanceDetail>(`/ops/grievances/${id}/proof`, { method: "POST", body: fd }),
+  proofs: (state: ProofState | "all" = "pending") => req<{ counts: Record<ProofState, number>; items: Proof[] }>(`/ops/proofs?state=${state}`),
+  proof: (id: string) => req<ProofDetail>(`/ops/proofs/${id}`),
+  decideProof: (id: string, decision: "approve" | "reject", note = "") => req<ProofDetail>(`/ops/proofs/${id}/decision`, json("POST", { decision, note })),
+  complaintStatus: (ref: string) => req<ComplaintStatus>(`/ops/status/${encodeURIComponent(ref.trim())}`),
   report: (fd: FormData) => req<SubmitResult & { grievance: Grievance }>("/ops/reports", { method: "POST", body: fd }),
   tasks: (limit = 30) => req<{ total: number; queue_size: number; counts: Record<TaskStatus, number>; items: Task[]; statuses: TaskStatus[] }>(`/ops/tasks?limit=${limit}`),
   taskStatus: (aid: string, b: { status: TaskStatus; officer?: string | null; note?: string }) =>

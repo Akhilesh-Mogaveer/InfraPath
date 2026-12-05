@@ -93,13 +93,9 @@ def test_grievance_workflow_needs_staff_and_follows_order(client):
     assert g["status"] == "Assigned" and g["officer"] == officers[0]
     assert client.post(f"{url}/status", json={"status": "In Progress"}, headers=staff).json()["status"] == "In Progress"
 
-    r = client.post(f"{url}/after-photo", headers=staff, files={"photo": ("after.jpg", _photo(), "image/jpeg")},
-                    data={"note": "Cleared and flushed"})
-    assert r.status_code == 200 and r.json()["status"] == "Resolved" and r.json()["after_photo_url"]
-    # Resolving closes the engine's case, so its evidence leaves the ranking.
-    assert client.get(f"/api/cases/{cid}").json()["status"] == "Closed"
-    actions = [h["action"] for h in client.get(url).json()["history"]]
-    assert "After-repair photo attached" in actions
+    # Work in progress can no longer be marked Resolved directly: it needs verified proof (test_proofs.py).
+    assert client.post(f"{url}/status", json={"status": "Resolved", "note": "Done and dusted"}, headers=staff).status_code == 409
+    assert client.get(url).json()["next_statuses"] == []
 
 
 def test_workflow_events_are_append_only(client):

@@ -145,3 +145,92 @@ Every judgment call made while building InfraPath, in the order it came up.
     - Emergency response score = 35% danger to life + 25% importance + 15% access + 25% people affected (log scale); forecast items use 70% Priority index + 30% forecast rain. 75 or more is Critical, 50 or more High; respond-by is 2, 6 or 12 hours. The recommended team is the nearest free team with the right skill. Lifecycle steps go one at a time, and only the commissioner verifies closure.
     - Restyled the landing, sign-in pages and citizen portal into this design (tokens, Public Sans, the same pills and tables). The landing page shows the live map, the job ranked first and real totals instead of marketing copy, and the sign-in panel shows the live top of the queue. The ten browser-side mock stores, the mock "AI" files, the landing showcase sections and four unused images are deleted.
     - Tests: backend/tests/test_ops.py (12 tests: hashing, portals, sessions, the grievance workflow and its guards, append-only events, analytics totals, citizen reports bound to the account, tasks, inspections and the emergency lifecycle). e2e/ops.spec.ts works each page through the real server. e2e/session.ts now signs in through /api/auth/login.
+
+77. **The citizen side speaks English, Kannada and Hindi; staff pages stay in English.**
+    - Scope: the citizen portal (/citizen/*), citizen sign-in, registration and password reset, the public quick report and the case tracker. Staff work in the shared English vocabulary of the ranking, the ledger and the PDFs, so their pages do not change. A citizen's choice in the same browser never reaches them. Shared components take citizen=false (useT, AuthSplitShell) and stay English.
+    - The choice is saved in this browser (localStorage "infrapath.lang"). It is offered in the header of every citizen page and on the profile page, and it sets the document's lang attribute while a citizen page is open. The Noto Sans Kannada and Devanagari fonts are fetched only when someone picks that language.
+    - The server keeps speaking English. In the browser:
+      - Fixed vocabularies are mapped: statuses (in plain words: Received, Being checked, Officer named, Repair under way, Fixed), categories, departments, priorities, risk levels, asset types, factors and trust parts.
+      - Workflow actions ("Status changed to…", "Assigned to…", after-repair photo, inspection, staff log) are recognised by pattern and rebuilt.
+      - Case titles are rebuilt from category and place.
+      - Known sign-in errors are translated.
+      - The engine's reason sentence is shown as written in English. Other languages get a sentence built from the same two largest factor shares, so the numbers match the bar.
+      - Notes written by people, place names and officers' names are shown as written.
+    - The signed-in report is now four steps (what, where, photo and note, check), each sliding in the direction you move. A review step lets you change any answer, and the success screen says what happens next. On phones the portal's tabs move to a bottom bar.
+    - Tests: e2e/citizen.spec.ts switches to Kannada through the picker, checks that it survives a reload, reports a problem through every step in Kannada, switches to Hindi from the profile, and checks Hindi sign-in errors and the public report and tracker. It also checks that staff sign-in and staff pages stay English when a citizen language is set. Screenshots are in docs/screens/citizen.
+
+78. **The landing page shows the workflow on one real case, not as a list of feature names.**
+    - The "Follow one real case from report to repair" section takes the case the queue ranks first right now and walks it through six steps.
+      - A resident reports it: the first report, its severity and how much it counts.
+      - Reports become one case: the matched asset, the merged reports and the evidence strength.
+      - The risk is scored: the Priority index, likelihood and consequence, the five factor shares, and the engine's reason.
+      - It takes its place in the queue: the live top five, the rain escalation and any recorded override.
+      - An officer is named: the department, who checked it, the officer, and the time taken against the department's target.
+      - The repair is done and shown: work started, the after-repair photo, closure and the citizen update.
+    - Every name, figure and time comes from /api/queue and /api/ops/grievances/{id}; nothing is illustrative. A step the case has not reached is labelled "Not reached yet", and its items say "Not yet", instead of being faked.
+    - The steps play on their own every 7 seconds while the section is on screen. Picking a step or pressing Pause stops them, and autoplay is off when the visitor asks for reduced motion. The last step links to the case's public tracker.
+    - The landing page keeps the redesign branch's highway hero photo (with its overlay and parallax) and the INFRAPath logo, as the user asked.
+    - Tests: e2e/landing.spec.ts checks that the walkthrough follows the queue's first case, plays on its own, shows that case's figures on each step and opens its tracker.
+79. **A grievance closes only on proof of work that someone else has checked.**
+    - The officer can no longer mark a grievance Resolved. Once work is In Progress, the grievance page shows a "Proof of work" form instead.
+      - It takes up to six files: photos (JPEG, PNG or WebP) and PDF documents such as a measurement sheet, at most 8 MB each.
+      - It needs at least one photo and a note of what was done.
+    - The server checks each photo and records the result with the proof. Each check passes, warns or fails.
+      - Clear enough: sharpness, light and size.
+      - New picture: not the complaint photo and not a photo from an earlier proof, using a perceptual hash.
+      - When taken: the camera time, if there is one, must fall after the officer was assigned.
+      - Where taken: the camera location, if there is one, must be within reach of the asset.
+    - The checks inform the reviewer; they do not decide. Phones often strip time and place, so a missing value is a warning, not a failure.
+    - A new staff page, Work verification (/verification, under Respond, with a count of proofs waiting), lists proofs as Waiting, Verified and Sent back.
+      - The reviewer sees the complaint photo and the proof photo side by side with a drag-to-compare slider, each file with its checks, and the officer's note.
+      - Approve and close grievance: records "Proof … verified" and moves the grievance to Resolved, with the approver as actor. The citizen update and the after-repair photo come from this decision.
+      - Send back: needs a reason. The grievance stays In Progress, and the officer sees the reason above the form for new proof.
+    - Separation of duties: the person who sent a proof gets 403 if they try to decide it, and the page says someone else must verify it.
+    - Everything is an event in the append-only workflow log, so earlier proofs and their decisions stay visible on the grievance.
+    - Files are stored as PF-<case>-<n>-<i>.<ext> and served by the existing photo endpoint with the right content type.
+    - Endpoints:
+      - POST /api/ops/grievances/{id}/proof
+      - POST /api/ops/proofs/{id}/decision
+      - GET /api/ops/proofs?state=
+      - GET /api/ops/proofs/{id}
+    - The old after-photo endpoint is gone.
+    - Tests:
+      - backend/tests/test_proofs.py covers the checks, separation of duties and a resubmitted photo being flagged.
+      - e2e/ops.spec.ts: an engineer sends proof, cannot approve it, and the commissioner approves it from Work verification.
+80. **Anyone who complained can look up its status by the number on their receipt, in English, Kannada or Hindi.**
+    - The public page /status/{number} needs no sign-in.
+      - It accepts a report number (RP-…) or a case number (C-…), in any case.
+      - A badly formed number is caught before the server is asked; an unknown one says so.
+      - It is linked from the citizen sign-in page, the quick-report receipt, the citizen header and each report in My reports.
+    - It shows six plain stages: Received, Being checked, Officer named, Work under way, Work being verified and Fixed.
+      - "Work being verified" is In Progress with proof waiting, so residents can see the department claims it is done before it is closed.
+    - It also shows:
+      - the department;
+      - the officer;
+      - how long naming an officer took against the department's target;
+      - how many people reported it;
+      - a history in plain words;
+      - a small map.
+    - Once proof is verified, it shows the photos of the finished work, labelled as checked by someone other than the officer. Unverified proof is mentioned but never shown.
+    - It never shows who complained or anything about the other reporters. Staff notes are left out, except the reason when a complaint is closed without repair or proof is sent back.
+    - The last four numbers looked up are kept on the device as one-tap chips.
+    - The server is GET /api/ops/status/{ref} (backend/app/complaint_status.py). The page refreshes every minute.
+    - Tests:
+      - backend/tests/test_proofs.py checks lookup by both numbers, 404 and 422.
+      - e2e/citizen.spec.ts checks the sign-in link, both errors, a real case and the Kannada page.
+      - e2e/ops.spec.ts checks that a verified case shows Fixed with its photo.
+81. **The landing page follows the redesign branch's design.**
+    - The page now uses the design from feature/infrapath-ui-redesign, as the user asked:
+      - the INFRAPath logo bar with section links and an "Open Authority Portal" button;
+      - the highway hero;
+      - the "Better Infrastructure Decisions. Stronger Communities." explorer with clickable asset markers;
+      - the capability workbench (inspection, geospatial, risk forecast, explainable score) and its budget simulator;
+      - the "Unified Accountability" citizen and authority cards;
+      - the dark footer.
+    - The sections come from that branch's StewardshipSection.tsx and CapabilityShowcase.tsx. road-damage.jpg is copied from it, and the hero image and logo are unchanged.
+    - The live walkthrough of one real case (decision 78) stays, as "How It Works", between the workbench and the accountability cards.
+    - Kept from this branch:
+      - signed-in visitors go to their own portal;
+      - the citizen card links to complaint status (decision 80);
+      - the authority card mentions verifying proof of work (decision 79).
+    - Tests: e2e/landing.spec.ts checks the hero, the capability tabs, the budget slider and the complaint-status link, as well as the walkthrough.
