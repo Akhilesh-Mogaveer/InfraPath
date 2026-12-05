@@ -1,0 +1,372 @@
+{
+  "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+  "generated_at": "2026-12-04T23:26:03.475980+00:00",
+  "total_records": 1230890,
+  "unique_category_count": 32,
+  "missing_category_count": 0,
+  "unique_subcategory_pairs": 207,
+  "categories": [
+    {
+      "category": "Electrical",
+      "count": 429277,
+      "share_pct": 34.875
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "count": 361295,
+      "share_pct": 29.352
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "count": 175522,
+      "share_pct": 14.26
+    },
+    {
+      "category": "Forest",
+      "count": 57769,
+      "share_pct": 4.693
+    },
+    {
+      "category": "veterinary",
+      "count": 51953,
+      "share_pct": 4.221
+    },
+    {
+      "category": "Health Dept",
+      "count": 42281,
+      "share_pct": 3.435
+    },
+    {
+      "category": "E khata / Khata services",
+      "count": 24992,
+      "share_pct": 2.03
+    },
+    {
+      "category": "Road Infrastructure",
+      "count": 20174,
+      "share_pct": 1.639
+    },
+    {
+      "category": "Others",
+      "count": 13634,
+      "share_pct": 1.108
+    },
+    {
+      "category": "Storm  Water Drain(SWD)",
+      "count": 8589,
+      "share_pct": 0.698
+    },
+    {
+      "category": "Revenue Department",
+      "count": 8435,
+      "share_pct": 0.685
+    },
+    {
+      "category": "Town Planning",
+      "count": 6613,
+      "share_pct": 0.537
+    },
+    {
+      "category": "Parks and Play grounds",
+      "count": 6105,
+      "share_pct": 0.496
+    },
+    {
+      "category": "Advertisement",
+      "count": 5409,
+      "share_pct": 0.439
+    },
+    {
+      "category": "Markets",
+      "count": 3980,
+      "share_pct": 0.323
+    },
+    {
+      "category": "Sanitation",
+      "count": 3568,
+      "share_pct": 0.29
+    },
+    {
+      "category": "Lakes",
+      "count": 3192,
+      "share_pct": 0.259
+    },
+    {
+      "category": "CORONA COVID19",
+      "count": 2044,
+      "share_pct": 0.166
+    },
+    {
+      "category": "Water Crisis",
+      "count": 1147,
+      "share_pct": 0.093
+    },
+    {
+      "category": "Traffic Engineer Cell (TEC)",
+      "count": 1006,
+      "share_pct": 0.082
+    },
+    {
+      "category": "Indira Canteen",
+      "count": 828,
+      "share_pct": 0.067
+    },
+    {
+      "category": "Optical Fiber Cables (OFC)",
+      "count": 607,
+      "share_pct": 0.049
+    },
+    {
+      "category": "Plastic",
+      "count": 378,
+      "share_pct": 0.031
+    },
+    {
+      "category": "Information Technology",
+      "count": 356,
+      "share_pct": 0.029
+    },
+    {
+      "category": "Property Tax services",
+      "count": 344,
+      "share_pct": 0.028
+    },
+    {
+      "category": "Estate",
+      "count": 334,
+      "share_pct": 0.027
+    },
+    {
+      "category": "Projects Central",
+      "count": 331,
+      "share_pct": 0.027
+    },
+    {
+      "category": "Call Center",
+      "count": 235,
+      "share_pct": 0.019
+    },
+    {
+      "category": "Welfare Schemes",
+      "count": 225,
+      "share_pct": 0.018
+    },
+    {
+      "category": "BBMP Election Branch",
+      "count": 137,
+      "share_pct": 0.011
+    },
+    {
+      "category": "Education",
+      "count": 128,
+      "share_pct": 0.01
+    },
+    {
+      "category": "Major Roads",
+      "count": 2,
+      "share_pct": 0.0
+    }
+  ],
+  "top_subcategories": [
+    {
+      "category": "Electrical",
+      "subcategory": "Street Light Not Working",
+      "count": 406107
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Garbage dump",
+      "count": 138009
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Garbage vehicle not arrived",
+      "count": 134416
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "Potholes",
+      "count": 49308
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "Road side drains",
+      "count": 34321
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Sweeping not done",
+      "count": 31893
+    },
+    {
+      "category": "Forest",
+      "subcategory": "obstructions Branches / Trees.",
+      "count": 27855
+    },
+    {
+      "category": "Forest",
+      "subcategory": "Removal of dead/fallen trees",
+      "count": 26660
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "Debris Removal / Construction Material",
+      "count": 24784
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "footpath encroachment",
+      "count": 20396
+    },
+    {
+      "category": "Road Infrastructure",
+      "subcategory": "Road Infrastructure",
+      "count": 20173
+    },
+    {
+      "category": "veterinary",
+      "subcategory": "Stray dog related complaints",
+      "count": 16065
+    },
+    {
+      "category": "Health Dept",
+      "subcategory": "Dengue positive",
+      "count": 14470
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "Road cutting",
+      "count": 13854
+    },
+    {
+      "category": "Others",
+      "subcategory": "Others",
+      "count": 13633
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Garbage dumping in vacant sites",
+      "count": 13530
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Dead animal(s)",
+      "count": 13081
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "Footpath",
+      "count": 12707
+    },
+    {
+      "category": "veterinary",
+      "subcategory": "Animal birth control/neutering of stray dogs",
+      "count": 11697
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "water stagnation",
+      "count": 11184
+    },
+    {
+      "category": "Electrical",
+      "subcategory": "Requirement For New Street Lights",
+      "count": 9996
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Burning of Garbage in Open Space",
+      "count": 9933
+    },
+    {
+      "category": "Health Dept",
+      "subcategory": "Increase in mosquito density",
+      "count": 9560
+    },
+    {
+      "category": "E khata / Khata services",
+      "subcategory": "Other Khata / ekhata issues",
+      "count": 7698
+    },
+    {
+      "category": "Electrical",
+      "subcategory": "Street Lights Switched On During Day Time",
+      "count": 6922
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Complaint against SW collector/ SWM official for violation of SWM Rules",
+      "count": 6532
+    },
+    {
+      "category": "Health Dept",
+      "subcategory": "Air/Noise pollution",
+      "count": 5661
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Garbage transfer not as per norms & area not kept clean",
+      "count": 5419
+    },
+    {
+      "category": "Storm  Water Drain(SWD)",
+      "subcategory": "Maintenance of SWD",
+      "count": 5028
+    },
+    {
+      "category": "Health Dept",
+      "subcategory": "Spraying",
+      "count": 4961
+    },
+    {
+      "category": "Revenue Department",
+      "subcategory": "Khata Services (Registration, Transfer, Bifurcation and Amalgamation)",
+      "count": 4911
+    },
+    {
+      "category": "Road Maintenance(Engg)",
+      "subcategory": "UnAuthorised Constructions",
+      "count": 4809
+    },
+    {
+      "category": "Advertisement",
+      "subcategory": "Flex and banners",
+      "count": 4779
+    },
+    {
+      "category": "veterinary",
+      "subcategory": "Animal Rescue - Not well - Requires attention",
+      "count": 4607
+    },
+    {
+      "category": "veterinary",
+      "subcategory": "Stray/Rabid dog bite",
+      "count": 4516
+    },
+    {
+      "category": "E khata / Khata services",
+      "subcategory": "Ekhata missing in online",
+      "count": 4068
+    },
+    {
+      "category": "Solid Waste (Garbage) Related",
+      "subcategory": "Public dustbins not cleaned",
+      "count": 3947
+    },
+    {
+      "category": "Markets",
+      "subcategory": "Encroachment",
+      "count": 3813
+    },
+    {
+      "category": "Town Planning",
+      "subcategory": "Construction not done as per approved plan (Building Bye Law Violations)",
+      "count": 3637
+    },
+    {
+      "category": "veterinary",
+      "subcategory": "Fatally injured - Needs immediate attention",
+      "count": 3532
+    }
+  ]
+}

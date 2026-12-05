@@ -6,6 +6,7 @@ const NAV = [
   { to: "/planner", label: "Work package" },
   { to: "/equity", label: "Equity" },
   { to: "/policy", label: "Policy & ledger" },
+  { to: "/municipal", label: "Municipal data" },
 ];
 
 export function Header() {

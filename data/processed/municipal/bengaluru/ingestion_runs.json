@@ -1,0 +1,23 @@
+[
+  {
+    "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+    "city": "Bengaluru",
+    "record_kind": "complaint",
+    "adapter_type": "csv",
+    "fetched_at": "2026-12-04T20:30:53.093077+00:00",
+    "downloaded_bytes": 28800264,
+    "total_source_rows": 1230890,
+    "sample_limit": 200,
+    "raw_rows": 200,
+    "normalized_rows": 200,
+    "duplicates_skipped": 0,
+    "total_stored": 200,
+    "pii_excluded_columns": [
+      "Staff Designation",
+      "Staff Name",
+      "Staff Remarks"
+    ],
+    "sha256": "69628a50a77029d865e4eceb2a6149c310a3b8c24bf291262eff10a78de187dd",
+    "raw_path": "D:\\user\\Documents\\InfraPath\\data\\raw\\municipal\\bengaluru\\BBMP_SAHAAYA_GRIEVANCES\\dataset.csv.gz"
+  }
+]

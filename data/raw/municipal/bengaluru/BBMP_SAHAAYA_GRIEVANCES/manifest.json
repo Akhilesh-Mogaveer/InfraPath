@@ -1,0 +1,22 @@
+{
+  "source_id": "BBMP_SAHAAYA_GRIEVANCES",
+  "city": "Bengaluru",
+  "municipality": "BBMP / Sahaaya 2.0",
+  "adapter_type": "csv",
+  "url": "https://raw.githubusercontent.com/Vonter/bbmp-citizen-grievances/main/data/citizen-grievances.csv.gz",
+  "http_status": 200,
+  "sha256": "69628a50a77029d865e4eceb2a6149c310a3b8c24bf291262eff10a78de187dd",
+  "bytes": 3758,
+  "downloaded_bytes": 28800264,
+  "row_count": 200,
+  "total_source_rows": 1230890,
+  "sample_limit": 200,
+  "pii_sanitized": true,
+  "pii_excluded_columns": [
+    "Staff Designation",
+    "Staff Name",
+    "Staff Remarks"
+  ],
+  "fetched_at": "2026-12-04T20:30:53.093077+00:00",
+  "raw_file": "dataset.csv.gz"
+}
